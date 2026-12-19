@@ -134,6 +134,10 @@ public sealed record DeviceNode : Node
     public ImmutableList<Port> Ports { get; init; } = [];
     /// <summary>Draw the jacks as a row on the card (switch, router). Otherwise cables attach to the card edge.</summary>
     public bool ShowPortRow { get; init; }
+    /// <summary>How many rows the port row has: 2 = two rows of jacks, as on a 24- or 48-port switch. Missing: one.</summary>
+    public int? PortRows { get; init; }
+    /// <summary>With two rows, how the ports fill them, each run of one port type by itself. Missing: down the columns.</summary>
+    public PortOrder? PortOrder { get; init; }
     public ImmutableList<HardwareItem> Hardware { get; init; } = [];
     public ImmutableList<Service> Services { get; init; } = [];
     /// <summary>How many columns the services are drawn in, side by side in list order (1–4; 1 = one below the other).
@@ -248,6 +252,15 @@ public sealed record LegendNode : Node
     public ImmutableList<string>? Rows { get; init; }
     /// <summary>Own text per row key, replacing the default.</summary>
     public ImmutableDictionary<string, string> Labels { get; init; } = ImmutableDictionary<string, string>.Empty;
+}
+
+/// <summary>How a device's ports fill a port row of two rows.</summary>
+public enum PortOrder
+{
+    /// <summary>Down the columns: 1 above 2, 3 above 4 (odd ports on top).</summary>
+    [JsonStringEnumMemberName("columns")] Columns,
+    /// <summary>Along the rows: the first half on top, the second half below (1–24 above 25–48).</summary>
+    [JsonStringEnumMemberName("rows")] Rows,
 }
 
 public enum PortType

@@ -10,6 +10,12 @@ public sealed record PortAnchor(string PortId, Pt Top, Pt Bottom, bool OnRow)
     public (double Min, double Max)? SlideTop { get; init; }
     /// <summary>Same for the bottom edge.</summary>
     public (double Min, double Max)? SlideBottom { get; init; }
+    /// <summary>The port's jack on a port row (local). Null for a port on the card's edge.</summary>
+    public Rect? Jack { get; init; }
+    /// <summary>Where a click or a dropped cable counts as the jack: the jack and its label above.</summary>
+    public Rect? JackHit => Jack is { } j ? new Rect(j.X - 2, j.Y - 8, j.W + 4, j.H + 16) : null;
+    /// <summary>The frame drawn round a selected or highlighted jack.</summary>
+    public Rect? JackFrame => Jack is { } j ? new Rect(j.X - 5, j.Y - 4, j.W + 10, j.H + 8) : null;
 }
 
 /// <summary>An insert position inside a container: draw the marker at <see cref="Y"/>, insert at child <see cref="Index"/>.</summary>

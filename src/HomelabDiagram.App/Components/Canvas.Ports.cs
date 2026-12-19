@@ -29,9 +29,9 @@ public partial class Canvas
         foreach (var portId in State.SelectedPorts)
         {
             if (!n.Ports.TryGetValue(portId, out var a)) continue;
-            if (a.OnRow)
+            if (a.JackFrame is { } frame)
             {
-                var r = n.Abs(new Rect(a.Top.X - 29, n.BodyTop + 26, 58, 44)).Offset(shift.X, shift.Y);
+                var r = n.Abs(frame).Offset(shift.X, shift.Y);
                 sb.Append($"<rect class=\"port-sel\" x=\"{F(r.X)}\" y=\"{F(r.Y)}\" width=\"{F(r.W)}\" height=\"{F(r.H)}\" rx=\"8\" fill=\"{color}\" fill-opacity=\"0.16\" stroke=\"{color}\" stroke-width=\"2.5\" vector-effect=\"non-scaling-stroke\" pointer-events=\"none\"/>");
             }
             else

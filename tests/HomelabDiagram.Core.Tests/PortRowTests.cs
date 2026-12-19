@@ -103,4 +103,83 @@ public class PortRowTests
         NoneOverlap(crowded);
         Assert.EndsWith("…", crowded[1].Text);
     }
+
+    /// <summary>A switch with <paramref name="rj45"/> ports "1"… and <paramref name="sfp"/> SFP ports after them, its port row in two rows.</summary>
+    private static (DeviceNode Node, HomelabDiagram.Core.Layout.NodeLayout Layout) TwoRows(int rj45, int sfp, PortOrder? order)
+    {
+        var node = new DeviceNode
+        {
+            Id = "sw",
+            Role = "switch",
+            Name = "Switch",
+            ShowPortRow = true,
+            PortRows = 2,
+            PortOrder = order,
+            X = 0,
+            Y = 0,
+            Ports = [.. Enumerable.Range(1, rj45).Select(i => new Port { Id = $"p{i}", Label = $"{i}" }),
+                .. Enumerable.Range(1, sfp).Select(i => new Port { Id = $"s{i}", Type = PortType.Sfp })],
+        };
+        var p = new Project { Meta = new Meta { Title = "Test" } }.Run(new AddNode { Node = node });
+        return (node, NodeRenderer.Render(new RenderContext(p), p.Find("sw")!));
+    }
+
+    [Fact]
+    public void Two_rows_put_odd_ports_on_top_and_even_ports_below_them()
+    {
+        var (_, l) = TwoRows(24, 2, null);
+        Rect J(string id) => l.Ports[id].Jack!.Value;
+        Assert.Equal(J("p1").X, J("p2").X);
+        Assert.True(J("p2").Y > J("p1").Bottom);
+        Assert.Equal(J("p1").Y, J("p3").Y);
+        Assert.True(J("p3").X > J("p1").Right);
+        // the SFP ports follow in their own column, after a gap
+        Assert.Equal(J("s1").X, J("s2").X);
+        Assert.True(J("s1").X > J("p24").Right + 10);
+        Assert.Equal(J("p1").Y, J("s1").Y);
+        // half as wide as one row of the same ports, and every jack inside the card
+        var one = NodeRenderer.Render(new RenderContext(new Project()), TwoRows(24, 2, null).Node with { PortRows = null });
+        Assert.True(l.Width < one.Width * 0.6 && l.Height > one.Height);
+        Assert.All(l.Ports.Values, a => Assert.True(a.Jack!.Value.Right < l.Width && a.Jack.Value.Bottom < l.Height));
+    }
+
+    [Fact]
+    public void Two_rows_along_the_rows_put_the_first_half_on_top()
+    {
+        var (_, l) = TwoRows(48, 0, PortOrder.Rows);
+        Rect J(string id) => l.Ports[id].Jack!.Value;
+        Assert.Equal(J("p1").Y, J("p24").Y);
+        Assert.Equal(J("p25").Y, J("p48").Y);
+        Assert.True(J("p25").Y > J("p1").Bottom);
+        Assert.Equal(J("p1").X, J("p25").X);
+        Assert.Equal(J("p24").X, J("p48").X);
+        // an odd number of ports: the longer row is on top
+        var (_, odd) = TwoRows(5, 0, PortOrder.Rows);
+        Assert.Equal(3, odd.Ports.Values.Count(a => a.Jack!.Value.Y == odd.Ports["p1"].Jack!.Value.Y));
+    }
+
+    [Fact]
+    public void Cables_to_two_jacks_above_each_other_meet_the_card_edge_side_by_side()
+    {
+        var (_, l) = TwoRows(8, 0, null);
+        var xs = l.Ports.Values.Select(a => a.Top.X).OrderBy(x => x).ToList();
+        for (var i = 1; i < xs.Count; i++) Assert.True(xs[i] - xs[i - 1] >= 14, $"{xs[i - 1]} and {xs[i]}");
+        Assert.All(l.Ports.Values, a => Assert.True(a.Top.X > a.Jack!.Value.X && a.Top.X < a.Jack.Value.Right && a.Bottom.X == a.Top.X));
+        // the names under the jacks of each row keep clear of each other
+        var p = new Project { Meta = new Meta { Title = "Test" } }.Run(new AddNode { Node = TwoRows(8, 0, null).Node });
+        Assert.Equal(8, Labels(p, "sw").Count);
+    }
+
+    [Fact]
+    public void Port_rows_are_kept_in_the_file_and_checked()
+    {
+        var p = Switch(null, null).Run(new SetNodeProps { Id = "sw", Props = new() { ["portRows"] = 2, ["portOrder"] = "rows" } });
+        var json = ProjectJson.Serialize(p);
+        Assert.Contains("\"portRows\": 2", json);
+        Assert.Contains("\"portOrder\": \"rows\"", json);
+        var back = ProjectJson.Deserialize(json).Find<DeviceNode>("sw")!;
+        Assert.Equal((2, PortOrder.Rows), (back.PortRows, back.PortOrder));
+        Assert.DoesNotContain("portRows", ProjectJson.Serialize(Switch(null, null)));
+        Assert.False(new SetNodeProps { Id = "sw", Props = new() { ["portRows"] = 3 } }.Apply(p).Ok);
+    }
 }

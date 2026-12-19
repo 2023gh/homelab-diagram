@@ -48,6 +48,15 @@
     @if (Shown("ports", d.ShowPortRow))
     {
         <CheckField Label="@L["Show ports as a row"]" Value="d.ShowPortRow" Hint="@L["Like a switch: jacks with network ticks"]" ValueChanged="v => Set(d, d with { ShowPortRow = v })" />
+        @if (d.ShowPortRow)
+        {
+            <CheckField Label="@L["In two rows"]" Value="d.PortRows == 2" Hint="@L["Like a 24- or 48-port switch"]" ValueChanged="v => Set(d, d with { PortRows = v ? 2 : null })" />
+            @if (d.PortRows == 2)
+            {
+                <SelectField Label="@L["Port order"]" Value="@PortOrderKey(d)" Options="PortOrders"
+                             ValueChanged="v => Set(d, d with { PortOrder = v == RowsKey ? PortOrder.Rows : null })" />
+            }
+        }
     }
     <NumberField Label="@L["Minimum width"]" Value="d.W" Min="0" Step="8" Hint="@L["Leave empty to fit the content"]" ValueChanged="v => Set(d, d with { W = v })" />
     <OverlayPicker Overlays="OverlayNetworks" Selected="d.Overlays" Changed="v => Set(d, d with { Overlays = v })" />
@@ -183,6 +192,11 @@
 </section>
 
 @code {
+    private const string RowsKey = "rows";
+    private static string PortOrderKey(DeviceNode d) => d.PortOrder == PortOrder.Rows ? RowsKey : "columns";
+    private IEnumerable<(string, string)> PortOrders =>
+        [("columns", L["1 above 2 (odd ports on top)"]), (RowsKey, L["First half on top (1–24 above 25–48)"])];
+
     /// <summary>The sections the card's type hides (<see cref="TemplateSet.Hidden"/>), again with every change of the card.</summary>
     private IReadOnlyList<string> _hidden = [];
 

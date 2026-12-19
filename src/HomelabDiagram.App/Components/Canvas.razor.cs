@@ -167,8 +167,8 @@ public partial class Canvas
             foreach (var a in n.Ports.Values)
             {
                 if (onlyFree && State.Project.LinkAt(n.Node.Id, a.PortId) is not null) continue;
-                var hit = a.OnRow
-                    ? n.Abs(new Rect(a.Top.X - 26, n.BodyTop + 22, 52, 52)).Contains(p)
+                var hit = a.JackHit is { } jack
+                    ? n.Abs(jack).Contains(p)
                     : Dist(p, n.Abs(a.Top)) < 14 || Dist(p, n.Abs(a.Bottom)) < 14;
                 if (hit) return (n, a);
             }
@@ -1238,9 +1238,9 @@ public partial class Canvas
     {
         if (!State.Layout.Nodes.TryGetValue(r.Node, out var n) || !n.Ports.TryGetValue(r.Port, out var a)) return;
         string F(double v) => SvgEl.F(v);
-        if (a.OnRow)
+        if (a.JackFrame is { } frame)
         {
-            var rr = n.Abs(new Rect(a.Top.X - 29, n.BodyTop + 26, 58, 44));
+            var rr = n.Abs(frame);
             sb.Append($"<rect x=\"{F(rr.X)}\" y=\"{F(rr.Y)}\" width=\"{F(rr.W)}\" height=\"{F(rr.H)}\" rx=\"8\" fill=\"none\" stroke=\"{color}\" stroke-opacity=\"{F(opacity)}\" stroke-width=\"2\" pointer-events=\"none\"/>");
         }
         else

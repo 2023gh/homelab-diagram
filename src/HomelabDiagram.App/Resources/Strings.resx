@@ -24,6 +24,9 @@
   <data name="1 SSID" xml:space="preserve">
     <value>1 SSID</value>
   </data>
+  <data name="1 above 2 (odd ports on top)" xml:space="preserve">
+    <value>1 above 2 (odd ports on top)</value>
+  </data>
   <data name="1 card" xml:space="preserve">
     <value>1 card</value>
   </data>
@@ -1200,6 +1203,9 @@
   <data name="Firewall / router" xml:space="preserve">
     <value>Firewall / router</value>
   </data>
+  <data name="First half on top (1–24 above 25–48)" xml:space="preserve">
+    <value>First half on top (1–24 above 25–48)</value>
+  </data>
   <data name="Fit diagram" xml:space="preserve">
     <value>Fit diagram</value>
   </data>
@@ -1410,6 +1416,9 @@
   <data name="In this diagram" xml:space="preserve">
     <value>In this diagram</value>
   </data>
+  <data name="In two rows" xml:space="preserve">
+    <value>In two rows</value>
+  </data>
   <data name="Inside" xml:space="preserve">
     <value>Inside</value>
   </data>
@@ -1592,6 +1601,9 @@
   </data>
   <data name="Let go of the selected ports, then of the card" xml:space="preserve">
     <value>Let go of the selected ports, then of the card</value>
+  </data>
+  <data name="Like a 24- or 48-port switch" xml:space="preserve">
+    <value>Like a 24- or 48-port switch</value>
   </data>
   <data name="Like a switch: jacks with network ticks" xml:space="preserve">
     <value>Like a switch: jacks with network ticks</value>
@@ -2222,6 +2234,9 @@
   </data>
   <data name="Port opening" xml:space="preserve">
     <value>Port opening</value>
+  </data>
+  <data name="Port order" xml:space="preserve">
+    <value>Port order</value>
   </data>
   <data name="Port {0} of {1}" xml:space="preserve">
     <value>Port {0} of {1}</value>

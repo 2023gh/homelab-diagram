@@ -163,30 +163,48 @@ internal sealed class DeviceRenderer(Draw d)
         // icons and text lines: links into the card keep off them
         regions.Add(Block(8, B + 8, headerRight, band - 12));
 
-        // ---- port row
+        // ---- port row: one row of jacks, or two (each run of one port type fills its own columns)
         var rowPorts = n.ShowPortRow ? n.Ports : [];
         if (rowPorts.Count > 0)
         {
-            band = Math.Max(band, 112);
-            var px = Math.Max(headerRight + 36, tabW + 24);
-            PortType? prev = null;
-            var jacks = new List<(Port Port, double Cx, double W)>();
-            foreach (var port in rowPorts)
-            {
-                var jw = port.Type switch { PortType.Sfp => 60.0, PortType.Coax or PortType.Other => 44.0, _ => 48.0 };
-                var pitch = jw + 10;
-                if (prev is not null && prev != port.Type) px += 12;
-                var cx = px + jw / 2;
-                jacks.Add((port, cx, jw));
-                ports[port.Id] = new PortAnchor(port.Id, new Pt(cx, B), new Pt(cx, 0), true);   // bottom set below
-                px += pitch;
-                prev = port.Type;
-            }
-            var room = LabelRoom(n, jacks);
-            for (var i = 0; i < jacks.Count; i++) body.Add(Jack(n, jacks[i].Port, jacks[i].Cx, B + 30, jacks[i].W, room[i]));
-            minW = Math.Max(minW, px + 14);
+            var rows = PortRows(n);
+            band = Math.Max(band, 112) + (rows - 1) * JackRowPitch;
             var rowX = Math.Max(headerRight + 36, tabW + 24);
-            regions.Add(Block(rowX - 8, B + 12, px - rowX + 6, 96));   // jacks, their labels and what they connect to
+            var px = rowX;
+            var jacks = new List<(Port Port, double Cx, double W, int Row)>();
+            for (var start = 0; start < rowPorts.Count;)
+            {
+                var type = rowPorts[start].Type;
+                var count = 1;
+                while (start + count < rowPorts.Count && rowPorts[start + count].Type == type) count++;
+                var jw = type switch { PortType.Sfp => 60.0, PortType.Coax or PortType.Other => 44.0, _ => 48.0 };
+                if (start > 0) px += 12;
+                var cols = (count + rows - 1) / rows;
+                for (var i = 0; i < count; i++)
+                {
+                    // down the columns (1 above 2), or along the rows (the first half on top)
+                    var (col, row) = rows == 1 ? (i, 0) : n.PortOrder == PortOrder.Rows ? (i % cols, i / cols) : (i / rows, i % rows);
+                    var port = rowPorts[start + i];
+                    var cx = px + col * (jw + 10) + jw / 2;
+                    jacks.Add((port, cx, jw, row));
+                    // two jacks one above the other: their cables reach the card's edge side by side
+                    var ax = rows == 1 ? cx : cx + (row == 0 ? -JackLane : JackLane);
+                    ports[port.Id] = new PortAnchor(port.Id, new Pt(ax, B), new Pt(ax, 0), true)   // bottom set below
+                    {
+                        Jack = new Rect(cx - jw / 2, B + 30 + row * JackRowPitch, jw, JackH),
+                    };
+                }
+                px += cols * (jw + 10);
+                start += count;
+            }
+            for (var r = 0; r < rows; r++)
+            {
+                var inRow = jacks.Where(j => j.Row == r).OrderBy(j => j.Cx).Select(j => (j.Port, j.Cx, j.W)).ToList();
+                var room = LabelRoom(n, inRow);
+                for (var i = 0; i < inRow.Count; i++) body.Add(Jack(n, inRow[i].Port, inRow[i].Cx, B + 30 + r * JackRowPitch, inRow[i].W, room[i]));
+            }
+            minW = Math.Max(minW, px + 14);
+            regions.Add(Block(rowX - 8, B + 12, px - rowX + 6, 96 + (rows - 1) * JackRowPitch));   // jacks, their labels and what they connect to
         }
 
         var y = B + band;
@@ -395,6 +413,14 @@ internal sealed class DeviceRenderer(Draw d)
         return port.Short ?? peer?.DisplayName ?? Ctx.L("free");
     }
 
+    /// <summary>A jack's height; from one row of jacks to the next (a jack, its network ticks, the name under it and the
+    /// next row's port labels); and how far left (upper row) or right (lower row) of its jack's middle a cable meets the
+    /// card's edge when the port row has two rows.</summary>
+    private const double JackH = 36, JackRowPitch = 100, JackLane = 9;
+
+    /// <summary>How many rows a device's port row has (1 or 2).</summary>
+    public static int PortRows(DeviceNode n) => Math.Clamp(n.PortRows ?? 1, 1, Commands.Command.MaxPortRows);
+
     /// <summary>
     /// The width each jack's name may take, so that names never run into each other: the room up to the neighbouring jacks
     /// (less a gap), or, for a name that doesn't fit, the room left by short names on both sides ("free").
@@ -430,7 +456,7 @@ internal sealed class DeviceRenderer(Draw d)
         var g = d.Group("jack");
         var cable = Ctx.Project.LinkAt(n.Id, port.Id);
         var x = cx - w / 2;
-        const double h = 36;
+        const double h = JackH;
         if (port.Type == PortType.Coax)
         {
             g.Add(d.Rect(x, y, w, h, rx: 5, fill: T.JackTrunk, stroke: T.Trunk, sw: 1.4));
