@@ -375,15 +375,21 @@ internal static partial class ChangeTools
                 ? $"The project has no link types yet; add one with apply_commands addLinkType, or leave type out."
                 : $"There is no link type '{typeKey}'. Link types: {string.Join(", ", p.LinkTypes.Select(t => $"{t.Id} ({t.Name})"))}.")
             : null;
-        var kind = Text(a, "kind") is { } k ? ParseKind(k) : linkType is not null ? LinkKind.Console : DefaultKind(p, from, to);
+        var fromPort = Text(a, "from_port") is { } fp ? PortArg(p, from, fp, "from_port") : null;
+        var toPort = Text(a, "to_port") is { } tp ? PortArg(p, to, tp, "to_port") : null;
+        // from or to a port of a port type such as HDMI, without a kind: the link that port type makes
+        var portLink = Text(a, "kind") is null && linkType is null
+            ? p.LinkFrom(p.PortTypeOf(Command.PortsOf(from)?.Find(x => x.Id == fromPort)))
+              ?? p.LinkFrom(p.PortTypeOf(Command.PortsOf(to)?.Find(x => x.Id == toPort)))
+            : null;
+        if (portLink is { Type: { } fromPortType }) linkType = p.FindLinkType(fromPortType);
+        var kind = Text(a, "kind") is { } k ? ParseKind(k) : linkType is not null || portLink is not null ? LinkKind.Console : DefaultKind(p, from, to);
         if (linkType is not null && kind != LinkKind.Console) throw new Refused($"A link type goes on a console link: leave kind out, or use kind console.");
         var speed = Text(a, "speed");
         var label = Text(a, "label");
         var bond = Text(a, "bond");
         var vlan = Text(a, "network") is { } net ? p.FindVlan(net) ?? throw new Refused(NoNetwork(p, net)) : null;
         if (kind != LinkKind.Cable && (speed ?? bond) is not null) throw new Refused($"speed and bond are for cables; this is a {KindWord(kind)} link.");
-        var fromPort = Text(a, "from_port") is { } fp ? PortArg(p, from, fp, "from_port") : null;
-        var toPort = Text(a, "to_port") is { } tp ? PortArg(p, to, tp, "to_port") : null;
         if (kind is LinkKind.Wireless or LinkKind.Power or LinkKind.Flow && (fromPort ?? toPort) is not null)
             throw new Refused($"{Cap(KindWord(kind))} links end on the card, not on a port: leave from_port and to_port out.");
 

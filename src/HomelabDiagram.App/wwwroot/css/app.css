@@ -1069,3 +1069,5 @@ button.inv-box:active { transform: scale(.94); }
     font-size: var(--fs-small); transition: border-color .12s, box-shadow .12s;
 }
 .command-row input { flex: 1; min-width: 0; }
+.port-sample { flex: none; overflow: visible; }
+.port-picture { display: flex; align-items: center; gap: 12px; margin-top: 4px; }

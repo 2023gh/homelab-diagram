@@ -7,10 +7,26 @@ namespace HomelabDiagram.Core.Commands;
 public static class Connections
 {
     /// <summary>The node's first port without a cable (never <paramref name="except"/>), or null.</summary>
-    public static Port? FirstFreePort(Project p, string node, PortRef? except = null) =>
-        p.Find(node) is { } n && Command.PortsOf(n) is { } ports
-            ? ports.FirstOrDefault(x => p.LinkAt(node, x.Id) is null && !(except?.Matches(node, x.Id) ?? false))
-            : null;
+    public static Port? FirstFreePort(Project p, string node, PortRef? except = null)
+    {
+        if (p.Find(node) is not { } n || Command.PortsOf(n) is not { } ports) return null;
+        // from a port of a type that makes console links (HDMI): a free port of that type; else a port that takes a cable
+        var from = except is null ? null : p.PortTypeOf(Command.PortOf(p, except));
+        bool Fits(Port x) => from is { MakesConsole: true } ? x.CustomType == from.Id : p.TakesCable(x);
+        return ports.FirstOrDefault(x => p.LinkAt(node, x.Id) is null && !(except?.Matches(node, x.Id) ?? false) && Fits(x));
+    }
+
+    /// <summary>
+    /// The link a drag from port <paramref name="a"/> to port <paramref name="b"/> makes: a network cable (10G to an SFP port),
+    /// or, when either is of a port type that makes console links (HDMI), a console link of the link type it names.
+    /// </summary>
+    public static Link PortToPort(Project p, PortRef a, PortRef b)
+    {
+        Port? pa = Command.PortOf(p, a), pb = Command.PortOf(p, b);
+        if ((p.LinkFrom(p.PortTypeOf(pa)) ?? p.LinkFrom(p.PortTypeOf(pb))) is { } console)
+            return new Link { Id = "", Kind = console.Kind, Type = console.Type, A = a, B = b };
+        return new Link { Id = "", A = a, B = b, Speed = DefaultSpeed(pa, pb) };
+    }
 
     /// <summary>A port numbered after the existing ones (id "port3", label "3"); SFP for 5G and faster.</summary>
     public static Port NewPort(IReadOnlyList<Port> ports, string? speed = null)
@@ -253,6 +269,13 @@ public static class Connections
     public static Batch ConnectToNode(Project p, PortRef from, string node, string? speed = null)
     {
         var cmds = ImmutableList.CreateBuilder<Command>();
+        // from an HDMI port (a port type that makes console links): into a free port of that type, else onto the card itself
+        if (p.LinkFrom(p.PortTypeOf(Command.PortOf(p, from))) is { } console)
+        {
+            var same = FirstFreePort(p, node, from);
+            cmds.Add(new Connect { Link = new Link { Id = "", Kind = console.Kind, Type = console.Type, A = from, B = new PortRef(node, same?.Id) } });
+            return new Batch { Commands = cmds.ToImmutable(), Name = "Connect" };
+        }
         var card = p.Find(node);
         var ports = card is not null ? Command.PortsOf(card) : null;
         var port = FirstFreePort(p, node, from);

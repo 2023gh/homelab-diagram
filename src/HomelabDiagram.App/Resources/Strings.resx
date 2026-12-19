@@ -48,6 +48,9 @@
   <data name="1 link" xml:space="preserve">
     <value>1 link</value>
   </data>
+  <data name="1 link type" xml:space="preserve">
+    <value>1 link type</value>
+  </data>
   <data name="1 match" xml:space="preserve">
     <value>1 match</value>
   </data>
@@ -59,6 +62,9 @@
   </data>
   <data name="1 port" xml:space="preserve">
     <value>1 port</value>
+  </data>
+  <data name="1 port type" xml:space="preserve">
+    <value>1 port type</value>
   </data>
   <data name="1 problem" xml:space="preserve">
     <value>1 problem</value>
@@ -116,6 +122,9 @@
   </data>
   <data name="A cluster runs on its nodes: pick them in its panel." xml:space="preserve">
     <value>A cluster runs on its nodes: pick them in its panel.</value>
+  </data>
+  <data name="A drag from the port makes" xml:space="preserve">
+    <value>A drag from the port makes</value>
   </data>
   <data name="A field needs a name." xml:space="preserve">
     <value>A field needs a name.</value>
@@ -243,6 +252,9 @@
   <data name="Add first network" xml:space="preserve">
     <value>Add first network</value>
   </data>
+  <data name="Add first port type" xml:space="preserve">
+    <value>Add first port type</value>
+  </data>
   <data name="Add group" xml:space="preserve">
     <value>Add group</value>
   </data>
@@ -278,6 +290,9 @@
   </data>
   <data name="Add port" xml:space="preserve">
     <value>Add port</value>
+  </data>
+  <data name="Add port type" xml:space="preserve">
+    <value>Add port type</value>
   </data>
   <data name="Add ports" xml:space="preserve">
     <value>Add ports</value>
@@ -324,14 +339,14 @@
   <data name="Added &quot;{0}&quot; to the item {1} {2} it describes." xml:space="preserve">
     <value>Added "{0}" to the item {1} {2} it describes.</value>
   </data>
-  <data name="Added 1 link type" xml:space="preserve">
-    <value>Added 1 link type</value>
-  </data>
   <data name="Added the network {0} for row {1}: set its subnet and colour in the Networks tab." xml:space="preserve">
     <value>Added the network {0} for row {1}: set its subnet and colour in the Networks tab.</value>
   </data>
   <data name="Added the tag “{0}”." xml:space="preserve">
     <value>Added the tag “{0}”.</value>
+  </data>
+  <data name="Added {0}" xml:space="preserve">
+    <value>Added {0}</value>
   </data>
   <data name="Added {0} ({1})." xml:space="preserve">
     <value>Added {0} ({1}).</value>
@@ -339,8 +354,8 @@
   <data name="Added {0} ({1}): {2}." xml:space="preserve">
     <value>Added {0} ({1}): {2}.</value>
   </data>
-  <data name="Added {0} link types" xml:space="preserve">
-    <value>Added {0} link types</value>
+  <data name="Added {0} and {1}" xml:space="preserve">
+    <value>Added {0} and {1}</value>
   </data>
   <data name="Added {0} tags to {1} rows." xml:space="preserve">
     <value>Added {0} tags to {1} rows.</value>
@@ -759,6 +774,9 @@
   <data name="Console cable" xml:space="preserve">
     <value>Console cable</value>
   </data>
+  <data name="Console link" xml:space="preserve">
+    <value>Console link</value>
+  </data>
   <data name="Container" xml:space="preserve">
     <value>Container</value>
   </data>
@@ -870,6 +888,9 @@
   <data name="Delete port" xml:space="preserve">
     <value>Delete port</value>
   </data>
+  <data name="Delete port type" xml:space="preserve">
+    <value>Delete port type</value>
+  </data>
   <data name="Delete port {0}" xml:space="preserve">
     <value>Delete port {0}</value>
   </data>
@@ -936,8 +957,14 @@
   <data name="Deleted {0}: its link is a console link now." xml:space="preserve">
     <value>Deleted {0}: its link is a console link now.</value>
   </data>
+  <data name="Deleted {0}: its port is a plain jack now." xml:space="preserve">
+    <value>Deleted {0}: its port is a plain jack now.</value>
+  </data>
   <data name="Deleted {0}: its {1} links are console links now." xml:space="preserve">
     <value>Deleted {0}: its {1} links are console links now.</value>
+  </data>
+  <data name="Deleted {0}: its {1} ports are plain jacks now." xml:space="preserve">
+    <value>Deleted {0}: its {1} ports are plain jacks now.</value>
   </data>
   <data name="Deleted “{0}”." xml:space="preserve">
     <value>Deleted “{0}”.</value>
@@ -1101,6 +1128,9 @@
   <data name="Edit port" xml:space="preserve">
     <value>Edit port</value>
   </data>
+  <data name="Edit port type" xml:space="preserve">
+    <value>Edit port type</value>
+  </data>
   <data name="Edit project" xml:space="preserve">
     <value>Edit project</value>
   </data>
@@ -1152,6 +1182,9 @@
   <data name="Entry {0} in the list is not a template." xml:space="preserve">
     <value>Entry {0} in the list is not a template.</value>
   </data>
+  <data name="Entry {0} in the port types is not a port type." xml:space="preserve">
+    <value>Entry {0} in the port types is not a port type.</value>
+  </data>
   <data name="Every device and item" xml:space="preserve">
     <value>Every device and item</value>
   </data>
@@ -1187,6 +1220,9 @@
   </data>
   <data name="Export list" xml:space="preserve">
     <value>Export list</value>
+  </data>
+  <data name="Export saves this diagram's link and port types as a template file to share, for example on GitHub. Import adds those of such a file, or of another diagram's project file. A diagram keeps the types it uses." xml:space="preserve">
+    <value>Export saves this diagram's link and port types as a template file to share, for example on GitHub. Import adds those of such a file, or of another diagram's project file. A diagram keeps the types it uses.</value>
   </data>
   <data name="Export the list" xml:space="preserve">
     <value>Export the list</value>
@@ -1458,8 +1494,8 @@
   <data name="Import from file…" xml:space="preserve">
     <value>Import from file…</value>
   </data>
-  <data name="Import link types" xml:space="preserve">
-    <value>Import link types</value>
+  <data name="Import types" xml:space="preserve">
+    <value>Import types</value>
   </data>
   <data name="Import {0}" xml:space="preserve">
     <value>Import {0}</value>
@@ -1535,6 +1571,9 @@
   </data>
   <data name="It gets a tunnel to {0}." xml:space="preserve">
     <value>It gets a tunnel to {0}.</value>
+  </data>
+  <data name="It goes into a free port of the same type, else onto the card. Network cables leave these ports out." xml:space="preserve">
+    <value>It goes into a free port of the same type, else onto the card. Network cables leave these ports out.</value>
   </data>
   <data name="It goes last into the device, zone or group you pick, or into an item such as a VM." xml:space="preserve">
     <value>It goes last into the device, zone or group you pick, or into an item such as a VM.</value>
@@ -1676,6 +1715,9 @@
   </data>
   <data name="Like a switch: jacks with network ticks" xml:space="preserve">
     <value>Like a switch: jacks with network ticks</value>
+  </data>
+  <data name="Like an RJ45 port." xml:space="preserve">
+    <value>Like an RJ45 port.</value>
   </data>
   <data name="Line" xml:space="preserve">
     <value>Line</value>
@@ -1932,6 +1974,9 @@
   <data name="Name, addresses, ports, links and what they hold stay." xml:space="preserve">
     <value>Name, addresses, ports, links and what they hold stay.</value>
   </data>
+  <data name="Narrow (44 px, like coax)" xml:space="preserve">
+    <value>Narrow (44 px, like coax)</value>
+  </data>
   <data name="Network" xml:space="preserve">
     <value>Network</value>
   </data>
@@ -2028,8 +2073,11 @@
   <data name="No networks yet. Add your LAN to colour this port and its cable; more networks go in the Networks tab." xml:space="preserve">
     <value>No networks yet. Add your LAN to colour this port and its cable; more networks go in the Networks tab.</value>
   </data>
-  <data name="No new link types" xml:space="preserve">
-    <value>No new link types</value>
+  <data name="No new types" xml:space="preserve">
+    <value>No new types</value>
+  </data>
+  <data name="No port types yet" xml:space="preserve">
+    <value>No port types yet</value>
   </data>
   <data name="No port: the card" xml:space="preserve">
     <value>No port: the card</value>
@@ -2045,6 +2093,9 @@
   </data>
   <data name="None" xml:space="preserve">
     <value>None</value>
+  </data>
+  <data name="Normal (48 px, like RJ45)" xml:space="preserve">
+    <value>Normal (48 px, like RJ45)</value>
   </data>
   <data name="Not now" xml:space="preserve">
     <value>Not now</value>
@@ -2286,6 +2337,9 @@
   <data name="Pick a cluster's nodes in the cluster's panel." xml:space="preserve">
     <value>Pick a cluster's nodes in the cluster's panel.</value>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
   <data name="Places" xml:space="preserve">
     <value>Places</value>
   </data>
@@ -2337,11 +2391,29 @@
   <data name="Port order" xml:space="preserve">
     <value>Port order</value>
   </data>
+  <data name="Port type {0}" xml:space="preserve">
+    <value>Port type {0}</value>
+  </data>
+  <data name="Port type “{0}” can't be read: {1}" xml:space="preserve">
+    <value>Port type “{0}” can't be read: {1}</value>
+  </data>
+  <data name="Port type “{0}” has the key “{1}” of a port type before it; kept the first." xml:space="preserve">
+    <value>Port type “{0}” has the key “{1}” of a port type before it; kept the first.</value>
+  </data>
+  <data name="Port type “{0}” is not valid: {1}" xml:space="preserve">
+    <value>Port type “{0}” is not valid: {1}</value>
+  </data>
+  <data name="Port types" xml:space="preserve">
+    <value>Port types</value>
+  </data>
   <data name="Port {0} of {1}" xml:space="preserve">
     <value>Port {0} of {1}</value>
   </data>
   <data name="Port {1} on {0} has more than one link" xml:space="preserve">
     <value>Port {1} on {0} has more than one link</value>
+  </data>
+  <data name="Port {1} on {0} is of the port type “{2}”, which the project doesn't define: it is drawn as a plain jack" xml:space="preserve">
+    <value>Port {1} on {0} is of the port type “{2}”, which the project doesn't define: it is drawn as a plain jack</value>
   </data>
   <data name="Port {1} on {0} uses the network “{2}”, which doesn't exist" xml:space="preserve">
     <value>Port {1} on {0} uses the network “{2}”, which doesn't exist</value>
@@ -2573,6 +2645,9 @@
   </data>
   <data name="Reorder" xml:space="preserve">
     <value>Reorder</value>
+  </data>
+  <data name="Replace picture…" xml:space="preserve">
+    <value>Replace picture…</value>
   </data>
   <data name="Replacement domain" xml:space="preserve">
     <value>Replacement domain</value>
@@ -2820,8 +2895,8 @@
   <data name="Share" xml:space="preserve">
     <value>Share</value>
   </data>
-  <data name="Share your link types as a template file, for example on GitHub; others add them here with Import, which also takes the link types of another diagram's project file. A diagram keeps the link types it uses." xml:space="preserve">
-    <value>Share your link types as a template file, for example on GitHub; others add them here with Import, which also takes the link types of another diagram's project file. A diagram keeps the link types it uses.</value>
+  <data name="Share link and port types" xml:space="preserve">
+    <value>Share link and port types</value>
   </data>
   <data name="Show a card behind the text" xml:space="preserve">
     <value>Show a card behind the text</value>
@@ -2885,6 +2960,9 @@
   </data>
   <data name="Shown before the ID, e.g. CT 149. A type from the list also brings its icon, unless you picked one." xml:space="preserve">
     <value>Shown before the ID, e.g. CT 149. A type from the list also brings its icon, unless you picked one.</value>
+  </data>
+  <data name="Shown in a port's Type list" xml:space="preserve">
+    <value>Shown in a port's Type list</value>
   </data>
   <data name="Shown in redacted exports instead of the real name" xml:space="preserve">
     <value>Shown in redacted exports instead of the real name</value>
@@ -3129,6 +3207,9 @@
   <data name="The hostname comes from Public host and Local name: show those columns to change it." xml:space="preserve">
     <value>The hostname comes from Public host and Local name: show those columns to change it.</value>
   </data>
+  <data name="The image is too big (at most 5 MB)." xml:space="preserve">
+    <value>The image is too big (at most 5 MB).</value>
+  </data>
   <data name="The internet side (ISP box, WAN ports) is left out." xml:space="preserve">
     <value>The internet side (ISP box, WAN ports) is left out.</value>
   </data>
@@ -3164,6 +3245,12 @@
   </data>
   <data name="The old file was converted. Check these points, then save it as a project file:" xml:space="preserve">
     <value>The old file was converted. Check these points, then save it as a project file:</value>
+  </data>
+  <data name="The opening, drawn inside the jack. Parts in currentColor take the theme's colour." xml:space="preserve">
+    <value>The opening, drawn inside the jack. Parts in currentColor take the theme's colour.</value>
+  </data>
+  <data name="The picture is larger than {0} KB: a port's opening needs only a few shapes." xml:space="preserve">
+    <value>The picture is larger than {0} KB: a port's opening needs only a few shapes.</value>
   </data>
   <data name="The same as Layers in the toolbar: a hidden kind is hidden on the canvas too." xml:space="preserve">
     <value>The same as Layers in the toolbar: a hidden kind is hidden on the canvas too.</value>
@@ -3204,11 +3291,14 @@
   <data name="This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram." xml:space="preserve">
     <value>This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram.</value>
   </data>
+  <data name="This file is not an image the editor can read." xml:space="preserve">
+    <value>This file is not an image the editor can read.</value>
+  </data>
   <data name="This is not a template file." xml:space="preserve">
     <value>This is not a template file.</value>
   </data>
-  <data name="This is not a template file: it needs a schemaVersion and a list of templates or link types." xml:space="preserve">
-    <value>This is not a template file: it needs a schemaVersion and a list of templates or link types.</value>
+  <data name="This is not a template file: it needs a schemaVersion and a list of templates, link types or port types." xml:space="preserve">
+    <value>This is not a template file: it needs a schemaVersion and a list of templates, link types or port types.</value>
   </data>
   <data name="This item needs a container." xml:space="preserve">
     <value>This item needs a container.</value>
@@ -3429,6 +3519,9 @@
   <data name="Wi-Fi from {0} ({1})" xml:space="preserve">
     <value>Wi-Fi from {0} ({1})</value>
   </data>
+  <data name="Wide (60 px, like SFP)" xml:space="preserve">
+    <value>Wide (60 px, like SFP)</value>
+  </data>
   <data name="Width" xml:space="preserve">
     <value>Width</value>
   </data>
@@ -3458,6 +3551,9 @@
   </data>
   <data name="Your own kinds of link for what isn't a network cable: HDMI, USB, audio, a fieldbus. Each has its own look, a row in the legend and a switch in Layers." xml:space="preserve">
     <value>Your own kinds of link for what isn't a network cable: HDMI, USB, audio, a fieldbus. Each has its own look, a row in the legend and a switch in Layers.</value>
+  </data>
+  <data name="Your own kinds of port, such as HDMI, USB-C or an audio jack: upload a picture of the opening (an SVG or an image) and it is drawn inside the jack. A drag from such a port makes the link you choose." xml:space="preserve">
+    <value>Your own kinds of port, such as HDMI, USB-C or an audio jack: upload a picture of the opening (an SVG or an image) and it is drawn inside the jack. A drag from such a port makes the link you choose.</value>
   </data>
   <data name="Zigbee device" xml:space="preserve">
     <value>Zigbee device</value>
@@ -3828,6 +3924,12 @@
   <data name="{0} kept as in this diagram, where it looks different" xml:space="preserve">
     <value>{0} kept as in this diagram, where it looks different</value>
   </data>
+  <data name="{0} link" xml:space="preserve">
+    <value>{0} link</value>
+  </data>
+  <data name="{0} link types" xml:space="preserve">
+    <value>{0} link types</value>
+  </data>
   <data name="{0} links" xml:space="preserve">
     <value>{0} links</value>
   </data>
@@ -3854,6 +3956,9 @@
   </data>
   <data name="{0} others" xml:space="preserve">
     <value>{0} others</value>
+  </data>
+  <data name="{0} port types" xml:space="preserve">
+    <value>{0} port types</value>
   </data>
   <data name="{0} ports" xml:space="preserve">
     <value>{0} ports</value>

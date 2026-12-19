@@ -245,6 +245,11 @@ public static class MakeRoom
             var top = DiagramLayout.TopLevelOf(after, n.Id);
             if (before.Find(top) is not null) changed.Add(top);
         }
+        // a port type made wider: the cards with its jacks in their port row
+        if (!Equals(before.PortTypesSet, after.PortTypesSet))
+            changed.UnionWith(after.TopLevel.OfType<DeviceNode>()
+                .Where(d => d.ShowPortRow && d.Ports.Any(x => x.CustomType is { } t && before.FindPortType(t)?.Width != after.FindPortType(t)?.Width))
+                .Select(d => d.Id));
         // panels drawn from the whole project: the network table grows with a network, the legend with a new kind of link
         if (!ReferenceEquals(before.Vlans, after.Vlans) || !ReferenceEquals(before.Nodes, after.Nodes))
             changed.UnionWith(after.TopLevel.OfType<VlanTableNode>().Select(n => n.Id));

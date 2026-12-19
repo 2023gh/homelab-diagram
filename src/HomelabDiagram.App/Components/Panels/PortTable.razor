@@ -16,7 +16,7 @@
     {
         <div class="bulk-add">
             <NumberField Label="@L["How many"]" Value="_count" Min="1" Max="64" ValueChanged="v => _count = (int)Math.Clamp(v ?? 1, 1, 64)" />
-            <SelectField Label="@L["Type"]" Value="@_type.ToString()" Options="Types" ValueChanged="v => _type = Enum.Parse<PortType>(v ?? nameof(PortType.Rj45))" />
+            <SelectField Label="@L["Type"]" Value="@_type" Options="Types" ValueChanged="v => _type = v ?? nameof(PortType.Rj45)" />
             <TextField Label="@L["Label prefix"]" Value="@_prefix" Placeholder="@L["none (1, 2, 3…)"]" Hint="@L["e.g. SFP+ gives SFP+1, SFP+2…"]" ValueChanged="v => _prefix = v" />
             <div class="button-row">
                 <button type="button" class="btn ghost" @onclick="() => _bulk = false">@L["Cancel"]</button>
@@ -87,8 +87,7 @@
                 @if (open)
                 {
                     <div class="port-detail" role="row">
-                        <SelectField Label="@L["Type"]" Value="@p.Type.ToString()" Options="Types"
-                                     ValueChanged="v => SetPort(p, p with { Type = Enum.Parse<PortType>(v ?? nameof(PortType.Rj45)) })" />
+                        <SelectField Label="@L["Type"]" Value="@TypeChoice(p)" Options="Types" ValueChanged="v => SetPort(p, Typed(p, v))" />
                         <TextField Label="@L["Text under the jack"]" Value="@p.Short" Hint="@L["Default: the connected device"]" ValueChanged="v => SetPort(p, p with { Short = v })" />
                         @if (State.Project.Vlans.Count > 0)
                         {
@@ -115,13 +114,26 @@
     private readonly HashSet<string> _open = [];
     private bool _bulk;
     private int _count = 4;
-    private PortType _type = PortType.Rj45;
+    /// <summary>The Add ports form's type: a <see cref="PortType"/> name, or <see cref="Custom"/> + a port type's key.</summary>
+    private string _type = nameof(PortType.Rj45);
     private string? _prefix;
 
+    private const string Custom = "type:";
+
+    /// <summary>The built-in jacks, then the project's port types.</summary>
     private IEnumerable<(string, string)> Types =>
     [
         ("Rj45", "RJ45"), ("Sfp", "SFP / SFP+"), ("Coax", L["Coax"]), ("Other", L["Other (USB, serial, fiber…)"]),
+        .. State.Project.PortTypes.Select(t => (Custom + t.Id, t.Name)),
     ];
+
+    private string TypeChoice(Port p) => State.Project.PortTypeOf(p) is { } t ? Custom + t.Id : p.Type.ToString();
+
+    /// <summary>The port as one of the menu's types: a port type keeps "other" as its plain type, for older versions.</summary>
+    private static Port Typed(Port p, string? choice) =>
+        choice is not null && choice.StartsWith(Custom, StringComparison.Ordinal)
+            ? p with { Type = PortType.Other, CustomType = choice[Custom.Length..] }
+            : p with { Type = Enum.TryParse<PortType>(choice, out var t) ? t : PortType.Rj45, CustomType = null };
 
     protected override void OnInitialized() => State.Changed += OnState;
     public void Dispose() => State.Changed -= OnState;
@@ -214,8 +226,10 @@
         for (var i = 1; i <= _count; i++)
         {
             var label = $"{prefix}{used + i}";
-            var id = Ids.NewPortId(ports, _type switch { PortType.Sfp => $"sfp{used + i}", _ => $"{(prefix.Length > 0 ? prefix : "port")}{used + i}" });
-            var port = new Port { Id = id, Label = label, Type = _type };
+            var custom = _type.StartsWith(Custom, StringComparison.Ordinal) ? _type[Custom.Length..] : null;
+            var stem = custom ?? (_type == nameof(PortType.Sfp) ? "sfp" : prefix.Length > 0 ? prefix : "port");
+            var id = Ids.NewPortId(ports, $"{stem}{used + i}");
+            var port = Typed(new Port { Id = id, Label = label }, _type);
             ports = ports.Add(port);
             cmds.Add(new AddPort { Node = Device.Id, Port = port });
         }

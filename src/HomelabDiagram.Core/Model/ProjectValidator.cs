@@ -48,6 +48,9 @@ public static class ProjectValidator
             foreach (var port in ports)
                 foreach (var v in port.Tagged.Prepend(port.Untagged).OfType<string>().Where(v => !vlans.ContainsKey(v)))
                     yield return new Problem(N("Port {1} on {0} uses the network “{2}”, which doesn't exist"), [Name(n), PortName(port), v], n.Id);
+            foreach (var port in ports.Where(x => x.CustomType is not null && p.FindPortType(x.CustomType) is null))
+                yield return new Problem(N("Port {1} on {0} is of the port type “{2}”, which the project doesn't define: it is drawn as a plain jack"),
+                    [Name(n), PortName(port), port.CustomType!], n.Id);
             var own = n switch { DeviceNode d => d.Vlan, ZoneNode z => z.Vlan, ItemNode i => i.Vlan, AreaNode a => a.Vlan, _ => null };
             if (own is not null && !vlans.ContainsKey(own))
                 yield return new Problem(N("{0} is on the network “{1}”, which doesn't exist"), [Name(n), own], n.Id);

@@ -192,6 +192,12 @@
                         "other"
                       ]
                     },
+                    "portType": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "untagged": {
                       "type": [
                         "string",
@@ -1749,6 +1755,50 @@
         "required": [
           "id",
           "name"
+        ]
+      }
+    },
+    "portTypes": {
+      "description": "Kinds of port the user defined (HDMI, USB-C, audio…): a port with one of their keys in its portType is drawn with its picture.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "description": "A kind of port the user defines for their project: HDMI, USB-C, an audio jack, a terminal block… A port with CustomType set to its id is drawn with this picture of the opening inside the jack (the editor still draws the frame in the port's network colour and the network marks under it), and a drag from it makes the link Link names. Defined once in the project (portTypes) and shared through template files (portTypes there). The port keeps its Type for older versions, which draw it as that jack.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Key the ports name in their portType (\"hdmi\", \"usb-c\").",
+            "type": "string"
+          },
+          "name": {
+            "description": "What it is called: a port's Type list, the port types in the Project tab (\"HDMI\").",
+            "type": "string"
+          },
+          "width": {
+            "enum": [
+              "narrow",
+              "normal",
+              "wide"
+            ]
+          },
+          "svg": {
+            "description": "The opening as an SVG document, drawn as an image fitted into the jack. currentColor in it takes the theme's colour for jack openings; other colours stay as they are.",
+            "type": "string"
+          },
+          "link": {
+            "description": "What a drag from a port of this type makes: left out, a network cable (as from an RJ45 port); else a console link, of the project's link type with this key when there is one (\"console\" for a plain console link). Such a port takes no network cable: a cable dropped on its card goes into another port.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "svg"
         ]
       }
     },

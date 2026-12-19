@@ -751,14 +751,9 @@ public partial class Canvas
 
     private void Connect(PortRef a, PortRef b)
     {
-        Port? PortOf(PortRef r) => State.Project.Find(r.Node) switch
-        {
-            DeviceNode dn => dn.Ports.Find(x => x.Id == r.Port),
-            InternetNode i => i.Ports.Find(x => x.Id == r.Port),
-            _ => null,
-        };
-        var speed = PortOf(a)?.Type == PortType.Sfp || PortOf(b)?.Type == PortType.Sfp ? "10G" : "1G";
-        var r = State.Dispatch(new Connect { Link = new Link { Id = "", A = a, B = b, Speed = speed }, ShareNetworks = true });
+        // a network cable, or the link of a port type such as HDMI
+        var link = Connections.PortToPort(State.Project, a, b);
+        var r = State.Dispatch(new Connect { Link = link, ShareNetworks = link.Kind == LinkKind.Cable });
         if (r.Ok && r.Created.Count > 0) State.SelectCable(r.Created[0]);
     }
 

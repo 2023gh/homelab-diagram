@@ -48,6 +48,7 @@ If the task is changing the editor rather than making a diagram, see [CONTRIBUTI
   "nodes": [ /* flat list, see below */ ],
   "links": [ /* cables, power, Wi-Fi, tunnels, flows, see below */ ],
   "linkTypes": [ /* optional: the user's own kinds of link, see Links */ ],
+  "portTypes": [ /* optional: the user's own kinds of port with a picture, see Ports */ ],
   "hiddenLayers": ["flow"],   /* optional: kinds of links not drawn */
   "hiddenLinkTypes": ["audio"] /* optional: link types not drawn */
 }
@@ -155,7 +156,7 @@ Older files still open: the editor converts them and saves format 3 (format 1 ha
 
 A VPS that runs the reverse proxy for apps at home: the VPS is a `cloud` device with the proxy as an item inside it; a `tunnel` from the home host that runs WireGuard to the VPS (`label`: `"WireGuard"`, `vlan`: the WireGuard network); flows internet → proxy (`443/tcp`) and proxy → each app (`photos`, `vault`). The same shape with `cloudflared` for a Cloudflare tunnel, without the forward.
 
-**Link types** are the user's own kinds of link (HDMI, USB, audio, a fieldbus), defined once in the project's `linkTypes` and drawn in their look: `id` (the key), `name` (in the menus, the legend and Layers), `color`, `pattern` (`solid`, `dashed`, `longDash`, `dotted`, `dashDot`), `width` (1–2.2) and the mark at each end, `start` and `end` (`none`, `arrow`, `dot`, `plug`). A link of a type is a `console` link with `"type": "<key>"`, so older versions draw it as a console link. Make one when the user names a connection the built-in kinds don't cover and they want it told apart in the legend; for a one-off, a console link with a `label` is enough. The user shares link types as a template file (Project tab → Link types → Export to file…) and adds others' with Import.
+**Link types** are the user's own kinds of link (HDMI, USB, audio, a fieldbus), defined once in the project's `linkTypes` and drawn in their look: `id` (the key), `name` (in the menus, the legend and Layers), `color`, `pattern` (`solid`, `dashed`, `longDash`, `dotted`, `dashDot`), `width` (1–2.2) and the mark at each end, `start` and `end` (`none`, `arrow`, `dot`, `plug`). A link of a type is a `console` link with `"type": "<key>"`, so older versions draw it as a console link. Make one when the user names a connection the built-in kinds don't cover and they want it told apart in the legend; for a one-off, a console link with a `label` is enough. The user shares link and port types as one template file (Project tab → Share link and port types → Export to file…) and adds others' with Import.
 
 ```jsonc
 "linkTypes": [ { "id": "hdmi", "name": "HDMI", "color": "#c678dd", "pattern": "solid", "width": 2, "end": "arrow" } ],
@@ -168,7 +169,9 @@ Links into a zone or an item are drawn over the cards. Links of one kind (and li
 
 **Colours:** `themeColors` replaces colours of the dark theme by key (`background`, `panel`, `text`, `link`, `trunk`, …, see the schema); network colours are on the networks.
 
-**Ports** (`id`, `label`, `type`: `rj45`/`sfp`/`coax`, `untagged`, `tagged`, `short`) belong to devices and the internet node, for cables. Don't invent ports for a VPN, power or Wi-Fi: those links end on the card.
+**Ports** (`id`, `label`, `type`: `rj45`/`sfp`/`coax`/`other`, `portType`, `untagged`, `tagged`, `short`) belong to devices and the internet node, for cables. Don't invent ports for a VPN, power or Wi-Fi: those links end on the card.
+
+**Port types** are the user's own kinds of port with a picture (HDMI, USB-C, an audio jack), defined in the project's `portTypes`: `id`, `name`, `width` (`narrow` 44 px, `normal` 48 px like RJ45, `wide` 60 px like SFP), `svg` (the opening as an SVG document, fitted into the jack; `currentColor` takes the theme's colour for openings) and `link` (what a link from such a port is: left out = a network cable; else a console link of the link type with that key, `"console"` for a plain one). A port of a type has `"portType": "<key>"` and `"type": "other"` (what older versions draw). Its links are console links port to port, drawn like cables (the jack's frame takes the link type's colour), or to a card without such a port. The editor ships no pictures: only use port types the project already has, or that the user gives you an SVG for; else leave ports out and link to the card.
 
 **Locks:** `"locked": true` on a top-level node keeps it in place in the editor (no dragging, resizing, arranging; its name still selects it). Leave it out of a file you write; the user locks what they have placed.
 

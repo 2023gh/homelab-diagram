@@ -154,6 +154,12 @@ public sealed class LayoutCache
             key.Add(p.LinkTypesSet);   // a row per link type, with its name and look
         }
         if (n is VlanTableNode) key.Add(p.Nodes);   // member counts of overlay networks
+        // jacks of the project's port types: their picture and width, and the colour of a link type plugged in
+        if (n is DeviceNode { ShowPortRow: true } dev && dev.Ports.Any(x => x.CustomType is not null))
+        {
+            key.Add(p.PortTypesSet);
+            key.Add(p.LinkTypesSet);
+        }
         // a cluster's NODES line: the names and icons of its nodes
         if (n is DeviceNode { Members: { Count: > 0 } members })
             foreach (var m in members)

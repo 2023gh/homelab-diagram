@@ -44,15 +44,24 @@ public sealed record TemplateFile
         init => LinkTypesSet = value.IsEmpty ? null : value;
     }
 
-    /// <summary>A template file that shares these link types (and no templates), as the editor exports it.</summary>
-    public static string WriteLinkTypes(IEnumerable<LinkType> types)
+    /// <summary>The port types as written in the file (null when there are none). Read <see cref="PortTypes"/> instead.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("portTypes")]
+    public ImmutableList<CustomPortType>? PortTypesSet { get; init; }
+
+    /// <summary>Kinds of port to share (HDMI, USB-C…) with their pictures, as a project defines them in its <c>portTypes</c>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ImmutableList<CustomPortType> PortTypes
     {
-        var o = new JsonObject
-        {
-            ["$schema"] = SchemaUrl,
-            ["schemaVersion"] = CurrentSchemaVersion,
-            ["linkTypes"] = new JsonArray([.. types.Select(t => (JsonNode)ProjectJson.ToJsonObject(t))]),
-        };
+        get => PortTypesSet ?? [];
+        init => PortTypesSet = value.IsEmpty ? null : value;
+    }
+
+    /// <summary>A template file that shares these link and port types (and no templates), as the editor exports it.</summary>
+    public static string WriteTypes(IEnumerable<LinkType> linkTypes, IEnumerable<CustomPortType> portTypes)
+    {
+        var o = new JsonObject { ["$schema"] = SchemaUrl, ["schemaVersion"] = CurrentSchemaVersion };
+        if (linkTypes.Any()) o["linkTypes"] = new JsonArray([.. linkTypes.Select(t => (JsonNode)ProjectJson.ToJsonObject(t))]);
+        if (portTypes.Any()) o["portTypes"] = new JsonArray([.. portTypes.Select(t => (JsonNode)ProjectJson.ToJsonObject(t))]);
         return o.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     }
 
@@ -88,15 +97,17 @@ public sealed record TemplateFile
             return Refused(N("The file is not valid JSON (line {0})."), ((e.LineNumber ?? 0) + 1).ToString(CultureInfo.InvariantCulture));
         }
         // a project file has a schemaVersion too: only a file with templates can be a newer template file
-        var notTemplates = N("This is not a template file: it needs a schemaVersion and a list of templates or link types.");
-        // a project file has link types too, but also nodes and links
-        if (root is not JsonObject o || !(o.ContainsKey("templates") || o.ContainsKey("linkTypes")) || o.ContainsKey("nodes") || o.ContainsKey("links"))
+        var notTemplates = N("This is not a template file: it needs a schemaVersion and a list of templates, link types or port types.");
+        // a project file has link and port types too, but also nodes and links
+        if (root is not JsonObject o || !(o.ContainsKey("templates") || o.ContainsKey("linkTypes") || o.ContainsKey("portTypes"))
+            || o.ContainsKey("nodes") || o.ContainsKey("links"))
             return Refused(notTemplates);
         int? version = o["schemaVersion"] is JsonValue v && v.TryGetValue(out int n) ? n : null;
         if (version > CurrentSchemaVersion)
             return Refused(N("The file is from a newer version of the editor (template format {0}; this version reads format {1}). Update the editor to use it."),
                 version.Value.ToString(CultureInfo.InvariantCulture), CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture));
-        if (version is not >= 1 || o["templates"] is not (JsonArray or null) || o["linkTypes"] is not (JsonArray or null)) return Refused(notTemplates);
+        if (version is not >= 1 || o["templates"] is not (JsonArray or null) || o["linkTypes"] is not (JsonArray or null) || o["portTypes"] is not (JsonArray or null))
+            return Refused(notTemplates);
         var list = o["templates"] as JsonArray ?? [];
 
         var problems = ImmutableList.CreateBuilder<ImportWarning>();
@@ -117,8 +128,38 @@ public sealed record TemplateFile
             if (t is not null) linkTypes.Add(t);
             if (problem is not null) problems.Add(problem);
         }
-        return new(new TemplateFile { SchemaVersion = version.Value, Templates = templates.ToImmutable(), LinkTypes = linkTypes.ToImmutable() },
-            problems.ToImmutable());
+        var portTypes = ImmutableList.CreateBuilder<CustomPortType>();
+        var portTypeIds = new HashSet<string>(StringComparer.Ordinal);
+        var ports = o["portTypes"] as JsonArray ?? [];
+        for (var i = 0; i < ports.Count; i++)
+        {
+            var (t, problem) = ReadPortType(ports[i], i, portTypeIds);
+            if (t is not null) portTypes.Add(t);
+            if (problem is not null) problems.Add(problem);
+        }
+        return new(new TemplateFile
+        {
+            SchemaVersion = version.Value, Templates = templates.ToImmutable(), LinkTypes = linkTypes.ToImmutable(), PortTypes = portTypes.ToImmutable(),
+        }, problems.ToImmutable());
+    }
+
+    private static (CustomPortType?, ImportWarning?) ReadPortType(JsonNode? entry, int index, HashSet<string> seen)
+    {
+        static (CustomPortType?, ImportWarning?) No(string text, params string[] args) => (null, new ImportWarning(text, args));
+        if (entry is not JsonObject e) return No(N("Entry {0} in the port types is not a port type."), (index + 1).ToString(CultureInfo.InvariantCulture));
+        var called = Str(e["name"]) ?? Str(e["id"]) ?? "#" + (index + 1).ToString(CultureInfo.InvariantCulture);
+        CustomPortType t;
+        try
+        {
+            t = e.Deserialize(ProjectJsonContext.Default.CustomPortType) ?? throw new JsonException("empty port type");
+        }
+        catch (Exception x) when (x is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            return No(N("Port type “{0}” can't be read: {1}"), called, x.Message);
+        }
+        if (t.Problem() is { } wrong) return No(N("Port type “{0}” is not valid: {1}"), called, wrong);
+        if (!seen.Add(t.Id)) return No(N("Port type “{0}” has the key “{1}” of a port type before it; kept the first."), called, t.Id);
+        return (t with { Name = t.Name.Trim() }, null);
     }
 
     private static (LinkType?, ImportWarning?) ReadLinkType(JsonNode? entry, int index, HashSet<string> seen)

@@ -28,6 +28,10 @@ public static class IconStore
 
     public static bool Exists(Project p, string name) => Svg(p, name) is not null;
 
+    /// <summary>data: URI for an SVG document (a port type's picture): drawn as an image, so nothing in it runs.</summary>
+    public static string SvgUri(string svg) =>
+        UriCache.GetOrAdd(svg, s => "data:image/svg+xml;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(s)));
+
     /// <summary>data: URI for an icon, or null when it is unknown (renderers draw a placeholder).</summary>
     public static string? DataUri(Project p, string name)
     {

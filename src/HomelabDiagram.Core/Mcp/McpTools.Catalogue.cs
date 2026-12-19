@@ -154,7 +154,7 @@ public static partial class McpTools
               "from":{"type":"string","description":"Id of end a: the upstream end of a cable, the access point, the UPS, where a flow starts."},
               "to":{"type":"string","description":"Id of end b."},
               "kind":{"type":"string","enum":["cable","wireless","tunnel","power","console","flow","powerline"]},
-              "from_port":{"type":"string","description":"Port id on from."},
+              "from_port":{"type":"string","description":"Port id on from. Without kind, a port of a port type that makes console links (get_overview lists port types) gives the link its kind and link type."},
               "to_port":{"type":"string","description":"Port id on to."},
               "speed":{"type":"string","description":"Cable speed: 10G, 5G, 2.5G, 1G (default) or 100M."},
               "label":{"type":"string"},

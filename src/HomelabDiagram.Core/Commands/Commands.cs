@@ -36,6 +36,9 @@ namespace HomelabDiagram.Core.Commands;
 [JsonDerivedType(typeof(AddLinkType), "addLinkType")]
 [JsonDerivedType(typeof(SetLinkType), "setLinkType")]
 [JsonDerivedType(typeof(RemoveLinkType), "removeLinkType")]
+[JsonDerivedType(typeof(AddPortType), "addPortType")]
+[JsonDerivedType(typeof(SetPortType), "setPortType")]
+[JsonDerivedType(typeof(RemovePortType), "removePortType")]
 [JsonDerivedType(typeof(SetMeta), "setMeta")]
 [JsonDerivedType(typeof(SetRedaction), "setRedaction")]
 [JsonDerivedType(typeof(AddIcon), "addIcon")]
@@ -266,6 +269,7 @@ public abstract record Command
             if (!Ids.IsValid(port.Id)) throw Err($"invalid port id '{port.Id}'");
             if (!seen.Add(port.Id)) throw Err($"duplicate port id '{port.Id}'");
             CheckVlanRefs(p, port.Tagged.Prepend(port.Untagged));
+            if (port.CustomType is { } t && p.FindPortType(t) is null) throw Err($"no port type '{t}' (port '{port.Id}')");
         }
     }
 
@@ -817,6 +821,57 @@ public sealed record RemoveLinkType : Command
             HiddenLinkTypes = hidden is { IsEmpty: false } ? hidden : null,
             Links = [.. p.Links.Select(l => l.Type == Id ? l with { Type = null } : l)],
         });
+    }
+}
+
+/// <summary>Adds a port type to the project (<see cref="Project.PortTypes"/>).</summary>
+public sealed record AddPortType : Command
+{
+    public required CustomPortType PortType { get; init; }
+    public int? Index { get; init; }
+    protected override string Describe() => "Add port type";
+
+    protected override CommandResult Run(Project p)
+    {
+        if (PortType.Problem() is { } wrong) throw Err(wrong);
+        if (p.FindPortType(PortType.Id) is not null) throw Err($"port type '{PortType.Id}' exists");
+        var t = PortType with { Name = PortType.Name.Trim() };
+        var list = Index is { } i && i >= 0 && i < p.PortTypes.Count ? p.PortTypes.Insert(i, t) : p.PortTypes.Add(t);
+        return CommandResult.Success(p with { PortTypes = list }, t.Id);
+    }
+}
+
+/// <summary>Changes a port type's name, width, picture or link; its ports follow. Its key stays.</summary>
+public sealed record SetPortType : Command
+{
+    public required string Id { get; init; }
+    /// <summary>name, width, svg, link (JSON names).</summary>
+    public required JsonObject Props { get; init; }
+    protected override string Describe() => "Edit port type";
+
+    protected override CommandResult Run(Project p)
+    {
+        var t = p.FindPortType(Id) ?? throw Err($"no port type '{Id}'");
+        if (Props.ContainsKey("id")) throw Err("a port type's key can't be changed");
+        var updated = ProjectJson.PortTypeFromJson(ProjectJson.Merge(ProjectJson.ToJsonObject(t), Props));
+        if (updated.Problem() is { } wrong) throw Err(wrong);
+        return CommandResult.Success(p with { PortTypes = p.PortTypes.Replace(t, updated with { Name = updated.Name.Trim() }) });
+    }
+}
+
+/// <summary>Removes a port type. Its ports stay, drawn as their plain type (other); their links stay too.</summary>
+public sealed record RemovePortType : Command
+{
+    public required string Id { get; init; }
+    protected override string Describe() => "Delete port type";
+
+    protected override CommandResult Run(Project p)
+    {
+        var t = p.FindPortType(Id) ?? throw Err($"no port type '{Id}'");
+        var nodes = p.Nodes.Select(n => PortsOf(n) is { } ports && ports.Any(x => x.CustomType == Id)
+            ? WithPorts(n, [.. ports.Select(x => x.CustomType == Id ? x with { CustomType = null } : x)])
+            : n);
+        return CommandResult.Success(p with { PortTypes = p.PortTypes.Remove(t), Nodes = [.. nodes] });
     }
 }
 

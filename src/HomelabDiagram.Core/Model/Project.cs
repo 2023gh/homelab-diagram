@@ -34,6 +34,16 @@ public sealed record Project
         get => LinkTypesSet ?? [];
         init => LinkTypesSet = value.IsEmpty ? null : value;
     }
+    /// <summary>The port types as written in the file (null when there are none). Read <see cref="PortTypes"/> instead.</summary>
+    [JsonPropertyName("portTypes")]
+    public ImmutableList<CustomPortType>? PortTypesSet { get; init; }
+    /// <summary>Kinds of port the user defined (HDMI, USB-C, audio…): a port with one of their keys in its <c>portType</c> is drawn with its picture.</summary>
+    [JsonIgnore]
+    public ImmutableList<CustomPortType> PortTypes
+    {
+        get => PortTypesSet ?? [];
+        init => PortTypesSet = value.IsEmpty ? null : value;
+    }
     /// <summary>Keys of link types that are not drawn, like <see cref="HiddenLayers"/> for kinds. Null = all are drawn.</summary>
     public ImmutableList<string>? HiddenLinkTypes { get; init; }
     /// <summary>Embedded icon SVGs by name: downloaded icons and the user's own images (custom-…), so a project file is self-contained.</summary>
@@ -48,6 +58,19 @@ public sealed record Project
 
     /// <summary>The link type a link is drawn as: a console link's <see cref="Link.Type"/> when the project defines it, else null.</summary>
     public LinkType? TypeOf(Link l) => l.Kind == LinkKind.Console ? FindLinkType(l.Type) : null;
+
+    public CustomPortType? FindPortType(string? id) => id is null ? null : PortTypes.Find(t => t.Id == id);
+
+    /// <summary>The port type a port is drawn as, or null (also for a key the project doesn't define).</summary>
+    public CustomPortType? PortTypeOf(Port? port) => FindPortType(port?.CustomType);
+
+    /// <summary>Does a network cable go into this port? Not into one of a port type whose links are console links (HDMI, USB).</summary>
+    public bool TakesCable(Port port) => PortTypeOf(port) is not { MakesConsole: true };
+
+    /// <summary>The link a drag from a port of this type makes: a network cable (null), or a console link with the link type its
+    /// <see cref="CustomPortType.Link"/> names when the project defines it.</summary>
+    public (LinkKind Kind, string? Type)? LinkFrom(CustomPortType? t) =>
+        t is { MakesConsole: true } ? (LinkKind.Console, FindLinkType(t.Link)?.Id) : null;
 
     /// <summary>Is this kind of link drawn (not in <see cref="HiddenLayers"/>)? Links of a link type: see <see cref="Shows(Link)"/>.</summary>
     public bool Shows(LinkKind kind) => HiddenLayers is null || !HiddenLayers.Contains(kind);

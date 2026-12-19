@@ -175,9 +175,12 @@ internal sealed class DeviceRenderer(Draw d)
             for (var start = 0; start < rowPorts.Count;)
             {
                 var type = rowPorts[start].Type;
+                var custom = Ctx.Project.PortTypeOf(rowPorts[start])?.Id;
                 var count = 1;
-                while (start + count < rowPorts.Count && rowPorts[start + count].Type == type) count++;
-                var jw = type switch { PortType.Sfp => 60.0, PortType.Coax or PortType.Other => 44.0, _ => 48.0 };
+                while (start + count < rowPorts.Count && rowPorts[start + count].Type == type
+                       && Ctx.Project.PortTypeOf(rowPorts[start + count])?.Id == custom) count++;
+                var jw = Ctx.Project.FindPortType(custom)?.JackW
+                         ?? type switch { PortType.Sfp => 60.0, PortType.Coax or PortType.Other => 44.0, _ => 48.0 };
                 if (start > 0) px += 12;
                 var cols = (count + rows - 1) / rows;
                 for (var i = 0; i < count; i++)
@@ -457,7 +460,20 @@ internal sealed class DeviceRenderer(Draw d)
         var cable = Ctx.Project.LinkAt(n.Id, port.Id);
         var x = cx - w / 2;
         const double h = JackH;
-        if (port.Type == PortType.Coax)
+        if (Ctx.Project.PortTypeOf(port) is { } custom)
+        {
+            // the user's picture of the opening, in a frame like the others: a network colour, or the colour of the link type plugged in
+            string jf, js;
+            if (custom.MakesConsole)
+                (jf, js) = cable is null ? (T.JackFree, T.TrunkBorder) : (T.JackFree, Ctx.Project.TypeOf(cable)?.Color ?? T.Muted);
+            else
+                (jf, js) = FrameColors(port, cable);
+            g.Add(d.Rect(x, y, w, h, rx: 5, fill: jf, stroke: js, sw: 1.4));
+            g.Add(new SvgEl("image").A("x", x + 5).A("y", y + 5).A("width", w - 10).A("height", h - 10)
+                .A("href", IconStore.SvgUri(custom.Picture(T.JackHole))));
+            g.Add(d.Ticks(cx, y + 41, port.Untagged, port.Tagged));
+        }
+        else if (port.Type == PortType.Coax)
         {
             g.Add(d.Rect(x, y, w, h, rx: 5, fill: T.JackTrunk, stroke: T.Trunk, sw: 1.4));
             g.Add(new SvgEl("circle").A("cx", cx).A("cy", y + 18).A("r", 11).A("fill", T.JackHole).A("stroke", "#5a6b82").A("stroke-width", 2));
@@ -465,13 +481,7 @@ internal sealed class DeviceRenderer(Draw d)
         }
         else
         {
-            var unt = port.Untagged;
-            var tagged = port.Tagged.Count > 0;
-            string jf, js;
-            if (cable is null) (jf, js) = (T.JackFree, unt is not null && !tagged ? Ctx.VlanColor(unt) : tagged ? T.Trunk : T.TrunkBorder);
-            else if (unt is null && !tagged) (jf, js) = (T.Unknown + "44", T.Unknown);
-            else if (!tagged) (jf, js) = (Ctx.VlanColor(unt) + "55", Ctx.VlanColor(unt));
-            else (jf, js) = (T.JackTrunk, T.Trunk);
+            var (jf, js) = FrameColors(port, cable);
             g.Add(d.Rect(x, y, w, h, rx: 5, fill: jf, stroke: js, sw: 1.4));
             if (port.Type == PortType.Sfp)
                 g.Add(d.Fill(x + 8, y + 9, w - 16, h - 18, T.JackHole, 2));
@@ -488,6 +498,17 @@ internal sealed class DeviceRenderer(Draw d)
         if (d.Width(below, JackLabelSize, JackLabelWeight) > labelRoom)
             g.Add(new SvgEl("title") { Text = $"{Ctx.Sub(port.Label ?? port.Id)}: {Ctx.Sub(below)}" });
         return g;
+    }
+
+    /// <summary>A jack's fill and border: its network's colour (white for a trunk), grey when cabled without a network.</summary>
+    private (string Fill, string Stroke) FrameColors(Port port, Link? cable)
+    {
+        var unt = port.Untagged;
+        var tagged = port.Tagged.Count > 0;
+        if (cable is null) return (T.JackFree, unt is not null && !tagged ? Ctx.VlanColor(unt) : tagged ? T.Trunk : T.TrunkBorder);
+        if (unt is null && !tagged) return (T.Unknown + "44", T.Unknown);
+        if (!tagged) return (Ctx.VlanColor(unt) + "55", Ctx.VlanColor(unt));
+        return (T.JackTrunk, T.Trunk);
     }
 
     private SvgEl HardwareTile(HardwareItem hw, double x, double y, double w)

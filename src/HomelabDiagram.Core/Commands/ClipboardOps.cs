@@ -14,6 +14,10 @@ public sealed record ClipData
     public ImmutableList<Link> Links { get; init; } = [];
     /// <summary>The copied nodes themselves (not their descendants), in order.</summary>
     public ImmutableList<string> Roots { get; init; } = [];
+    /// <summary>The link types the copied links use, so a paste into another diagram brings them along.</summary>
+    public ImmutableList<LinkType>? LinkTypes { get; init; }
+    /// <summary>The port types the copied ports use, likewise.</summary>
+    public ImmutableList<CustomPortType>? PortTypes { get; init; }
 }
 
 /// <summary>Copy / paste / duplicate, expressed as normal commands (so paste is one undo step).</summary>
@@ -33,11 +37,17 @@ public static class ClipboardOps
         var all = new HashSet<string>(roots.Select(r => r.Id));
         foreach (var r in roots)
             foreach (var d in p.Descendants(r.Id)) all.Add(d.Id);
+        var nodes = p.Nodes.Where(n => all.Contains(n.Id)).ToImmutableList();
+        var links = p.Links.Where(c => all.Contains(c.A.Node) && all.Contains(c.B.Node)).ToImmutableList();
+        var linkTypes = links.Select(p.TypeOf).OfType<LinkType>().Distinct().ToImmutableList();
+        var portTypes = nodes.SelectMany(n => Command.PortsOf(n) ?? []).Select(p.PortTypeOf).OfType<CustomPortType>().Distinct().ToImmutableList();
         return new ClipData
         {
-            Nodes = [.. p.Nodes.Where(n => all.Contains(n.Id))],
-            Links = [.. p.Links.Where(c => all.Contains(c.A.Node) && all.Contains(c.B.Node))],
+            Nodes = nodes,
+            Links = links,
             Roots = [.. roots.Select(r => r.Id)],
+            LinkTypes = linkTypes.IsEmpty ? null : linkTypes,
+            PortTypes = portTypes.IsEmpty ? null : portTypes,
         };
     }
 
@@ -68,6 +78,11 @@ public static class ClipboardOps
         // an item takes the copy only when it holds items already; pasted with any other chip selected, it goes beside it
         bool Takes(Node into, Node n) => Fits(into, n) && (into is not ItemNode || Command.HoldsItems(p, into.Id));
         var cmds = new List<Command>();
+        // the link and port types the copy uses that this diagram lacks (one it has under the same key stays as it is)
+        foreach (var t in clip.LinkTypes ?? [])
+            if (p.FindLinkType(t.Id) is null && t.Problem() is null) cmds.Add(new AddLinkType { LinkType = t });
+        foreach (var t in clip.PortTypes ?? [])
+            if (p.FindPortType(t.Id) is null && t.Problem() is null) cmds.Add(new AddPortType { PortType = t });
         var newRoots = new List<string>();
         var skipped = new HashSet<string>();
         var deferred = new List<(string Cluster, ImmutableList<string> Members)>();

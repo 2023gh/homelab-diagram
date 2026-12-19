@@ -5,10 +5,9 @@
 @using HomelabDiagram.App.Services
 @using HomelabDiagram.App.Components.Fields
 @inject EditorState State
-@inject JsBridge Js
 
-@* The project's own kinds of link (HDMI, USB, audio…): each has a look, a legend row and a Layers switch, and they are shared
-   as a template file. *@
+@* The project's own kinds of link (HDMI, USB, audio…): each has a look, a legend row and a Layers switch; they are shared as a
+   template file (TypeFilesPanel). *@
 <section class="panel-section">
     <div class="section-head">
         <h3>@L["Link types"] <span class="count">@Types.Count</span></h3>
@@ -60,11 +59,6 @@
             </div>
         </details>
     }
-    <div class="button-row">
-        <button type="button" class="btn ghost small" @onclick="Import">@L["Import from file…"]</button>
-        <button type="button" class="btn ghost small" disabled="@(Types.Count == 0)" @onclick="Export">@L["Export to file…"]</button>
-    </div>
-    <p class="field-hint">@L["Share your link types as a template file, for example on GitHub; others add them here with Import, which also takes the link types of another diagram's project file. A diagram keeps the link types it uses."]</p>
 </section>
 
 @code {
@@ -95,7 +89,7 @@
 
     private void Add()
     {
-        var t = LinkTypeImport.New(State.Project, L["Link type {0}", Types.Count + 1]);
+        var t = TypeImport.NewLinkType(State.Project, L["Link type {0}", Types.Count + 1]);
         if (State.Dispatch(new AddLinkType { LinkType = t }).Ok) _justAdded = t.Id;
     }
 
@@ -117,49 +111,4 @@
         if (uses > 0) State.Notify(uses == 1 ? L["Deleted {0}: its link is a console link now.", t.Name] : L["Deleted {0}: its {1} links are console links now.", t.Name, uses], undoable: true);
     }
 
-    private async Task Export()
-    {
-        var name = await Js.Invoke<string?>("saveText", "link-types.templates.json", TemplateFile.WriteLinkTypes(Types), "application/json");
-        if (name is not null) State.Notify(L["Saved {0}. Share it, for example on GitHub, and others can import it.", name]);
-    }
-
-    private async Task Import()
-    {
-        var file = await Js.Invoke<OpenedFile?>("openText", ".json,application/json");
-        if (file is null) return;
-        var read = TemplateFile.Read(file.Text);
-        // another diagram: its link types
-        if (read.File is null && ProjectJson.LooksLikeProject(file.Text) && FromProject(file.Text) is { } types)
-            read = new TemplateFileResult(new TemplateFile { LinkTypes = types }, []);
-        if (read.File is not { } f)
-        {
-            State.Fail(read.Problems.Count > 0 ? L[read.Problems[0].Text, read.Problems[0].Args] : L["This is not a template file."]);
-            return;
-        }
-        var result = LinkTypeImport.Into(State.Project, f.LinkTypes);
-        if (result.Command is { } cmd && !State.Dispatch(cmd).Ok) return;
-        var parts = new List<string>();
-        parts.Add(result.Added switch { 0 => L["No new link types"], 1 => L["Added 1 link type"], var n => L["Added {0} link types", n] });
-        if (result.Same > 0) parts.Add(result.Same == 1 ? L["1 was here already"] : L["{0} were here already", result.Same]);
-        if (result.Kept.Count > 0) parts.Add(L["{0} kept as in this diagram, where it looks different", string.Join(", ", result.Kept)]);
-        if (result.Renamed.Count > 0) parts.Add(L["{0} got a new key, as the project uses theirs", string.Join(", ", result.Renamed)]);
-        if (read.Problems.Count > 0) parts.Add(L["{0} skipped: {1}", read.Problems.Count, L[read.Problems[0].Text, read.Problems[0].Args].Value]);
-        if (f.Templates.Count > 0) parts.Add(L["the file's {0} device templates can't be imported yet", f.Templates.Count]);
-        State.Notify(string.Join("; ", parts) + ".", undoable: result.Added > 0);
-    }
-
-    /// <summary>The link types of a project file, or null when it can't be read.</summary>
-    private static System.Collections.Immutable.ImmutableList<LinkType>? FromProject(string json)
-    {
-        try
-        {
-            return [.. ProjectJson.Deserialize(json).LinkTypes.Where(t => t.Problem() is null)];
-        }
-        catch (Exception e) when (e is System.Text.Json.JsonException or NotSupportedException or InvalidOperationException)
-        {
-            return null;
-        }
-    }
-
-    private sealed record OpenedFile(string Name, string Text);
 }

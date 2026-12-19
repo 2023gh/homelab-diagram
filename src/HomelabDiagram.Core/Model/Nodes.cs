@@ -306,6 +306,12 @@ public sealed record Port
     /// <summary>Label below the jack instead of the connected device's name.</summary>
     public string? Short { get; init; }
     public PortType Type { get; init; } = PortType.Rj45;
+    /// <summary>
+    /// Key of one of the project's port types (<see cref="Project.PortTypes"/>): the jack is drawn with its picture and width, and a
+    /// drag from it makes its link. <see cref="Type"/> stays for older versions ("other" as the editor sets it).
+    /// </summary>
+    [JsonPropertyName("portType")]
+    public string? CustomType { get; init; }
     public string? Untagged { get; init; }
     public ImmutableList<string> Tagged { get; init; } = [];
 

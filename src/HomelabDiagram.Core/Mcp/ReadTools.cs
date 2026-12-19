@@ -35,6 +35,7 @@ internal static class ReadTools
         {
             sb.Append('\n').Append(Networks(p, o.Rows));
             if (p.LinkTypes.Count > 0) sb.Append('\n').Append(LinkTypes(p));
+            if (p.PortTypes.Count > 0) sb.Append('\n').Append(PortTypes(p));
             sb.Append('\n').Append(Outline.Legend).Append('\n');
             foreach (var row in o.Rows.Values.Where(r => r.Node.Parent is null)) o.Walk(row.Node, 0);
             // what isn't inside a card: a missing parent, or an item in an area or a note
@@ -86,6 +87,18 @@ internal static class ReadTools
         }
         return sb.ToString();
         static string Word<T>(T e) where T : struct, Enum => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(e.ToString());
+    }
+
+    private static string PortTypes(Project p)
+    {
+        var sb = new StringBuilder("Port types (a port with portType = the key, and type other, is drawn with its picture; key: name · width · what a drag from it makes · ports):\n");
+        foreach (var t in p.PortTypes)
+        {
+            var link = p.LinkFrom(t) is { } l ? l.Type is { } lt ? $"{lt} links" : "console links" : "network cables";
+            var uses = p.Nodes.Sum(n => Commands.Command.PortsOf(n)?.Count(x => x.CustomType == t.Id) ?? 0);
+            sb.Append(CultureInfo.InvariantCulture, $"{t.Id}: {t.Name} · {System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(t.Width.ToString())} · {link} · {uses}\n");
+        }
+        return sb.ToString();
     }
 
     /// <summary>The networks table: key, name, VLAN or tag, subnet, policy, and how many cards are on it.</summary>
@@ -455,7 +468,8 @@ internal static class ReadTools
                 {
                     var bits = new List<string>();
                     if (port.Label is { } label && label != portId) bits.Add($"label \"{label}\"");
-                    if (port.Type != PortType.Rj45) bits.Add(port.Type.ToString().ToLowerInvariant());
+                    if (port.CustomType is { } pt) bits.Add($"port type {pt}");
+                    else if (port.Type != PortType.Rj45) bits.Add(port.Type.ToString().ToLowerInvariant());
                     if (port.Untagged is { } u) bits.Add($"untagged {u}");
                     if (port.Tagged.Count > 0) bits.Add($"tagged {string.Join(", ", port.Tagged)}");
                     if (bits.Count > 0) sb.Append(" (").AppendJoin(", ", bits).Append(')');
