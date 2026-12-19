@@ -45,11 +45,11 @@ public static class AutoPlace
     {
         var unplaced = p.TopLevel.Where(n => only?.Contains(n.Id) ?? (n.X is null || n.Y is null)).ToList();
         if (unplaced.Count == 0) return [];
-        var ctx = new RenderContext(p, new RenderOptions { Editor = true });
+        var measure = new Measure(p);
         var size = unplaced.ToDictionary(n => n.Id, n =>
         {
-            var l = NodeRenderer.Render(ctx, n);
-            return (l.Width, l.Height);
+            var r = measure.Box(n);
+            return (Width: r.W, Height: r.H);
         });
 
         var placed = only is not null ? [] : p.TopLevel.Where(n => n.X is not null && n.Y is not null).ToList();
@@ -58,11 +58,11 @@ public static class AutoPlace
         if (placed.Count > 0 && placed.All(n => n is TitleNode or VlanTableNode or LegendNode) && unplaced.All(n => Tier(n) >= 0))
         {
             // a new diagram's title and network table: the network goes to their right, from the top, as in a file laid out on open
-            besidePanels = placed.Max(n => n.X!.Value + NodeRenderer.Render(ctx, n).Width) + 80;
+            besidePanels = placed.Max(n => measure.Box(n).Right) + 80;
         }
         else if (placed.Count > 0)
         {
-            var bottoms = placed.Select(n => n.Y!.Value + NodeRenderer.Render(ctx, n).Height);
+            var bottoms = placed.Select(n => measure.Box(n).Bottom);
             startY = bottoms.Max() + RowGap;
         }
 
@@ -85,8 +85,8 @@ public static class AutoPlace
             ? placed.FirstOrDefault(n => n is InternetNode) : null;
         if (placedInternet is not null)
         {
-            var obstacles = placed.Select(n => NodeRenderer.Render(ctx, n).Bounds.Inflate(FreeGap)).ToList();
-            var at = new Pt(placedInternet.X!.Value + NodeRenderer.Render(ctx, placedInternet).Width + NodeGap, placedInternet.Y!.Value);
+            var obstacles = placed.Select(n => measure.Box(n).Inflate(FreeGap)).ToList();
+            var at = new Pt(measure.Box(placedInternet).Right + NodeGap, placedInternet.Y!.Value);
             foreach (var c in clouds)
             {
                 var (w, h) = size[c.Id];
@@ -101,7 +101,7 @@ public static class AutoPlace
         // what has a place so far: the placed nodes and those just put beside them
         Dictionary<string, Rect> Taken()
         {
-            var t = placed.ToDictionary(n => n.Id, n => NodeRenderer.Render(ctx, n).Bounds);
+            var t = placed.ToDictionary(n => n.Id, measure.Box);
             foreach (var m in cmds.OfType<MoveNode>())
                 if (size.TryGetValue(m.Id, out var s)) t[m.Id] = new Rect(m.X, m.Y, s.Width, s.Height);
             return t;
@@ -215,8 +215,8 @@ public static class AutoPlace
         var unplaced = p.TopLevel.Where(n => n.X is null || n.Y is null).ToList();
         if (unplaced.Count == 0) return [];
         if (!p.TopLevel.Any(n => !IsPanel(n) && n.X is not null && n.Y is not null) || unplaced.Any(IsPanel)) return Commands(p);
-        var ctx = new RenderContext(p, new RenderOptions { Editor = true });
-        var bounds = p.TopLevel.Where(n => n.X is not null && n.Y is not null).ToDictionary(n => n.Id, n => NodeRenderer.Render(ctx, n).Bounds);
+        var measure = new Measure(p);
+        var bounds = p.TopLevel.Where(n => n.X is not null && n.Y is not null).ToDictionary(n => n.Id, measure.Box);
         // a card with no tier placed before it starts from the middle of the cards (not the panels' corner)
         var cards = p.TopLevel.Where(n => !IsPanel(n) && bounds.ContainsKey(n.Id)).Select(n => bounds[n.Id]).ToList();
         var middle = new Pt((cards.Min(r => r.X) + cards.Max(r => r.Right)) / 2, (cards.Min(r => r.Y) + cards.Max(r => r.Bottom)) / 2);
@@ -224,8 +224,8 @@ public static class AutoPlace
         var work = p;
         foreach (var n in unplaced)
         {
-            var size = NodeRenderer.Render(ctx, n with { X = 0, Y = 0 });
-            var (w, h) = (size.Width, size.Height);
+            var size = measure.Box(n with { X = 0, Y = 0 });
+            var (w, h) = (size.W, size.H);
             var obstacles = bounds.Values.Select(r => r.Inflate(FreeGap)).ToList();   // frames too: a card on one would be in that area
             Rect? beside = null;
             string? wifiFrom = null;
@@ -347,8 +347,8 @@ public static class AutoPlace
         if (p.Find(areaId) is not AreaNode { X: not null, Y: not null } target) throw new ArgumentException($"{areaId} is not a placed area", nameof(areaId));
         var pinned = Pinned(p, map);
         if (pinned.Contains(target.Id)) return new Batch { Name = "Arrange" };
-        var ctx = new RenderContext(p, new RenderOptions { Editor = true });
-        Rect Box(string id) => p.Find(id) is AreaNode a ? Areas.Frame(a) : NodeRenderer.Render(ctx, p.Find(id)!).Bounds;
+        var measure = new Measure(p);
+        Rect Box(string id) => p.Find(id) is AreaNode a ? Areas.Frame(a) : measure.Box(p.Find(id)!);
         for (var guard = 0; guard < 64; guard++)
         {
             var arranger = new Arranger(p, map, pinned);
@@ -411,7 +411,7 @@ public static class AutoPlace
     /// </summary>
     private sealed class Arranger(Project p, AreaMap map, IReadOnlySet<string> pinned)
     {
-        private readonly RenderContext _ctx = new(p, new RenderOptions { Editor = true });
+        private readonly Measure _measure = new(p);
 
         /// <summary>The frames' new sizes, as they are worked out (inner frames first).</summary>
         public List<Command> Sizes { get; } = [];
@@ -459,8 +459,8 @@ public static class AutoPlace
             foreach (var m in moves)
             {
                 pos[m.Id] = new Pt(m.X - x0, m.Y - y0);
-                var l = NodeRenderer.Render(_ctx, p.Find(m.Id)!);
-                (w, h) = (Math.Max(w, m.X - x0 + l.Width), Math.Max(h, m.Y - y0 + l.Height));
+                var r = _measure.Box(p.Find(m.Id)!);
+                (w, h) = (Math.Max(w, m.X - x0 + r.W), Math.Max(h, m.Y - y0 + r.H));
             }
             return (pos, w, h);
         }
@@ -475,7 +475,7 @@ public static class AutoPlace
             var (w, h) = (0.0, 0.0);
             foreach (var (id, pt) in inside)
             {
-                var r = p.Find(id) is AreaNode inner ? InnerSize(inner) : NodeRenderer.Render(_ctx, p.Find(id)!).Bounds;
+                var r = p.Find(id) is AreaNode inner ? InnerSize(inner) : _measure.Box(p.Find(id)!);
                 (w, h) = (Math.Max(w, pt.X + r.W), Math.Max(h, pt.Y + r.H));
             }
             var (fw, fh) = (Math.Max(Snap(w + 2 * Areas.Pad), 240), Snap(h + Areas.Head + Areas.Pad));
@@ -557,8 +557,8 @@ public static class AutoPlace
     private static ImmutableList<Command> ClearOf(Project p, IReadOnlyList<Command> cmds, IReadOnlySet<string> pinned)
     {
         if (pinned.Count == 0) return [.. cmds];
-        var ctx = new RenderContext(p, new RenderOptions { Editor = true });
-        Rect Box(Node n) => n is AreaNode a ? Areas.Frame(a) : NodeRenderer.Render(ctx, n).Bounds;
+        var measure = new Measure(p);
+        Rect Box(Node n) => n is AreaNode a ? Areas.Frame(a) : measure.Box(n);
         var sized = cmds.OfType<SetNodeProps>().GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.Last().Props);
         var placed = cmds.OfType<MoveNode>().Select(m =>
         {
@@ -595,10 +595,10 @@ public static class AutoPlace
     /// <param name="bounds">Rectangles of the top-level nodes as drawn (null = laid out here).</param>
     public static Pt SpotFor(Project p, Node n, Pt center, IReadOnlyDictionary<string, Rect>? bounds = null)
     {
-        var ctx = new RenderContext(p, new RenderOptions { Editor = true });
-        var size = NodeRenderer.Render(ctx, n with { Id = "\u0001new", X = 0, Y = 0 });
-        var (w, h) = (size.Width, size.Height);
-        var placed = Placed(p, ctx, bounds);
+        var measure = new Measure(p);
+        var size = measure.Box(n with { Id = "\u0001new", X = 0, Y = 0 });
+        var (w, h) = (size.W, size.H);
+        var placed = Placed(p, measure, bounds);
         var frames = placed.Where(x => x.Node is AreaNode).Select(x => x.Rect).ToList();
         var outside = placed.Where(x => x.Node is not AreaNode && !frames.Any(f => f.Contains(new Pt(x.Rect.Cx, x.Rect.Cy)))).ToList();
 
@@ -639,9 +639,9 @@ public static class AutoPlace
     public static Batch AddInto(Project p, Node n, string area, IReadOnlyDictionary<string, Rect>? bounds = null)
     {
         if (p.Find(area) is not AreaNode { X: not null, Y: not null } a) throw new ArgumentException($"{area} is not a placed area", nameof(area));
-        var ctx = new RenderContext(p, new RenderOptions { Editor = true });
-        var size = NodeRenderer.Render(ctx, n with { Id = "\u0001new", X = 0, Y = 0 });
-        var (at, grow) = SpotIn(p, ctx, a, size.Width, size.Height, bounds, new HashSet<string>());
+        var measure = new Measure(p);
+        var size = measure.Box(n with { Id = "\u0001new", X = 0, Y = 0 });
+        var (at, grow) = SpotIn(p, measure, a, size.W, size.H, bounds, new HashSet<string>());
         var cmds = ImmutableList.Create<Command>(new AddNode { Node = n with { X = at.X, Y = at.Y } });
         return new Batch { Commands = grow is null ? cmds : cmds.Add(grow), Name = "Add" };
     }
@@ -664,11 +664,11 @@ public static class AutoPlace
     /// (<paramref name="except"/> is not in the way), and the command that grows the frame to hold it (null when it fits or
     /// the frame is locked).
     /// </summary>
-    private static (Pt At, Command? Grow) SpotIn(Project p, RenderContext ctx, AreaNode a, double w, double h, IReadOnlyDictionary<string, Rect>? bounds, IReadOnlySet<string> except)
+    private static (Pt At, Command? Grow) SpotIn(Project p, Measure measure, AreaNode a, double w, double h, IReadOnlyDictionary<string, Rect>? bounds, IReadOnlySet<string> except)
     {
         var f = Areas.Frame(a);
         // what is in the frame (cards and smaller areas); the area itself and those around it are not in the way
-        var inside = Placed(p, ctx, bounds)
+        var inside = Placed(p, measure, bounds)
             .Where(x => x.Node.Id != a.Id && !except.Contains(x.Node.Id) && !(x.Node is AreaNode && x.Rect.W * x.Rect.H >= f.W * f.H)
                         && f.Contains(new Pt(x.Rect.Cx, x.Rect.Cy)))
             .Select(x => x.Rect).ToList();
@@ -693,9 +693,26 @@ public static class AutoPlace
         return (at, grow);
     }
 
-    private static List<(Node Node, Rect Rect)> Placed(Project p, RenderContext ctx, IReadOnlyDictionary<string, Rect>? bounds) =>
+    private static List<(Node Node, Rect Rect)> Placed(Project p, Measure measure, IReadOnlyDictionary<string, Rect>? bounds) =>
         [.. p.TopLevel.Where(x => x.X is not null && x.Y is not null)
-            .Select(x => (Node: x, Rect: bounds is not null && bounds.TryGetValue(x.Id, out var r) ? r : NodeRenderer.Render(ctx, x).Bounds))];
+            .Select(x => (Node: x, Rect: bounds is not null && bounds.TryGetValue(x.Id, out var r) ? r : measure.Box(x)))];
+
+    /// <summary>
+    /// A card's rectangle as placing cards counts it: the larger of the card as the canvas draws it (unredacted, unless the
+    /// redacted preview is on) and as a redacted export draws it (no fields shown on cards; the domain, SSID names and public
+    /// addresses replaced, which can be longer), so it clears its neighbours in both.
+    /// </summary>
+    private sealed class Measure(Project p)
+    {
+        private readonly RenderContext _plain = new(p, new RenderOptions { Editor = true, Redacted = false });
+        private readonly RenderContext _redacted = new(p, new RenderOptions { Editor = true, Redacted = true });
+
+        public Rect Box(Node n)
+        {
+            var (a, b) = (NodeRenderer.Render(_plain, n).Bounds, NodeRenderer.Render(_redacted, n).Bounds);
+            return a with { W = Math.Max(a.W, b.W), H = Math.Max(a.H, b.H) };
+        }
+    }
 
     private static double Snap(double v) => Math.Round(v / Grid) * Grid;
     private static double Up(double v) => Math.Ceiling(v / Grid) * Grid;

@@ -43,7 +43,7 @@ public static class MakeRoom
     /// </summary>
     public static ImmutableList<Command> Moves(Project before, Project after, RenderOptions? options = null, IReadOnlyDictionary<string, Rect>? beforeRects = null)
     {
-        options ??= new RenderOptions { Editor = true };
+        options ??= new RenderOptions { Editor = true, Redacted = false };   // as the canvas draws cards unless its redacted preview is on
         var grown = Grown(before, after);
         // cards the command moved or added: dropped into an area, the frame grows to hold them
         var withAreas = after.TopLevel.Any(n => n is AreaNode { X: not null, Y: not null });

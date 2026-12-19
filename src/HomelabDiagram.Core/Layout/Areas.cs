@@ -166,11 +166,11 @@ public static class Areas
     public static AreaMap Of(Project p, IReadOnlyDictionary<string, NodeLayout> layout) =>
         Of(p, layout.ToDictionary(kv => kv.Key, kv => kv.Value.Bounds));
 
-    /// <summary>The same, laying out the cards here (tests, tools without a layout).</summary>
+    /// <summary>The same, laying out the cards here (tests, tools without a layout); by default as the canvas draws them, unredacted.</summary>
     public static AreaMap Of(Project p, RenderOptions? options = null)
     {
         if (!p.TopLevel.Any(n => n is AreaNode)) return AreaMap.Empty;
-        var ctx = new RenderContext(p, options ?? new RenderOptions { Editor = true });
+        var ctx = new RenderContext(p, options ?? new RenderOptions { Editor = true, Redacted = false });
         return Of(p, p.TopLevel.Where(n => n.X is not null && n.Y is not null).ToDictionary(n => n.Id, n => NodeRenderer.Render(ctx, n).Bounds));
     }
 
