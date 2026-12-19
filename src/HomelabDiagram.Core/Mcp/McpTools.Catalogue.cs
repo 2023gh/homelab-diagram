@@ -147,7 +147,7 @@ public static partial class McpTools
 
         Adder("connect", "Link two cards",
             """
-            Adds a link from a to b. kind: cable (network cable, port to port; from_port/to_port default to a free port, or a new one), wireless (Wi-Fi from the access point or router to the client; label = the SSID), tunnel (WireGuard or site-to-site VPN, the internet line to the ISP box), power (from the UPS or PDU to what it feeds; label = the outlet), console (KVM, serial, a UPS's USB to the host it shuts down), flow (data a → b: port forward from the internet, label 443/tcp; reverse proxy to an app, label = host name; backup from the pool to its target; mount from a host to a pool, label = the shares), powerline (network over the mains wiring between two devices, or two powerline adapter cards (template plc); label = the rate, e.g. 600 Mbit/s; network = what it carries). Default kind: what the editor picks for the two cards (the internet and a box: the tunnel into its WAN port). Wi-Fi, power and flows end on the card, without ports. Link aggregation: one connect per member cable, each with the same bond.
+            Adds a link from a to b. kind: cable (network cable, port to port; from_port/to_port default to a free port, or a new one), wireless (Wi-Fi from the access point or router to the client; label = the SSID), tunnel (WireGuard or site-to-site VPN, the internet line to the ISP box), power (from the UPS or PDU to what it feeds; label = the outlet), console (KVM, serial, a UPS's USB to the host it shuts down; with type = a link type key from get_overview, drawn in that link type's look: HDMI, USB, audio…), flow (data a → b: port forward from the internet, label 443/tcp; reverse proxy to an app, label = host name; backup from the pool to its target; mount from a host to a pool, label = the shares), powerline (network over the mains wiring between two devices, or two powerline adapter cards (template plc); label = the rate, e.g. 600 Mbit/s; network = what it carries). Default kind: what the editor picks for the two cards (the internet and a box: the tunnel into its WAN port). Wi-Fi, power and flows end on the card, without ports. Link aggregation: one connect per member cable, each with the same bond.
             """,
             """
             {"type":"object","properties":{
@@ -159,7 +159,8 @@ public static partial class McpTools
               "speed":{"type":"string","description":"Cable speed: 10G, 5G, 2.5G, 1G (default) or 100M."},
               "label":{"type":"string"},
               "network":{"type":"string","description":"Network key. Wi-Fi, tunnels and powerline: the line's colour. Cable: the untagged network of both ports where they have none."},
-              "bond":{"type":"string","description":"The bond's name (LACP, lagg0), the same on each of its cables."}
+              "bond":{"type":"string","description":"The bond's name (LACP, lagg0), the same on each of its cables."},
+              "type":{"type":"string","description":"Key of one of the project's link types (get_overview lists them): a console link drawn in its look. Add a link type with apply_commands addLinkType."}
             },"required":["from","to"],"additionalProperties":false}
             """),
 

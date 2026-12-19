@@ -18,6 +18,7 @@ public static class LinkRenderer
     public static Look LookOf(RenderContext ctx, Link c)
     {
         var t = ctx.Theme;
+        if (ctx.Project.TypeOf(c) is { } type) return new Look(false, type.Color, type.Width);
         switch (c.Kind)
         {
             case LinkKind.Power: return new Look(false, t.Power, 1.8);
@@ -74,6 +75,10 @@ public static class LinkRenderer
             g.Add(d.Line(pts, t.Background, look.Width + 5, r: Corner));   // readable on a card
         switch (c.Kind)
         {
+            case LinkKind.Console when ctx.Project.TypeOf(c) is { } type:
+                if (!rc.Over) g.Add(d.Line(pts, t.Background, type.Width + 4, r: Corner));   // knock-out where it crosses a cable
+                g.Add(Typed(d, type, pts, t.Background));
+                break;
             case LinkKind.Console:
                 g.Add(d.Line(pts, t.Muted, 2, "5 5", cap: "butt"));
                 break;
@@ -106,6 +111,48 @@ public static class LinkRenderer
         if (ctx.Options.Editor)
             g.Add(d.Line(pts, "transparent", Math.Max(14, drawn + 8)).A("class", "cable-hit"));
         return g;
+    }
+
+    /// <summary>A link type's dash pattern (SVG stroke-dasharray) and line cap; null dash = solid.</summary>
+    public static (string? Dash, string Cap) Dash(LinePattern p, double width) => p switch
+    {
+        LinePattern.Dashed => ("5 5", "butt"),
+        LinePattern.Dotted => ($"0.1 {Draw.F(Math.Max(4, width * 2.6))}", "round"),
+        LinePattern.DashDot => ("11 5 0.1 5", "round"),
+        LinePattern.LongDash => ("14 6", "butt"),
+        _ => (null, "round"),
+    };
+
+    /// <summary>
+    /// A line in a link type's look, with its marks at the ends (an arrow, a dot, a plug): the canvas, the legend and the
+    /// panel's preview draw it the same way. <paramref name="outline"/> rings an arrow so it reads on a line it touches.
+    /// </summary>
+    public static SvgEl Typed(Draw d, LinkType type, IReadOnlyList<Pt> pts, string outline)
+    {
+        var g = d.Group();
+        if (pts.Count < 2) return g;
+        static double Room(LinkEndMark m) => m switch { LinkEndMark.Arrow => ArrowLen - 2, LinkEndMark.Plug => 6, LinkEndMark.Dot => 3, _ => 0 };
+        var line = Shorten(pts, Room(type.End));
+        line = [.. Shorten([.. line.Reverse()], Room(type.Start)).Reverse()];
+        var (dash, cap) = Dash(type.Pattern, type.Width);
+        g.Add(d.Line(line, type.Color, type.Width, dash, r: pts.Count > 2 ? Corner : 0, cap: cap));
+        g.Add(Mark(d, type.End, pts, type.Color, outline));
+        g.Add(Mark(d, type.Start, [.. pts.Reverse()], type.Color, outline));
+        return g;
+    }
+
+    /// <summary>A link type's mark at the last point of <paramref name="pts"/>.</summary>
+    private static SvgEl Mark(Draw d, LinkEndMark m, IReadOnlyList<Pt> pts, string color, string outline)
+    {
+        switch (m)
+        {
+            case LinkEndMark.Arrow: return Arrow(d, pts, color, outline);
+            case LinkEndMark.Plug: return Plug(d, pts, color);
+            case LinkEndMark.Dot:
+                var (end, ux, uy) = Last(pts);
+                return new SvgEl("circle").A("cx", Draw.F(end.X - ux * 3.5)).A("cy", Draw.F(end.Y - uy * 3.5)).A("r", 3.5).A("fill", color);
+            default: return d.Group();
+        }
     }
 
     /// <summary>A power or flow line with its plug or arrow, for the legend.</summary>

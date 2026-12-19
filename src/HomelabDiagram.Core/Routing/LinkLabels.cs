@@ -179,10 +179,10 @@ public static class LinkLabels
         return new Rect(left, s.Y - RouteLabel.Size - 2, width, RouteLabel.Size + 9);
     }
 
-    /// <summary>One bundle of <see cref="LinkRouter"/>: of one kind from one node (and port), with the same label and network.</summary>
+    /// <summary>One bundle of <see cref="LinkRouter"/>: of one kind and link type from one node (and port), with the same label and network.</summary>
     private static bool OneBundle(Link a, Link b) =>
         !a.PortToPort && !b.PortToPort && !a.Manual && !b.Manual && a.Kind == b.Kind && a.A.Node == b.A.Node && a.A.Port == b.A.Port
-        && a.Label == b.Label && a.Vlan == b.Vlan;
+        && a.Type == b.Type && a.Label == b.Label && a.Vlan == b.Vlan;
 
     private static List<Stretch> Stretches(IReadOnlyList<Pt> pts)
     {

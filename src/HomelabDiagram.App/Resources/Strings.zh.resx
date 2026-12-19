@@ -3066,9 +3066,6 @@
   <data name="This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram." xml:space="preserve">
     <value>此拓扑图有未保存到文件的更改。{0} 会将其替换。你的浏览器只保留最新的拓扑图。</value>
   </data>
-  <data name="This is not a template file: it needs a schemaVersion and a list of templates." xml:space="preserve">
-    <value>这不是模板文件：它需要 schemaVersion 和模板列表。</value>
-  </data>
   <data name="This item needs a container." xml:space="preserve">
     <value>此条目需要一个容器。</value>
   </data>

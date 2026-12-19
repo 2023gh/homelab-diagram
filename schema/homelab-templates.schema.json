@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Goblinmine/homelab-diagram/web-editor/schema/homelab-templates.schema.json",
+  "$id": "https://raw.githubusercontent.com/Goblinmine/homelab-diagram/main/schema/homelab-templates.schema.json",
   "title": "Homelab Diagram templates",
   "description": "Device templates for homelab-diagram (*.templates.json): what the palette adds and Change type applies. Each template has an id, a name, a palette group and the node it makes, written as in a project file (homelab-diagram.schema.json) but without id, parent and position. Templates imported into the editor make a device, an item or an area, and name no network or card. A file with a newer schemaVersion is refused.",
   "type": "object",
@@ -1190,6 +1190,66 @@
           "id",
           "name",
           "node"
+        ]
+      }
+    },
+    "linkTypes": {
+      "description": "Kinds of link to share (HDMI, USB, a fieldbus…), as a project defines them in its linkTypes: importing the file adds them to the project. A file may hold only link types, only templates, or both.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "description": "A kind of link the user defines for their project: HDMI, USB, audio, a fieldbus… A link of kind console with Type set to its id is drawn in this look and gets a legend row and a Layers switch of its own; it ends on any card, zone or item, with or without a port, as a console link does. Defined once in the project (linkTypes) and shared through template files (linkTypes there).",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Key the links name in their type (\"hdmi\", \"usb\", \"audio\").",
+            "type": "string"
+          },
+          "name": {
+            "description": "What it is called: the Kind menus, the legend row, Layers (\"HDMI\").",
+            "type": "string"
+          },
+          "color": {
+            "description": "The line's colour (#rrggbb).",
+            "type": "string"
+          },
+          "pattern": {
+            "enum": [
+              "solid",
+              "dashed",
+              "dotted",
+              "dashDot",
+              "longDash"
+            ]
+          },
+          "width": {
+            "description": "Line width in px, from MinWidth to MaxWidth.",
+            "type": "number"
+          },
+          "start": {
+            "description": "What is drawn where the link starts (end a).",
+            "enum": [
+              "none",
+              "arrow",
+              "dot",
+              "plug"
+            ]
+          },
+          "end": {
+            "description": "What is drawn where the link ends (end b).",
+            "enum": [
+              "none",
+              "arrow",
+              "dot",
+              "plug"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ]
       }
     }

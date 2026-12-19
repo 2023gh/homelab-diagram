@@ -67,11 +67,11 @@
                 var shown = lg.Rows?.Contains(key) ?? info.Used.Contains(key) || info.Used.Count == 0;
                 var used = info.Used.Contains(key);
                 <div class="legend-row">
-                    <CheckField Label="@L[RowName(key)]" Value="shown" Hint="@(used ? (key == "speed" ? L["used: {0}", string.Join(", ", info.Speeds)] : L["used in this diagram"]) : L["not used in this diagram"])"
+                    <CheckField Label="@RowLabel(key)" Value="shown" Hint="@(used ? (key == "speed" ? L["used: {0}", string.Join(", ", info.Speeds)] : L["used in this diagram"]) : L["not used in this diagram"])"
                                 ValueChanged="on => SetLegendRow(lg, info, key, on)" />
                     @if (shown)
                     {
-                        <TextField Label="@L["Text"]" Value="@(lg.Labels.GetValueOrDefault(key))" Placeholder="@L[HomelabDiagram.Core.Rendering.LegendInfo.DefaultText(key)]"
+                        <TextField Label="@L["Text"]" Value="@(lg.Labels.GetValueOrDefault(key))" Placeholder="@RowDefault(key)"
                                    ValueChanged="t => Set(lg, lg with { Labels = t is null ? lg.Labels.Remove(key) : lg.Labels.SetItem(key, t) })" />
                     }
                 </div>
@@ -96,7 +96,15 @@
 }
 
 @code {
-    private static IReadOnlyList<string> LegendKeys => HomelabDiagram.Core.Rendering.LegendInfo.AllKeys;
+    /// <summary>The rows this legend can show: the standard ones and one per link type of the project.</summary>
+    private IReadOnlyList<string> LegendKeys => HomelabDiagram.Core.Rendering.LegendInfo.KeysFor(State.Project);
+
+    /// <summary>A link type's row is called what the type is called (the user's own word, not translated).</summary>
+    private string RowLabel(string key) =>
+        State.Project.FindLinkType(HomelabDiagram.Core.Rendering.LegendInfo.TypeOfKey(key)) is { } t ? t.Name : L[RowName(key)];
+
+    private string RowDefault(string key) =>
+        State.Project.FindLinkType(HomelabDiagram.Core.Rendering.LegendInfo.TypeOfKey(key)) is { } t ? t.Name : L[HomelabDiagram.Core.Rendering.LegendInfo.DefaultText(key)];
 
     private static string RowName(string key) => key switch
     {

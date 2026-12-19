@@ -248,7 +248,8 @@ public static class MakeRoom
         // panels drawn from the whole project: the network table grows with a network, the legend with a new kind of link
         if (!ReferenceEquals(before.Vlans, after.Vlans) || !ReferenceEquals(before.Nodes, after.Nodes))
             changed.UnionWith(after.TopLevel.OfType<VlanTableNode>().Select(n => n.Id));
-        if (!ReferenceEquals(before.Links, after.Links) || !ReferenceEquals(before.Nodes, after.Nodes) || !Equals(before.HiddenLayers, after.HiddenLayers))
+        if (!ReferenceEquals(before.Links, after.Links) || !ReferenceEquals(before.Nodes, after.Nodes) || !Equals(before.HiddenLayers, after.HiddenLayers)
+            || !Equals(before.HiddenLinkTypes, after.HiddenLinkTypes) || !Equals(before.LinkTypesSet, after.LinkTypesSet))
             changed.UnionWith(after.TopLevel.OfType<LegendNode>().Where(n => n.Rows is null).Select(n => n.Id));
         // a node that left a card (moved elsewhere or deleted) only makes that card smaller: nothing to push
         changed.RemoveWhere(id => after.Find(id) is AreaNode or null || before.Find(id) is null);

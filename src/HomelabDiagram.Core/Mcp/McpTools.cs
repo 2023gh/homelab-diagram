@@ -51,6 +51,7 @@ public static partial class McpTools
         "addPort", "setPort", "removePort",
         "connect", "disconnect", "setLink", "moveLinkEnd", "reverseLink",
         "addVlan", "setVlan", "removeVlan",
+        "addLinkType", "setLinkType", "removeLinkType",
         "setMeta", "setRedaction", "setLayers", "setThemeColors",
     ];
 
@@ -65,6 +66,7 @@ public static partial class McpTools
         """{"op":"setMeta","props":{"title":"Home lab","labels":["Basement rack"],"domain":"example.com"}}""",
         """{"op":"setRedaction","props":{"domainPlaceholder":"redacted.com","ssidNames":true}}""",
         """{"op":"setLayers","hidden":["flow"]}""",
+        """{"op":"addLinkType","linkType":{"id":"hdmi","name":"HDMI","color":"#c678dd","pattern":"solid","width":2,"end":"arrow"}}""",
         """{"op":"reorderNode","id":"ct-200","index":0}""",
     ];
 

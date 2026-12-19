@@ -729,6 +729,7 @@ a.menu-item { text-decoration: none; }
 .menu-item[aria-checked="true"] .menu-check { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
 .menu-check svg { width: 12px; height: 12px; }
 .layer-sample { width: 28px; height: 0; flex: none; border-top: 3px solid currentColor; }
+.type-sample { width: 28px; height: 8px; flex: none; overflow: visible; }
 .layer-sample.dotted { border-top-style: dotted; }
 .layer-sample.dashed { border-top-style: dashed; border-top-width: 2px; }
 .layer-sample.thin { border-top-width: 2px; }

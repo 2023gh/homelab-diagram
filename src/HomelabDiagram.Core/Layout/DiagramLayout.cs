@@ -112,6 +112,7 @@ public sealed class LayoutCache
     private List<RoutedLink>? Moved(Project p, Dictionary<string, NodeLayout> nodes)
     {
         if (_last is not { } last || !ReferenceEquals(last.Project.Links, p.Links) || !Equals(last.Project.HiddenLayers, p.HiddenLayers)
+            || !Equals(last.Project.HiddenLinkTypes, p.HiddenLinkTypes) || !Equals(last.Project.LinkTypesSet, p.LinkTypesSet)
             || last.Nodes.Count != nodes.Count || p.Links.Any(l => !l.Waypoints.IsEmpty))
             return null;
         double? dx = null, dy = null;
@@ -149,6 +150,8 @@ public sealed class LayoutCache
             key.Add(p.Links);
             key.Add(p.Nodes);
             key.Add(p.HiddenLayers);
+            key.Add(p.HiddenLinkTypes);
+            key.Add(p.LinkTypesSet);   // a row per link type, with its name and look
         }
         if (n is VlanTableNode) key.Add(p.Nodes);   // member counts of overlay networks
         // a cluster's NODES line: the names and icons of its nodes

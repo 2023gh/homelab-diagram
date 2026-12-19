@@ -18,7 +18,7 @@
     @if (_open)
     {
         <div class="bulk-add">
-            <SelectField Label="@L["Kind"]" Value="@LinkKinds.Key(_kind)" Options="KindOptions" ValueChanged="v => SetKind(v)" />
+            <SelectField Label="@L["Kind"]" Value="@(_type is { } lt ? LinkKinds.TypeChoice(lt) : LinkKinds.Key(_kind))" Options="KindOptions" ValueChanged="v => SetKind(v)" />
             @if (_kind == LinkKind.Cable)
             {
                 <SelectField Label="@L["From port"]" Value="@_from" Options="PortOptions(Node)" ValueChanged="v => _from = v ?? NewPort" />
@@ -56,7 +56,7 @@
             {
                 var mine = c.A.Node == NodeId ? c.A : c.B;
                 var other = c.A.Node == NodeId && c.B.Node != NodeId ? c.B : c.A.Node == NodeId ? c.B : c.A;
-                var arrow = c.Kind is LinkKind.Flow or LinkKind.Power ? (c.A.Node == NodeId ? "→" : "←") : "↔";
+                var arrow = c.Kind is LinkKind.Flow or LinkKind.Power || State.Project.TypeOf(c) is { Directed: true } ? (c.A.Node == NodeId ? "→" : "←") : "↔";
                 // a bond is one entry: its ports at each end, and its name with the number of cables and their speed
                 var bond = Bonds.For(State.Project, c.Id);
                 var cables = bond?.Members ?? [c];
@@ -69,7 +69,7 @@
                         }
                         <span aria-hidden="true">@arrow</span>
                         <span>@(State.Project.Find(other.Node)?.DisplayName ?? other.Node)@(other.Port is null ? "" : $" · {Ports(other.Node)}")</span>
-                        <span class="muted">@(bond is not null ? bond.Text : c.Kind == LinkKind.Cable ? c.Speed : L[LinkKinds.Short(c.Kind)].Value)</span>
+                        <span class="muted">@(bond is not null ? bond.Text : c.Kind == LinkKind.Cable ? c.Speed : LinkKinds.ShortOf(State.Project, c, k => L[k].Value))</span>
                     </button>
                 </li>
             }
@@ -85,6 +85,8 @@
     private string _from = NewPort, _to = NewPort, _speed = "1G";
     private string? _target, _label;
     private LinkKind _kind = LinkKind.Cable;
+    /// <summary>A link type picked under Kind (then <see cref="_kind"/> is the console).</summary>
+    private string? _type;
 
     private static readonly (string, string)[] Speeds = [("10G", "10 Gbit/s"), ("5G", "5 Gbit/s"), ("2.5G", "2.5 Gbit/s"), ("1G", "1 Gbit/s"), ("100M", "100 Mbit/s")];
 
@@ -97,7 +99,7 @@
     private List<Link> Links => [.. State.Project.Links.Where(c => c.Touches(NodeId) && (Bonds.For(State.Project, c.Id) is not { } b || b.Members[0].Id == c.Id))];
 
     private IEnumerable<(string, string)> KindOptions =>
-        LinkKinds.All.Where(k => Node is not { } n || Command.CanEnd(k.Kind, n)).Select(k => (LinkKinds.Key(k.Kind), L[k.Name].Value));
+        LinkKinds.Choices(State.Project, k => Node is not { } n || Command.CanEnd(k, n), k => L[k].Value);
 
     private string LabelExample => _kind switch
     {
@@ -166,6 +168,7 @@
         // a cable from a device; from a UPS power, from an access point Wi-Fi, from a chip a flow (the template says)
         _kind = Node is { } n && (!HasPorts || n is DeviceNode { Role: "ups" or "pdu" }) ? Template.DefaultLink(State.Project, n) : LinkKind.Cable;
         if (_kind == LinkKind.Cable && !HasPorts) _kind = LinkKind.Flow;
+        _type = null;
         _from = FirstChoice(Node);
         _target = null;
         _to = NewPort;
@@ -174,8 +177,13 @@
 
     private void SetKind(string? key)
     {
-        if (LinkKinds.Parse(key) is not { } k || k == _kind) return;
-        _kind = k;
+        if (LinkKinds.TypeOfChoice(key) is { } type)
+        {
+            (_kind, _type) = (LinkKind.Console, type);
+            return;
+        }
+        if (LinkKinds.Parse(key) is not { } k) return;
+        (_kind, _type) = (k, null);
         // a cable only goes to a device: a chip picked for a flow can't stay the target
         if (_kind == LinkKind.Cable && _target is not null && State.Project.Find(_target) is not (DeviceNode or InternetNode)) _target = null;
     }
@@ -185,7 +193,8 @@
         if (Node is not { } me || _target is null || State.Project.Find(_target) is not { } target) return;
         if (_kind != LinkKind.Cable)
         {
-            var link = State.Dispatch(Connections.NewLink(State.Project, _kind, me.Id, target.Id, string.IsNullOrWhiteSpace(_label) ? null : _label.Trim()));
+            var made = Connections.NewLink(State.Project, _kind, me.Id, target.Id, string.IsNullOrWhiteSpace(_label) ? null : _label.Trim());
+            var link = State.Dispatch(_type is null ? made : made with { Link = made.Link with { Type = _type } });
             if (link.Ok) _open = false;
             return;
         }

@@ -17,7 +17,7 @@ public readonly record struct LabelSpot(double X, double Y, string Anchor);
 /// by orthogonal candidates, and the cheapest wins: crossing a card, a chip or a card's text costs most, then length, bends and
 /// running along another link (of another kind or not) or close beside a card: a line keeps 12 px from the cards it passes, or
 /// takes the middle of a narrower gap. Ends spread along an edge instead of sharing a point.</item>
-/// <item>Links of one kind from one node with the same label and network (Wi-Fi to three clients) form a bundle: they leave
+/// <item>Links of one kind (and link type) from one node with the same label and network (Wi-Fi to three clients) form a bundle: they leave
 /// together, share a trunk and fan out near their ends, with the label drawn once.</item>
 /// <item>A label goes on the longest stretch where it covers no card, chip or other label; with no such stretch it is left out.
 /// (Once the cables are routed too, <see cref="LinkLabels"/> gives links that run together one label and keeps labels apart.)</item>
@@ -108,7 +108,7 @@ public static class LinkRouter
         var list = new List<Pending>();
         foreach (var link in p.Links)
         {
-            if (link.PortToPort || !p.Shows(link.Kind)) continue;
+            if (link.PortToPort || !p.Shows(link)) continue;
             if (Resolve(p, layouts, link.A) is not { } a || Resolve(p, layouts, link.B) is not { } b) continue;
             list.Add(new Pending { Link = link, A = a, B = b });
         }
@@ -131,8 +131,8 @@ public static class LinkRouter
             Take(scene, x.Path, x);
         }
         var auto = list.Where(x => !x.Link.Manual).ToList();
-        // bundles: the same kind from the same node (and port) with the same label and network
-        foreach (var g in auto.GroupBy(x => (x.A.Ref.Node, x.A.Ref.Port, x.Link.Kind, x.Link.Label, x.Link.Vlan)).Where(g => g.Count() > 1))
+        // bundles: the same kind (and link type) from the same node (and port) with the same label and network
+        foreach (var g in auto.GroupBy(x => (x.A.Ref.Node, x.A.Ref.Port, x.Link.Kind, x.Link.Type, x.Link.Label, x.Link.Vlan)).Where(g => g.Count() > 1))
         {
             var members = g.ToList();
             foreach (var m in members) m.Bundle = members;

@@ -77,6 +77,12 @@ public sealed record Link
     /// <summary>Network that gives the line its colour (tunnel and Wi-Fi links, where no port does).</summary>
     public string? Vlan { get; init; }
     /// <summary>
+    /// Console links only: the key of one of the project's link types (<see cref="Project.LinkTypes"/>), which gives the line
+    /// its look, its legend row and its Layers switch. Not set = a plain console link (dashed grey). A key the project doesn't
+    /// define is drawn as a plain console link and listed under Problems.
+    /// </summary>
+    public string? Type { get; init; }
+    /// <summary>
     /// Link aggregation (LACP, a LAG, a bond): cables with the same text here between the same two cards form one bond, drawn
     /// as one bundle with a ring across it and one label ("LACP · 2 × 10G"). Each keeps its own ports. The bond's hand-made route
     /// (waypoints) is kept on its first cable in the file; the others' waypoints are not used. Cables only.

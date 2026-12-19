@@ -129,7 +129,9 @@ internal sealed class PanelRenderer(Draw d)
         string Vc(int i) => vlanColors.Count > i ? vlanColors[i] : new[] { "#58a6ff", "#f0883e", "#3fb950", "#e3b341" }[i % 4];
         var info = LegendInfo.Of(Ctx.Project);
         var keys = n.Rows ?? (info.Used.Count > 0 ? info.Used : LegendInfo.AllKeys);
-        string Text(string key) => n.Labels.TryGetValue(key, out var t) && !string.IsNullOrWhiteSpace(t) ? t : Ctx.L(LegendInfo.DefaultText(key));
+        string Text(string key) => n.Labels.TryGetValue(key, out var t) && !string.IsNullOrWhiteSpace(t) ? t
+            : Ctx.Project.FindLinkType(LegendInfo.TypeOfKey(key)) is { } type ? type.Name   // the user's own word: not translated
+            : Ctx.L(LegendInfo.DefaultText(key));
         const double tx = 162;
 
         (SvgEl? Sym, string? Text) Row(string key, double y) => key switch
@@ -148,6 +150,8 @@ internal sealed class PanelRenderer(Draw d)
             "internal" => (d.Text(22, y + 4.5, "name.internal", 12, Vc(0), 400, mono: true, op: 0.78), Text(key)),
             "lan" => (d.Pill(22, y - 9, "LAN", T.Muted, 10, mono: true, pad: 5).El, Text(key)),
             "ticks" => (Ticks(y), Text(key)),
+            _ when Ctx.Project.FindLinkType(LegendInfo.TypeOfKey(key)) is { } type =>
+                (LinkRenderer.Typed(d, type, [new Pt(22, y), new Pt(72, y)], T.Panel), Text(key)),
             _ => (null, null),
         };
 

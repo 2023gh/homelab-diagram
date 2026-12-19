@@ -29,6 +29,36 @@ public sealed record TemplateFile
     /// <summary>The templates, in the order the palette lists them within their groups.</summary>
     public ImmutableList<Template> Templates { get; init; } = [];
 
+    /// <summary>The link types as written in the file (null when there are none). Read <see cref="LinkTypes"/> instead.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("linkTypes")]
+    public ImmutableList<LinkType>? LinkTypesSet { get; init; }
+
+    /// <summary>
+    /// Kinds of link to share (HDMI, USB, a fieldbus…), as a project defines them in its <c>linkTypes</c>: importing the file adds
+    /// them to the project. A file may hold only link types, only templates, or both.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ImmutableList<LinkType> LinkTypes
+    {
+        get => LinkTypesSet ?? [];
+        init => LinkTypesSet = value.IsEmpty ? null : value;
+    }
+
+    /// <summary>A template file that shares these link types (and no templates), as the editor exports it.</summary>
+    public static string WriteLinkTypes(IEnumerable<LinkType> types)
+    {
+        var o = new JsonObject
+        {
+            ["$schema"] = SchemaUrl,
+            ["schemaVersion"] = CurrentSchemaVersion,
+            ["linkTypes"] = new JsonArray([.. types.Select(t => (JsonNode)ProjectJson.ToJsonObject(t))]),
+        };
+        return o.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    }
+
+    /// <summary>Where the template file's schema is published.</summary>
+    public const string SchemaUrl = ProjectSchema.TemplatesId;
+
     /// <summary>Marks an English text for translation (the strings test collects these).</summary>
     private static string N(string english) => english;
 
@@ -58,13 +88,16 @@ public sealed record TemplateFile
             return Refused(N("The file is not valid JSON (line {0})."), ((e.LineNumber ?? 0) + 1).ToString(CultureInfo.InvariantCulture));
         }
         // a project file has a schemaVersion too: only a file with templates can be a newer template file
-        var notTemplates = N("This is not a template file: it needs a schemaVersion and a list of templates.");
-        if (root is not JsonObject o || !o.ContainsKey("templates")) return Refused(notTemplates);
+        var notTemplates = N("This is not a template file: it needs a schemaVersion and a list of templates or link types.");
+        // a project file has link types too, but also nodes and links
+        if (root is not JsonObject o || !(o.ContainsKey("templates") || o.ContainsKey("linkTypes")) || o.ContainsKey("nodes") || o.ContainsKey("links"))
+            return Refused(notTemplates);
         int? version = o["schemaVersion"] is JsonValue v && v.TryGetValue(out int n) ? n : null;
         if (version > CurrentSchemaVersion)
             return Refused(N("The file is from a newer version of the editor (template format {0}; this version reads format {1}). Update the editor to use it."),
                 version.Value.ToString(CultureInfo.InvariantCulture), CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture));
-        if (version is not >= 1 || o["templates"] is not JsonArray list) return Refused(notTemplates);
+        if (version is not >= 1 || o["templates"] is not (JsonArray or null) || o["linkTypes"] is not (JsonArray or null)) return Refused(notTemplates);
+        var list = o["templates"] as JsonArray ?? [];
 
         var problems = ImmutableList.CreateBuilder<ImportWarning>();
         var templates = ImmutableList.CreateBuilder<Template>();
@@ -75,7 +108,36 @@ public sealed record TemplateFile
             if (t is not null) templates.Add(t);
             if (problem is not null) problems.Add(problem);
         }
-        return new(new TemplateFile { SchemaVersion = version.Value, Templates = templates.ToImmutable() }, problems.ToImmutable());
+        var linkTypes = ImmutableList.CreateBuilder<LinkType>();
+        var typeIds = new HashSet<string>(StringComparer.Ordinal);
+        var given = o["linkTypes"] as JsonArray ?? [];
+        for (var i = 0; i < given.Count; i++)
+        {
+            var (t, problem) = ReadLinkType(given[i], i, typeIds);
+            if (t is not null) linkTypes.Add(t);
+            if (problem is not null) problems.Add(problem);
+        }
+        return new(new TemplateFile { SchemaVersion = version.Value, Templates = templates.ToImmutable(), LinkTypes = linkTypes.ToImmutable() },
+            problems.ToImmutable());
+    }
+
+    private static (LinkType?, ImportWarning?) ReadLinkType(JsonNode? entry, int index, HashSet<string> seen)
+    {
+        static (LinkType?, ImportWarning?) No(string text, params string[] args) => (null, new ImportWarning(text, args));
+        if (entry is not JsonObject e) return No(N("Entry {0} in the link types is not a link type."), (index + 1).ToString(CultureInfo.InvariantCulture));
+        var called = Str(e["name"]) ?? Str(e["id"]) ?? "#" + (index + 1).ToString(CultureInfo.InvariantCulture);
+        LinkType t;
+        try
+        {
+            t = e.Deserialize(ProjectJsonContext.Default.LinkType) ?? throw new JsonException("empty link type");
+        }
+        catch (Exception x) when (x is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            return No(N("Link type “{0}” can't be read: {1}"), called, x.Message);
+        }
+        if (t.Problem() is { } wrong) return No(N("Link type “{0}” is not valid: {1}"), called, wrong);
+        if (!seen.Add(t.Id)) return No(N("Link type “{0}” has the key “{1}” of a link type before it; kept the first."), called, t.Id);
+        return (t with { Name = t.Name.Trim() }, null);
     }
 
     private static TemplateFileResult Refused(string text, params string[] args) => new(null, [new ImportWarning(text, args)]);

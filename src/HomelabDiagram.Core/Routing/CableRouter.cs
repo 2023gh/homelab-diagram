@@ -160,7 +160,7 @@ public static class CableRouter
         var followers = Bonds.Of(p).SelectMany(b => b.Members.Skip(1)).Select(m => m.Id).ToHashSet();
         bool Hand(Link c) => followers.Contains(c.Id) ? c.A.Placed || c.B.Placed : c.Manual;
         var pending = new List<Pending>();
-        foreach (var c in p.Links.Where(l => l.PortToPort && p.Shows(l.Kind)))
+        foreach (var c in p.Links.Where(l => l.PortToPort && p.Shows(l)))
         {
             if (!TryAnchor(layouts, c.A, out var la, out var pa) || !TryAnchor(layouts, c.B, out var lb, out var pb)) continue;
             var aTop = new LinkEnd(la.Abs(pa.Top), true, pa.OnRow, c.A.Node) { Opposite = la.Abs(pa.Bottom) };

@@ -385,7 +385,7 @@ public sealed class EditorState
     {
         var nodes = Selection.Nodes.Where(id => Project.Find(id) is not null).ToHashSet();
         // a link on a hidden layer is not drawn, so it can't stay selected
-        var cable = Selection.Cable is { } c && Project.FindLink(c) is { } link && Project.Shows(link.Kind) ? c : null;
+        var cable = Selection.Cable is { } c && Project.FindLink(c) is { } link && Project.Shows(link) ? c : null;
         if (nodes.Count != Selection.Nodes.Count || cable != Selection.Cable) Selection = new Selection(nodes, cable);
     }
 

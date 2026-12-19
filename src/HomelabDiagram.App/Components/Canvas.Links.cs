@@ -78,6 +78,9 @@ public partial class Canvas
             var pos = await Js.Invoke<LocalPoint>("toLocal", p.X, p.Y);
             var items = LinkKinds.ForHandle.Where(k => Command.CanEnd(k.Kind, a) && Command.CanEnd(k.Kind, b)).Select(k => (MenuItem?)new MenuItem(L[k.Name], null,
                 () => AddLink(k.Kind, from, to), Default: k.Kind == preferred)).ToList();
+            // the project's own link types (console links in their look), where a console link can go
+            if (Command.CanEnd(LinkKind.Console, a) && Command.CanEnd(LinkKind.Console, b))
+                items.AddRange(State.Project.LinkTypes.Select(t => (MenuItem?)new MenuItem(t.Name, null, () => AddLink(LinkKind.Console, from, to, t.Id))));
             // at the drop point, kept inside the visible canvas (the menu is about 240 × 200 px)
             var x = Math.Max(8, Math.Min(pos.X, pos.W - 248));
             var y = Math.Max(8, Math.Min(pos.Y, pos.H - 208));
@@ -87,10 +90,16 @@ public partial class Canvas
         });
     }
 
-    private Task AddLink(LinkKind kind, string from, string to)
+    private Task AddLink(LinkKind kind, string from, string to, string? type = null)
     {
         // a cable takes a free port at each end, or a new one, in the same undo step
-        Command c = kind == LinkKind.Cable ? Connections.NewCable(State.Project, from, to) : Connections.NewLink(State.Project, kind, from, to);
+        Command c;
+        if (kind == LinkKind.Cable) c = Connections.NewCable(State.Project, from, to);
+        else
+        {
+            var made = Connections.NewLink(State.Project, kind, from, to);
+            c = type is null ? made : made with { Link = made.Link with { Type = type } };
+        }
         var r = State.Dispatch(c);
         if (r.Ok && r.Created.LastOrDefault() is { } id) State.SelectCable(id);
         return Task.CompletedTask;

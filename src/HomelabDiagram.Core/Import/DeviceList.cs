@@ -684,6 +684,18 @@ public static class DeviceList
             };
         }
 
+        /// <summary>
+        /// As <see cref="ViaOf"/>, and a medium that names one of the project's link types (its key or its name: "hdmi",
+        /// "Audio") is a console link of that type.
+        /// </summary>
+        private Via ViaFor(DeviceListRow row) => !IsItemKind(row.Kind) && LinkTypeFor(row) is not null ? Via.Console : ViaOf(row);
+
+        /// <summary>The project's link type the row's medium names, by key or name (case ignored), else null.</summary>
+        private LinkType? LinkTypeFor(DeviceListRow row) =>
+            row.Medium?.Trim() is { Length: > 0 } m
+                ? _p.LinkTypes.FirstOrDefault(t => t.Id.Equals(m, StringComparison.OrdinalIgnoreCase) || t.Name.Equals(m, StringComparison.OrdinalIgnoreCase))
+                : null;
+
         /// <summary>A kind that makes an item: vm, ct, lxc, docker, app, pod, pool, share, zb… (the item templates too).</summary>
         private static bool IsItemKind(string? kind)
         {
@@ -759,9 +771,12 @@ public static class DeviceList
                     _via = new ImportWarning(N("tunnel from {0}"), Named(parent));
                     break;
                 case Via.Console:
-                    var what = MediumName(row.Medium!);
+                    // a medium that names a link type: a link of that type, which says what it is without a label
+                    var type = LinkTypeFor(row);
+                    var what = type?.Name ?? MediumName(row.Medium!);
                     if (Linked(LinkKind.Console, parent.Id, id)) return;
-                    if (!Do(Connections.NewLink(_p, LinkKind.Console, parent.Id, id, what))) return;
+                    var console = Connections.NewLink(_p, LinkKind.Console, parent.Id, id, type is null ? what : null);
+                    if (!Do(console with { Link = console.Link with { Type = type?.Id } })) return;
                     _via = new ImportWarning(N("{0} from {1}"), what, Named(parent));
                     break;
                 case Via.Powerline:
@@ -903,7 +918,7 @@ public static class DeviceList
 
         private void Update(Node n, DeviceListRow row, Node? parent)
         {
-            var via = ViaOf(row);
+            var via = ViaFor(row);
             var after = n;
             if (row.Ip is { } ip && Redactor.ParseIp(ip) is var parsed && !(parsed is not null && Redactor.ParseIp(IpOf(n))?.Equals(parsed) == true))
                 after = after switch
@@ -986,7 +1001,7 @@ public static class DeviceList
         /// </summary>
         private (string Id, DeviceListLine Line)? Add(DeviceListRow row, string name, Node? parent)
         {
-            var via = ViaOf(row);
+            var via = ViaFor(row);
             Node? holder = null;
             if (row.Parent is { } parentText)
             {

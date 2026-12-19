@@ -6,15 +6,19 @@
 
 @* A selected link: what it is, its two ends (re-plug them here), and the fields that fit its kind. *@
 <section class="panel-section">
-    <h3>@L[LinkKinds.Name(Link.Kind)]</h3>
+    <h3>@LinkKinds.NameOf(State.Project, Link, k => L[k])</h3>
     <p class="muted">@End(Link.A) @(Directed ? "→" : "↔") @End(Link.B)</p>
-    <SelectField Label="@L["Kind"]" Value="@LinkKinds.Key(Link.Kind)" Options="KindOptions"
+    <SelectField Label="@L["Kind"]" Value="@LinkKinds.Choice(State.Project, Link)" Options="KindOptions"
                  Hint="@(Fits(LinkKind.Cable) && Fits(LinkKind.Power) ? null : L["A cable needs a port at both ends; power and powerline run between devices; the other kinds can end on any card or chip."])"
                  ValueChanged="v => SetKind(v)" />
     @if (Link.Kind == LinkKind.Cable)
     {
         <SelectField Label="@L["Link speed"]" Value="@(Link.Speed is { Length: > 0 } s ? s : null)" Options="Speeds" AllowEmpty EmptyText="@L["Not set"]" AllowCustom
                      CustomPlaceholder="@L["e.g. 25G, 40G, 500M"]" Hint="@L["Line width follows the speed"]" ValueChanged="v => Set(Link with { Speed = v ?? string.Empty })" />
+    }
+    @if (State.Project.TypeOf(Link) is not null)
+    {
+        <p class="field-hint">@L["Its look comes from its link type: change it in the Project tab under Link types."]</p>
     }
     <TextField Label="@L["Label"]" Value="@Link.Label" Placeholder="@L["e.g. {0}", L[LabelExample]]" ValueChanged="v => Set(Link with { Label = v })" />
     @if (Link.Kind is LinkKind.Tunnel or LinkKind.Wireless or LinkKind.Powerline)
@@ -102,12 +106,12 @@
     private void BondWith() => State.Dispatch(Connections.BondWith(State.Project, Link));
 
     /// <summary>Flows and power have a direction (arrow, plug).</summary>
-    private bool Directed => Link.Kind is LinkKind.Flow or LinkKind.Power;
+    private bool Directed => Link.Kind is LinkKind.Flow or LinkKind.Power || State.Project.TypeOf(Link) is { Directed: true };
 
     /// <summary>Both ends sit on something with ports.</summary>
 
     private IEnumerable<(string, string)> KindOptions =>
-        LinkKinds.All.Where(k => k.Kind == Link.Kind || Fits(k.Kind)).Select(k => (LinkKinds.Key(k.Kind), L[k.Name].Value));
+        LinkKinds.Choices(State.Project, k => k == Link.Kind || Fits(k), k => L[k].Value);
 
     /// <summary>Both ends can take this kind (a cable needs ports, power runs between devices).</summary>
     private bool Fits(LinkKind k) => new[] { Link.A, Link.B }.All(e => State.Project.Find(e.Node) is { } n && Command.CanEnd(k, n));
@@ -174,13 +178,27 @@
 
     private void SetKind(string? key)
     {
-        if (LinkKinds.Parse(key) is not { } kind || kind == Link.Kind) return;
+        // a link type: a console link in its look
+        if (LinkKinds.TypeOfChoice(key) is { } type)
+        {
+            if (Link.Kind == LinkKind.Console) Set(Link with { Type = type });
+            else Set(Link with { Kind = LinkKind.Console, Type = type, SpeedSet = null });
+            return;
+        }
+        if (LinkKinds.Parse(key) is not { } kind) return;
+        if (kind == Link.Kind)
+        {
+            // from a link type back to a plain console link
+            if (Link.Type is not null) Set(Link with { Type = null });
+            return;
+        }
         // a cable plugs each end without a port into a free or a new one first (one undo step)
         if (kind == LinkKind.Cable) State.Dispatch(Connections.ToCable(State.Project, Link));
         // a speed only means something on a cable; Wi-Fi takes the network of the router or access point sending it
         else Set(Link with
         {
             Kind = kind,
+            Type = null,
             SpeedSet = null,
             Vlan = kind switch
             {

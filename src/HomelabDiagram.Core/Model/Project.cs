@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace HomelabDiagram.Core.Model;
 
@@ -20,6 +21,21 @@ public sealed record Project
     public ImmutableList<Link> Links { get; init; } = [];
     /// <summary>Link kinds that are not drawn, on the canvas and in exports (and get no legend row). Null = all are drawn.</summary>
     public ImmutableList<LinkKind>? HiddenLayers { get; init; }
+    /// <summary>The link types as written in the file (null when there are none). Read <see cref="LinkTypes"/> instead.</summary>
+    [JsonPropertyName("linkTypes")]
+    public ImmutableList<LinkType>? LinkTypesSet { get; init; }
+    /// <summary>
+    /// Kinds of link the user defined (HDMI, USB, audio…): a console link with one of their keys in its <c>type</c> is drawn
+    /// in its look. In the order the menus, the legend and Layers list them.
+    /// </summary>
+    [JsonIgnore]
+    public ImmutableList<LinkType> LinkTypes
+    {
+        get => LinkTypesSet ?? [];
+        init => LinkTypesSet = value.IsEmpty ? null : value;
+    }
+    /// <summary>Keys of link types that are not drawn, like <see cref="HiddenLayers"/> for kinds. Null = all are drawn.</summary>
+    public ImmutableList<string>? HiddenLinkTypes { get; init; }
     /// <summary>Embedded icon SVGs by name: downloaded icons and the user's own images (custom-…), so a project file is self-contained.</summary>
     public ImmutableDictionary<string, string> Icons { get; init; } = ImmutableDictionary<string, string>.Empty;
 
@@ -28,8 +44,19 @@ public sealed record Project
     public Vlan? FindVlan(string id) => Vlans.Find(v => v.Id == id);
     public Link? FindLink(string id) => Links.Find(c => c.Id == id);
 
-    /// <summary>Is this kind of link drawn (not in <see cref="HiddenLayers"/>)?</summary>
+    public LinkType? FindLinkType(string? id) => id is null ? null : LinkTypes.Find(t => t.Id == id);
+
+    /// <summary>The link type a link is drawn as: a console link's <see cref="Link.Type"/> when the project defines it, else null.</summary>
+    public LinkType? TypeOf(Link l) => l.Kind == LinkKind.Console ? FindLinkType(l.Type) : null;
+
+    /// <summary>Is this kind of link drawn (not in <see cref="HiddenLayers"/>)? Links of a link type: see <see cref="Shows(Link)"/>.</summary>
     public bool Shows(LinkKind kind) => HiddenLayers is null || !HiddenLayers.Contains(kind);
+
+    /// <summary>Is this link type drawn (not in <see cref="HiddenLinkTypes"/>)?</summary>
+    public bool ShowsType(string id) => HiddenLinkTypes is null || !HiddenLinkTypes.Contains(id);
+
+    /// <summary>Is this link drawn: its link type's switch when it has one, else its kind's.</summary>
+    public bool Shows(Link l) => TypeOf(l) is { } t ? ShowsType(t.Id) : Shows(l.Kind);
 
     public IEnumerable<Node> Children(string? parentId) => Nodes.Where(n => n.Parent == parentId);
     public IEnumerable<Node> TopLevel => Children(null);

@@ -45,6 +45,9 @@
   <data name="1 item" xml:space="preserve">
     <value>1 item</value>
   </data>
+  <data name="1 link" xml:space="preserve">
+    <value>1 link</value>
+  </data>
   <data name="1 match" xml:space="preserve">
     <value>1 match</value>
   </data>
@@ -68,6 +71,9 @@
   </data>
   <data name="1 tag" xml:space="preserve">
     <value>1 tag</value>
+  </data>
+  <data name="1 was here already" xml:space="preserve">
+    <value>1 was here already</value>
   </data>
   <data name="1 zone" xml:space="preserve">
     <value>1 zone</value>
@@ -231,6 +237,9 @@
   <data name="Add field" xml:space="preserve">
     <value>Add field</value>
   </data>
+  <data name="Add first link type" xml:space="preserve">
+    <value>Add first link type</value>
+  </data>
   <data name="Add first network" xml:space="preserve">
     <value>Add first network</value>
   </data>
@@ -248,6 +257,9 @@
   </data>
   <data name="Add label" xml:space="preserve">
     <value>Add label</value>
+  </data>
+  <data name="Add link type" xml:space="preserve">
+    <value>Add link type</value>
   </data>
   <data name="Add network" xml:space="preserve">
     <value>Add network</value>
@@ -312,6 +324,9 @@
   <data name="Added &quot;{0}&quot; to the item {1} {2} it describes." xml:space="preserve">
     <value>Added "{0}" to the item {1} {2} it describes.</value>
   </data>
+  <data name="Added 1 link type" xml:space="preserve">
+    <value>Added 1 link type</value>
+  </data>
   <data name="Added the network {0} for row {1}: set its subnet and colour in the Networks tab." xml:space="preserve">
     <value>Added the network {0} for row {1}: set its subnet and colour in the Networks tab.</value>
   </data>
@@ -323,6 +338,9 @@
   </data>
   <data name="Added {0} ({1}): {2}." xml:space="preserve">
     <value>Added {0} ({1}): {2}.</value>
+  </data>
+  <data name="Added {0} link types" xml:space="preserve">
+    <value>Added {0} link types</value>
   </data>
   <data name="Added {0} tags to {1} rows." xml:space="preserve">
     <value>Added {0} tags to {1} rows.</value>
@@ -399,6 +417,9 @@
   <data name="Arranged as" xml:space="preserve">
     <value>Arranged as</value>
   </data>
+  <data name="Arrow" xml:space="preserve">
+    <value>Arrow</value>
+  </data>
   <data name="Assistant connected" xml:space="preserve">
     <value>Assistant connected</value>
   </data>
@@ -467,6 +488,12 @@
   </data>
   <data name="Assistant: {0}" xml:space="preserve">
     <value>Assistant: {0}</value>
+  </data>
+  <data name="At the end" xml:space="preserve">
+    <value>At the end</value>
+  </data>
+  <data name="At the start" xml:space="preserve">
+    <value>At the start</value>
   </data>
   <data name="Autosave on" xml:space="preserve">
     <value>Autosave on</value>
@@ -795,6 +822,12 @@
   <data name="DNS ad blocker" xml:space="preserve">
     <value>DNS ad blocker</value>
   </data>
+  <data name="Dash-dot" xml:space="preserve">
+    <value>Dash-dot</value>
+  </data>
+  <data name="Dashed" xml:space="preserve">
+    <value>Dashed</value>
+  </data>
   <data name="Dashed border" xml:space="preserve">
     <value>Dashed border</value>
   </data>
@@ -824,6 +857,9 @@
   </data>
   <data name="Delete link" xml:space="preserve">
     <value>Delete link</value>
+  </data>
+  <data name="Delete link type" xml:space="preserve">
+    <value>Delete link type</value>
   </data>
   <data name="Delete network" xml:space="preserve">
     <value>Delete network</value>
@@ -896,6 +932,12 @@
   </data>
   <data name="Deleted {0}." xml:space="preserve">
     <value>Deleted {0}.</value>
+  </data>
+  <data name="Deleted {0}: its link is a console link now." xml:space="preserve">
+    <value>Deleted {0}: its link is a console link now.</value>
+  </data>
+  <data name="Deleted {0}: its {1} links are console links now." xml:space="preserve">
+    <value>Deleted {0}: its {1} links are console links now.</value>
   </data>
   <data name="Deleted “{0}”." xml:space="preserve">
     <value>Deleted “{0}”.</value>
@@ -975,8 +1017,14 @@
   <data name="Done" xml:space="preserve">
     <value>Done</value>
   </data>
+  <data name="Dot" xml:space="preserve">
+    <value>Dot</value>
+  </data>
   <data name="Dot grid" xml:space="preserve">
     <value>Dot grid</value>
+  </data>
+  <data name="Dotted" xml:space="preserve">
+    <value>Dotted</value>
   </data>
   <data name="Double-click a row or press Enter for its details. Edit to change cells, add devices or delete rows." xml:space="preserve">
     <value>Double-click a row or press Enter for its details. Edit to change cells, add devices or delete rows.</value>
@@ -1044,6 +1092,9 @@
   <data name="Edit link" xml:space="preserve">
     <value>Edit link</value>
   </data>
+  <data name="Edit link type" xml:space="preserve">
+    <value>Edit link type</value>
+  </data>
   <data name="Edit network" xml:space="preserve">
     <value>Edit network</value>
   </data>
@@ -1095,6 +1146,9 @@
   <data name="Enter adds it and starts the next one; network and “connected to” stay for the next." xml:space="preserve">
     <value>Enter adds it and starts the next one; network and “connected to” stay for the next.</value>
   </data>
+  <data name="Entry {0} in the link types is not a link type." xml:space="preserve">
+    <value>Entry {0} in the link types is not a link type.</value>
+  </data>
   <data name="Entry {0} in the list is not a template." xml:space="preserve">
     <value>Entry {0} in the list is not a template.</value>
   </data>
@@ -1139,6 +1193,9 @@
   </data>
   <data name="Export the list…" xml:space="preserve">
     <value>Export the list…</value>
+  </data>
+  <data name="Export to file…" xml:space="preserve">
+    <value>Export to file…</value>
   </data>
   <data name="Export {0}" xml:space="preserve">
     <value>Export {0}</value>
@@ -1398,6 +1455,12 @@
   <data name="Import device list" xml:space="preserve">
     <value>Import device list</value>
   </data>
+  <data name="Import from file…" xml:space="preserve">
+    <value>Import from file…</value>
+  </data>
+  <data name="Import link types" xml:space="preserve">
+    <value>Import link types</value>
+  </data>
   <data name="Import {0}" xml:space="preserve">
     <value>Import {0}</value>
   </data>
@@ -1491,6 +1554,9 @@
   <data name="Item" xml:space="preserve">
     <value>Item</value>
   </data>
+  <data name="Its look comes from its link type: change it in the Project tab under Link types." xml:space="preserve">
+    <value>Its look comes from its link type: change it in the Project tab under Link types.</value>
+  </data>
   <data name="KVM" xml:space="preserve">
     <value>KVM</value>
   </data>
@@ -1520,6 +1586,9 @@
   </data>
   <data name="Key in the project file: {0}" xml:space="preserve">
     <value>Key in the project file: {0}</value>
+  </data>
+  <data name="Key: {0}" xml:space="preserve">
+    <value>Key: {0}</value>
   </data>
   <data name="Keyboard and mouse" xml:space="preserve">
     <value>Keyboard and mouse</value>
@@ -1608,6 +1677,9 @@
   <data name="Like a switch: jacks with network ticks" xml:space="preserve">
     <value>Like a switch: jacks with network ticks</value>
   </data>
+  <data name="Line" xml:space="preserve">
+    <value>Line</value>
+  </data>
   <data name="Line at the top of the zone" xml:space="preserve">
     <value>Line at the top of the zone</value>
   </data>
@@ -1631,6 +1703,21 @@
   </data>
   <data name="Link speed" xml:space="preserve">
     <value>Link speed</value>
+  </data>
+  <data name="Link type {0}" xml:space="preserve">
+    <value>Link type {0}</value>
+  </data>
+  <data name="Link type “{0}” can't be read: {1}" xml:space="preserve">
+    <value>Link type “{0}” can't be read: {1}</value>
+  </data>
+  <data name="Link type “{0}” has the key “{1}” of a link type before it; kept the first." xml:space="preserve">
+    <value>Link type “{0}” has the key “{1}” of a link type before it; kept the first.</value>
+  </data>
+  <data name="Link type “{0}” is not valid: {1}" xml:space="preserve">
+    <value>Link type “{0}” is not valid: {1}</value>
+  </data>
+  <data name="Link types" xml:space="preserve">
+    <value>Link types</value>
   </data>
   <data name="Link {0} to {1} as…" xml:space="preserve">
     <value>Link {0} to {1} as…</value>
@@ -1697,6 +1784,9 @@
   </data>
   <data name="Locked: click to unlock (Ctrl+Shift+L)" xml:space="preserve">
     <value>Locked: click to unlock (Ctrl+Shift+L)</value>
+  </data>
+  <data name="Long dashes" xml:space="preserve">
+    <value>Long dashes</value>
   </data>
   <data name="MAC" xml:space="preserve">
     <value>MAC</value>
@@ -1908,6 +1998,9 @@
   <data name="No icon matches “{0}”." xml:space="preserve">
     <value>No icon matches “{0}”.</value>
   </data>
+  <data name="No link types yet" xml:space="preserve">
+    <value>No link types yet</value>
+  </data>
   <data name="No links yet. Cables, power, Wi-Fi, tunnels and flows you add can be shown or hidden here." xml:space="preserve">
     <value>No links yet. Cables, power, Wi-Fi, tunnels and flows you add can be shown or hidden here.</value>
   </data>
@@ -1934,6 +2027,9 @@
   </data>
   <data name="No networks yet. Add your LAN to colour this port and its cable; more networks go in the Networks tab." xml:space="preserve">
     <value>No networks yet. Add your LAN to colour this port and its cable; more networks go in the Networks tab.</value>
+  </data>
+  <data name="No new link types" xml:space="preserve">
+    <value>No new link types</value>
   </data>
   <data name="No port: the card" xml:space="preserve">
     <value>No port: the card</value>
@@ -2192,6 +2288,9 @@
   </data>
   <data name="Places" xml:space="preserve">
     <value>Places</value>
+  </data>
+  <data name="Plug" xml:space="preserve">
+    <value>Plug</value>
   </data>
   <data name="Plug it into another port, card or chip" xml:space="preserve">
     <value>Plug it into another port, card or chip</value>
@@ -2592,6 +2691,9 @@
   <data name="Saved {0}." xml:space="preserve">
     <value>Saved {0}.</value>
   </data>
+  <data name="Saved {0}. Share it, for example on GitHub, and others can import it." xml:space="preserve">
+    <value>Saved {0}. Share it, for example on GitHub, and others can import it.</value>
+  </data>
   <data name="Search icons" xml:space="preserve">
     <value>Search icons</value>
   </data>
@@ -2718,6 +2820,9 @@
   <data name="Share" xml:space="preserve">
     <value>Share</value>
   </data>
+  <data name="Share your link types as a template file, for example on GitHub; others add them here with Import, which also takes the link types of another diagram's project file. A diagram keeps the link types it uses." xml:space="preserve">
+    <value>Share your link types as a template file, for example on GitHub; others add them here with Import, which also takes the link types of another diagram's project file. A diagram keeps the link types it uses.</value>
+  </data>
   <data name="Show a card behind the text" xml:space="preserve">
     <value>Show a card behind the text</value>
   </data>
@@ -2784,6 +2889,9 @@
   <data name="Shown in redacted exports instead of the real name" xml:space="preserve">
     <value>Shown in redacted exports instead of the real name</value>
   </data>
+  <data name="Shown in the Kind menus, the legend and Layers" xml:space="preserve">
+    <value>Shown in the Kind menus, the legend and Layers</value>
+  </data>
   <data name="Shown in the tab, e.g. Proxmox cluster, k3s" xml:space="preserve">
     <value>Shown in the tab, e.g. Proxmox cluster, k3s</value>
   </data>
@@ -2825,6 +2933,9 @@
   </data>
   <data name="Skipped {0} networks without a key, id or name." xml:space="preserve">
     <value>Skipped {0} networks without a key, id or name.</value>
+  </data>
+  <data name="Solid" xml:space="preserve">
+    <value>Solid</value>
   </data>
   <data name="Sort by {0}" xml:space="preserve">
     <value>Sort by {0}</value>
@@ -2985,6 +3096,12 @@
   <data name="The editor reloads; your diagram is kept. Texts you typed are not translated." xml:space="preserve">
     <value>The editor reloads; your diagram is kept. Texts you typed are not translated.</value>
   </data>
+  <data name="The end the link goes to" xml:space="preserve">
+    <value>The end the link goes to</value>
+  </data>
+  <data name="The end the link is drawn from" xml:space="preserve">
+    <value>The end the link is drawn from</value>
+  </data>
   <data name="The file has no access point, so its SSIDs are on {0}: move them if another device sends them." xml:space="preserve">
     <value>The file has no access point, so its SSIDs are on {0}: move them if another device sends them.</value>
   </data>
@@ -3020,6 +3137,12 @@
   </data>
   <data name="The items inside it side by side. In a zone they are one below the other." xml:space="preserve">
     <value>The items inside it side by side. In a zone they are one below the other.</value>
+  </data>
+  <data name="The link between {0} and {1} has the link type “{2}”, but only console links take one" xml:space="preserve">
+    <value>The link between {0} and {1} has the link type “{2}”, but only console links take one</value>
+  </data>
+  <data name="The link between {0} and {1} is of the link type “{2}”, which the project doesn't define: it is drawn as a console link" xml:space="preserve">
+    <value>The link between {0} and {1} is of the link type “{2}”, which the project doesn't define: it is drawn as a console link</value>
   </data>
   <data name="The link between {0} and {1} uses the network “{2}”, which doesn't exist" xml:space="preserve">
     <value>The link between {0} and {1} uses the network “{2}”, which doesn't exist</value>
@@ -3081,8 +3204,11 @@
   <data name="This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram." xml:space="preserve">
     <value>This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram.</value>
   </data>
-  <data name="This is not a template file: it needs a schemaVersion and a list of templates." xml:space="preserve">
-    <value>This is not a template file: it needs a schemaVersion and a list of templates.</value>
+  <data name="This is not a template file." xml:space="preserve">
+    <value>This is not a template file.</value>
+  </data>
+  <data name="This is not a template file: it needs a schemaVersion and a list of templates or link types." xml:space="preserve">
+    <value>This is not a template file: it needs a schemaVersion and a list of templates or link types.</value>
   </data>
   <data name="This item needs a container." xml:space="preserve">
     <value>This item needs a container.</value>
@@ -3330,6 +3456,9 @@
   <data name="Your domain" xml:space="preserve">
     <value>Your domain</value>
   </data>
+  <data name="Your own kinds of link for what isn't a network cable: HDMI, USB, audio, a fieldbus. Each has its own look, a row in the legend and a switch in Layers." xml:space="preserve">
+    <value>Your own kinds of link for what isn't a network cable: HDMI, USB, audio, a fieldbus. Each has its own look, a row in the legend and a switch in Layers.</value>
+  </data>
   <data name="Zigbee device" xml:space="preserve">
     <value>Zigbee device</value>
   </data>
@@ -3486,6 +3615,9 @@
   <data name="not used in this diagram" xml:space="preserve">
     <value>not used in this diagram</value>
   </data>
+  <data name="not used yet" xml:space="preserve">
+    <value>not used yet</value>
+  </data>
   <data name="notes" xml:space="preserve">
     <value>notes</value>
   </data>
@@ -3551,6 +3683,9 @@
   </data>
   <data name="tags {0}" xml:space="preserve">
     <value>tags {0}</value>
+  </data>
+  <data name="the file's {0} device templates can't be imported yet" xml:space="preserve">
+    <value>the file's {0} device templates can't be imported yet</value>
   </data>
   <data name="the internet" xml:space="preserve">
     <value>the internet</value>
@@ -3642,6 +3777,9 @@
   <data name="{0} from {1}" xml:space="preserve">
     <value>{0} from {1}</value>
   </data>
+  <data name="{0} got a new key, as the project uses theirs" xml:space="preserve">
+    <value>{0} got a new key, as the project uses theirs</value>
+  </data>
   <data name="{0} groups" xml:space="preserve">
     <value>{0} groups</value>
   </data>
@@ -3687,6 +3825,12 @@
   <data name="{0} items" xml:space="preserve">
     <value>{0} items</value>
   </data>
+  <data name="{0} kept as in this diagram, where it looks different" xml:space="preserve">
+    <value>{0} kept as in this diagram, where it looks different</value>
+  </data>
+  <data name="{0} links" xml:space="preserve">
+    <value>{0} links</value>
+  </data>
   <data name="{0} lists {1} as a node; a cluster's nodes are devices or items" xml:space="preserve">
     <value>{0} lists {1} as a node; a cluster's nodes are devices or items</value>
   </data>
@@ -3729,11 +3873,20 @@
   <data name="{0} selected" xml:space="preserve">
     <value>{0} selected</value>
   </data>
+  <data name="{0} skipped: {1}" xml:space="preserve">
+    <value>{0} skipped: {1}</value>
+  </data>
   <data name="{0} tags" xml:space="preserve">
     <value>{0} tags</value>
   </data>
+  <data name="{0} to {1} px: only network cables are drawn thicker." xml:space="preserve">
+    <value>{0} to {1} px: only network cables are drawn thicker.</value>
+  </data>
   <data name="{0} usable" xml:space="preserve">
     <value>{0} usable</value>
+  </data>
+  <data name="{0} were here already" xml:space="preserve">
+    <value>{0} were here already</value>
   </data>
   <data name="{0} zones" xml:space="preserve">
     <value>{0} zones</value>

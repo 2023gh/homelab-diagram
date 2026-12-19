@@ -23,16 +23,24 @@
             {
                 <p class="menu-empty">@L["No links yet. Cables, power, Wi-Fi, tunnels and flows you add can be shown or hidden here."]</p>
             }
-            @foreach (var (kind, count) in InUse)
+            @foreach (var layer in InUse)
             {
-                var shown = State.Project.Shows(kind.Kind);
-                var (cls, color) = LinkKinds.Sample(kind.Kind, State.Layout.Ctx.Theme);
+                var shown = layer.Shown;
                 <button type="button" role="menuitemcheckbox" aria-checked="@(shown ? "true" : "false")" class="menu-item toggle-item"
-                        @onclick="() => State.Dispatch(LinkKinds.Toggle(State.Project, kind.Kind, !shown))">
+                        @onclick="() => State.Dispatch(LinkKinds.Toggle(State.Project, layer, !shown))">
                     <span class="menu-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    <span class="layer-sample @cls" style="color:@color" aria-hidden="true"></span>
-                    <span>@L[kind.Name]</span>
-                    <span class="menu-note">@count</span>
+                    @if (layer.Type is { } type)
+                    {
+                        @((MarkupString)LinkKinds.TypeSample(type))
+                        <span>@type.Name</span>
+                    }
+                    else
+                    {
+                        var (cls, color) = LinkKinds.Sample(layer.Kind!.Value, State.Layout.Ctx.Theme);
+                        <span class="layer-sample @cls" style="color:@color" aria-hidden="true"></span>
+                        <span>@L[layer.Name]</span>
+                    }
+                    <span class="menu-note">@layer.Count</span>
                 </button>
             }
             @if (InUse.Count > 0)
@@ -48,9 +56,9 @@
     private bool _open, _focus;
     private ElementReference _menu;
 
-    private IReadOnlyList<(LinkKinds.Entry Kind, int Count)> InUse => LinkKinds.InUse(State.Project);
+    private IReadOnlyList<LinkKinds.Layer> InUse => LinkKinds.Layers(State.Project);
 
-    private int HiddenCount => InUse.Count(k => !State.Project.Shows(k.Kind.Kind));
+    private int HiddenCount => InUse.Count(k => !k.Shown);
 
     protected override void OnInitialized() => State.Changed += Refresh;
     public void Dispose() => State.Changed -= Refresh;

@@ -34,6 +34,7 @@ internal static class ReadTools
         if (root is null)
         {
             sb.Append('\n').Append(Networks(p, o.Rows));
+            if (p.LinkTypes.Count > 0) sb.Append('\n').Append(LinkTypes(p));
             sb.Append('\n').Append(Outline.Legend).Append('\n');
             foreach (var row in o.Rows.Values.Where(r => r.Node.Parent is null)) o.Walk(row.Node, 0);
             // what isn't inside a card: a missing parent, or an item in an area or a note
@@ -68,7 +69,23 @@ internal static class ReadTools
         if (p.Meta.Labels.Count > 0) sb.Append(" · labels: ").AppendJoin(", ", p.Meta.Labels);
         if (!string.IsNullOrWhiteSpace(p.Meta.Domain)) sb.Append(" · domain ").Append(p.Meta.Domain.Trim());
         if (p.HiddenLayers is { Count: > 0 } hidden) sb.Append(" · hidden layers: ").AppendJoin(", ", hidden.Select(KindName));
+        if (p.HiddenLinkTypes is { Count: > 0 } types) sb.Append(" · hidden link types: ").AppendJoin(", ", types);
         return sb.Append('\n').ToString();
+    }
+
+    /// <summary>The project's link types: key, name, look, and how many links use each.</summary>
+    private static string LinkTypes(Project p)
+    {
+        var sb = new StringBuilder("Link types (connect with kind console and type = the key; key: name · look · links):\n");
+        foreach (var t in p.LinkTypes)
+        {
+            var marks = string.Join(", ", new[] { t.Start != LinkEndMark.None ? $"{Word(t.Start)} at a" : null, t.End != LinkEndMark.None ? $"{Word(t.End)} at b" : null }.OfType<string>());
+            sb.Append(CultureInfo.InvariantCulture, $"{t.Id}: {t.Name} · {Word(t.Pattern)} {t.Color} {t.Width} px");
+            if (marks.Length > 0) sb.Append(", ").Append(marks);
+            sb.Append(CultureInfo.InvariantCulture, $" · {p.Links.Count(l => p.TypeOf(l) == t)}\n");
+        }
+        return sb.ToString();
+        static string Word<T>(T e) where T : struct, Enum => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(e.ToString());
     }
 
     /// <summary>The networks table: key, name, VLAN or tag, subnet, policy, and how many cards are on it.</summary>
@@ -448,8 +465,8 @@ internal static class ReadTools
         }
         if (Bonds.For(p, l.Id) is { } bond)
             sb.Append("Bond: ").Append(bond.Text).Append(", cables ").AppendJoin(", ", bond.Members.Select(m => m.Id)).Append('\n');
-        if (p.Shows(l.Kind) && RouteReport.Describe(RouteReport.Drawn(p), p, l.Id) is { } route) sb.Append(route).Append('\n');
-        else if (!p.Shows(l.Kind)) sb.Append("Not drawn: its layer is hidden.\n");
+        if (p.Shows(l) && RouteReport.Describe(RouteReport.Drawn(p), p, l.Id) is { } route) sb.Append(route).Append('\n');
+        else if (!p.Shows(l)) sb.Append("Not drawn: its layer is hidden.\n");
         // the route is described above, in the coordinates route_link takes
         var json = ProjectJson.ToJsonObject(l);
         json.Remove("waypoints");
@@ -579,6 +596,7 @@ internal static class ReadTools
             .Append(redacted ? ", redacted (domain, SSID names and public IPs replaced, shown fields left out)." : ".")
             .Append(CultureInfo.InvariantCulture, $" Its top-left corner is at x {Math.Round(region.X)}, y {Math.Round(region.Y)} in diagram px (get_node and route_link use them): diagram x = {Math.Round(region.X)} + image x / {scale:0.###}.");
         if (p.HiddenLayers is { Count: > 0 } hidden) text.Append(" Hidden layers, not drawn: ").AppendJoin(", ", hidden.Select(KindName)).Append('.');
+        if (p.HiddenLinkTypes is { Count: > 0 } types) text.Append(" Hidden link types, not drawn: ").AppendJoin(", ", types).Append('.');
         if (scale < 0.6) text.Append(" Small text may be hard to read: render ids=[…] for a closer look, or a larger max_px.");
         return new ToolOutcome { Text = text.ToString(), Svg = svg, MaxPx = px };
     }

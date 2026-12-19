@@ -22,6 +22,7 @@ namespace HomelabDiagram.Core.Model;
 [JsonSerializable(typeof(Link))]
 [JsonSerializable(typeof(LinkKind))]
 [JsonSerializable(typeof(Vlan))]
+[JsonSerializable(typeof(LinkType))]
 [JsonSerializable(typeof(Meta))]
 [JsonSerializable(typeof(Redaction))]
 [JsonSerializable(typeof(Command))]
@@ -92,6 +93,9 @@ public static class ProjectJson
     public static JsonObject ToJsonObject(Vlan v) =>
         (JsonObject)JsonSerializer.SerializeToNode(v, ProjectJsonContext.Default.Vlan)!;
     public static Vlan VlanFromJson(JsonObject o) => o.Deserialize(ProjectJsonContext.Default.Vlan)!;
+    public static JsonObject ToJsonObject(LinkType t) =>
+        (JsonObject)JsonSerializer.SerializeToNode(t, ProjectJsonContext.Default.LinkType)!;
+    public static LinkType LinkTypeFromJson(JsonObject o) => o.Deserialize(ProjectJsonContext.Default.LinkType)!;
     public static JsonObject ToJsonObject(Meta m) =>
         (JsonObject)JsonSerializer.SerializeToNode(m, ProjectJsonContext.Default.Meta)!;
     public static Meta MetaFromJson(JsonObject o) => o.Deserialize(ProjectJsonContext.Default.Meta)!;

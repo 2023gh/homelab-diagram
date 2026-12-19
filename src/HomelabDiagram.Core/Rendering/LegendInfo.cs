@@ -9,6 +9,16 @@ public sealed record LegendInfo(IReadOnlyList<string> Used, IReadOnlyList<string
     public static readonly IReadOnlyList<string> AllKeys =
         ["trunk", "access", "bond", "console", "logical", "wireless", "powerline", "power", "flow", "speed", "public", "internal", "lan", "ticks", "overlay"];
 
+    /// <summary>The row key of a link type: "type:" and its key ("type:hdmi"). Its text is the link type's name.</summary>
+    public static string TypeKey(string id) => "type:" + id;
+
+    /// <summary>The link type key in a row key made by <see cref="TypeKey"/>, else null.</summary>
+    public static string? TypeOfKey(string key) => key.StartsWith("type:", StringComparison.Ordinal) ? key[5..] : null;
+
+    /// <summary>Every row a legend can show in this project: the standard ones, with a row per link type after the console row.</summary>
+    public static IReadOnlyList<string> KeysFor(Project p) =>
+        [.. AllKeys.SelectMany(k => k == "console" ? [k, .. p.LinkTypes.Select(t => TypeKey(t.Id))] : new[] { k })];
+
     /// <summary>English default text of a row (translate with RenderContext.L).</summary>
     public static string DefaultText(string key) => key switch
     {
@@ -36,8 +46,13 @@ public sealed record LegendInfo(IReadOnlyList<string> Used, IReadOnlyList<string
         var ctx = new RenderContext(p);
         var used = new HashSet<string>();
         var speeds = new HashSet<string>();
-        foreach (var c in p.Links.Where(l => p.Shows(l.Kind)))
+        foreach (var c in p.Links.Where(p.Shows))
         {
+            if (p.TypeOf(c) is { } type)
+            {
+                used.Add(TypeKey(type.Id));
+                continue;
+            }
             switch (c.Kind)
             {
                 case LinkKind.Console: used.Add("console"); break;
@@ -74,7 +89,7 @@ public sealed record LegendInfo(IReadOnlyList<string> Used, IReadOnlyList<string
         }
         var theme = ctx.Theme;
         return new LegendInfo(
-            AllKeys.Where(used.Contains).ToList(),
+            KeysFor(p).Where(used.Contains).ToList(),
             speeds.OrderByDescending(theme.SpeedWidth).ThenBy(s => s).ToList());
     }
 }

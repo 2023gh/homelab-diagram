@@ -85,7 +85,7 @@ internal static partial class ChangeTools
         var link = p.FindLink(id) ?? throw new Refused(p.Find(id) is { } node
             ? $"{Named(node)} is a node: route_link takes a link's id (get_node lists a card's links)."
             : $"There is no link with id '{id}'. get_node on a card lists its links.");
-        if (!p.Shows(link.Kind)) throw new Refused($"{id} is a {KindWord(link.Kind)} link, and that layer is hidden: it isn't drawn.");
+        if (!p.Shows(link)) throw new Refused($"{id} is a {(p.TypeOf(link) is { } lt ? lt.Name : KindWord(link.Kind))} link, and that layer is hidden: it isn't drawn.");
         if (Bonds.For(p, id) is { } bond && bond.Members[0].Id != id)
             throw new Refused($"{id} is a cable of the bond {bond.Text}: its cables are drawn as one bundle along the route of the first one, {bond.Members[0].Id}. Route that one.");
         var reset = Bool(a, "reset") == true;

@@ -218,7 +218,7 @@
                 var target = peer;
                 <li>
                     <button type="button" class="details-row" @onclick="() => OnPick.InvokeAsync(target)">
-                        <span class="details-kind">@L[LinkKinds.Short(link.Kind)]</span>
+                        <span class="details-kind">@LinkKinds.ShortOf(State.Project, link, k => L[k])</span>
                         <span class="muted" aria-hidden="true">@(link.Kind is LinkKind.Flow or LinkKind.Power ? (outgoing ? "→" : "←") : "–")</span>
                         <span class="details-row-name">@NameOf(target)</span>
                         @if (!string.IsNullOrWhiteSpace(link.Label))

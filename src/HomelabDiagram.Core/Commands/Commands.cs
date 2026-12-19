@@ -33,6 +33,9 @@ namespace HomelabDiagram.Core.Commands;
 [JsonDerivedType(typeof(AddVlan), "addVlan")]
 [JsonDerivedType(typeof(SetVlan), "setVlan")]
 [JsonDerivedType(typeof(RemoveVlan), "removeVlan")]
+[JsonDerivedType(typeof(AddLinkType), "addLinkType")]
+[JsonDerivedType(typeof(SetLinkType), "setLinkType")]
+[JsonDerivedType(typeof(RemoveLinkType), "removeLinkType")]
 [JsonDerivedType(typeof(SetMeta), "setMeta")]
 [JsonDerivedType(typeof(SetRedaction), "setRedaction")]
 [JsonDerivedType(typeof(AddIcon), "addIcon")]
@@ -315,6 +318,11 @@ public abstract record Command
             }
         }
         CheckVlanRefs(p, [c.Vlan]);
+        if (c.Type is { } type)
+        {
+            if (c.Kind != LinkKind.Console) throw Err($"a link type goes on a console link; this is a {LinkRenderer.Key(c.Kind)} link");
+            if (p.FindLinkType(type) is null) throw Err($"no link type '{type}'");
+        }
     }
 
     /// <summary>"an item", "a zone", "a device"… for messages.</summary>
@@ -646,6 +654,8 @@ public sealed record SetLink : Command
         foreach (var k in Props.Select(kv => kv.Key))
             if (k is "id" or "a" or "b") throw Err($"'{k}' can't be changed here; use moveLinkEnd to plug an end in elsewhere");
         var updated = ProjectJson.LinkFromJson(ProjectJson.Merge(ProjectJson.ToJsonObject(c), Props));
+        // another kind: the link type was the console link's look, so it goes with it
+        if (updated.Kind != LinkKind.Console && !Props.ContainsKey("type")) updated = updated with { Type = null };
         CheckLink(p, updated);
         return CommandResult.Success(p with { Links = p.Links.Replace(c, updated) });
     }
@@ -735,16 +745,78 @@ public sealed record ReverseLink : Command
     }
 }
 
-/// <summary>Which link kinds are not drawn (on the canvas and in exports).</summary>
+/// <summary>Which link kinds and link types are not drawn (on the canvas and in exports).</summary>
 public sealed record SetLayers : Command
 {
     public ImmutableList<LinkKind> Hidden { get; init; } = [];
+    /// <summary>Keys of the link types that are not drawn; null leaves them as they are.</summary>
+    public ImmutableList<string>? HiddenTypes { get; init; }
     protected override string Describe() => "Show or hide layers";
 
     protected override CommandResult Run(Project p)
     {
         var hidden = Hidden.Distinct().OrderBy(k => k).ToImmutableList();
-        return CommandResult.Success(p with { HiddenLayers = hidden.IsEmpty ? null : hidden });
+        p = p with { HiddenLayers = hidden.IsEmpty ? null : hidden };
+        if (HiddenTypes is { } types)
+        {
+            var known = p.LinkTypes.Select(t => t.Id).Where(types.Contains).ToImmutableList();
+            p = p with { HiddenLinkTypes = known.IsEmpty ? null : known };
+        }
+        return CommandResult.Success(p);
+    }
+}
+
+/// <summary>Adds a link type to the project (<see cref="Project.LinkTypes"/>).</summary>
+public sealed record AddLinkType : Command
+{
+    public required LinkType LinkType { get; init; }
+    public int? Index { get; init; }
+    protected override string Describe() => "Add link type";
+
+    protected override CommandResult Run(Project p)
+    {
+        if (LinkType.Problem() is { } wrong) throw Err(wrong);
+        if (p.FindLinkType(LinkType.Id) is not null) throw Err($"link type '{LinkType.Id}' exists");
+        var t = LinkType with { Name = LinkType.Name.Trim() };
+        var list = Index is { } i && i >= 0 && i < p.LinkTypes.Count ? p.LinkTypes.Insert(i, t) : p.LinkTypes.Add(t);
+        return CommandResult.Success(p with { LinkTypes = list }, t.Id);
+    }
+}
+
+/// <summary>Changes a link type's name or look; its links follow. Its key stays.</summary>
+public sealed record SetLinkType : Command
+{
+    public required string Id { get; init; }
+    /// <summary>name, color, pattern, width, start, end (JSON names).</summary>
+    public required JsonObject Props { get; init; }
+    protected override string Describe() => "Edit link type";
+
+    protected override CommandResult Run(Project p)
+    {
+        var t = p.FindLinkType(Id) ?? throw Err($"no link type '{Id}'");
+        if (Props.ContainsKey("id")) throw Err("a link type's key can't be changed");
+        var updated = ProjectJson.LinkTypeFromJson(ProjectJson.Merge(ProjectJson.ToJsonObject(t), Props));
+        if (updated.Problem() is { } wrong) throw Err(wrong);
+        return CommandResult.Success(p with { LinkTypes = p.LinkTypes.Replace(t, updated with { Name = updated.Name.Trim() }) });
+    }
+}
+
+/// <summary>Removes a link type. Its links stay, as plain console links.</summary>
+public sealed record RemoveLinkType : Command
+{
+    public required string Id { get; init; }
+    protected override string Describe() => "Delete link type";
+
+    protected override CommandResult Run(Project p)
+    {
+        var t = p.FindLinkType(Id) ?? throw Err($"no link type '{Id}'");
+        var hidden = p.HiddenLinkTypes?.Remove(Id);
+        return CommandResult.Success(p with
+        {
+            LinkTypes = p.LinkTypes.Remove(t),
+            HiddenLinkTypes = hidden is { IsEmpty: false } ? hidden : null,
+            Links = [.. p.Links.Select(l => l.Type == Id ? l with { Type = null } : l)],
+        });
     }
 }
 

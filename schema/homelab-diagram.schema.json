@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Goblinmine/homelab-diagram/web-editor/schema/homelab-diagram.schema.json",
+  "$id": "https://raw.githubusercontent.com/Goblinmine/homelab-diagram/main/schema/homelab-diagram.schema.json",
   "title": "Homelab Diagram project",
   "description": "A homelab network diagram (.homelab.json). Nodes are flat; nesting is expressed with 'parent'. Top-level nodes may omit x/y: the editor places them automatically. Links connect two nodes: a cable goes from port to port, power, Wi-Fi, tunnel and flow links may end on any device, zone or item.",
   "type": "object",
@@ -1629,6 +1629,13 @@
               "null"
             ]
           },
+          "type": {
+            "description": "Console links only: the key of one of the project's link types (LinkTypes), which gives the line its look, its legend row and its Layers switch. Not set = a plain console link (dashed grey). A key the project doesn't define is drawn as a plain console link and listed under Problems.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "bond": {
             "description": "Link aggregation (LACP, a LAG, a bond): cables with the same text here between the same two cards form one bond, drawn as one bundle with a ring across it and one label (\"LACP · 2 × 10G\"). Each keeps its own ports. The bond's hand-made route (waypoints) is kept on its first cable in the file; the others' waypoints are not used. Cables only.",
             "type": [
@@ -1683,6 +1690,76 @@
           "flow",
           "powerline"
         ]
+      }
+    },
+    "linkTypes": {
+      "description": "Kinds of link the user defined (HDMI, USB, audio…): a console link with one of their keys in its type is drawn in its look. In the order the menus, the legend and Layers list them.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "description": "A kind of link the user defines for their project: HDMI, USB, audio, a fieldbus… A link of kind console with Type set to its id is drawn in this look and gets a legend row and a Layers switch of its own; it ends on any card, zone or item, with or without a port, as a console link does. Defined once in the project (linkTypes) and shared through template files (linkTypes there).",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Key the links name in their type (\"hdmi\", \"usb\", \"audio\").",
+            "type": "string"
+          },
+          "name": {
+            "description": "What it is called: the Kind menus, the legend row, Layers (\"HDMI\").",
+            "type": "string"
+          },
+          "color": {
+            "description": "The line's colour (#rrggbb).",
+            "type": "string"
+          },
+          "pattern": {
+            "enum": [
+              "solid",
+              "dashed",
+              "dotted",
+              "dashDot",
+              "longDash"
+            ]
+          },
+          "width": {
+            "description": "Line width in px, from MinWidth to MaxWidth.",
+            "type": "number"
+          },
+          "start": {
+            "description": "What is drawn where the link starts (end a).",
+            "enum": [
+              "none",
+              "arrow",
+              "dot",
+              "plug"
+            ]
+          },
+          "end": {
+            "description": "What is drawn where the link ends (end b).",
+            "enum": [
+              "none",
+              "arrow",
+              "dot",
+              "plug"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      }
+    },
+    "hiddenLinkTypes": {
+      "description": "Keys of link types that are not drawn, like HiddenLayers for kinds. Null = all are drawn.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
       }
     },
     "icons": {

@@ -370,7 +370,13 @@ internal static partial class ChangeTools
         if (from.Id == to.Id) throw new Refused($"from and to are both {Named(from)}: a link joins two cards.");
         foreach (var end in new[] { from, to })
             if (!Command.IsLinkEnd(end)) throw new Refused($"{Named(end)} is {A(end)}: links end on devices, the internet, zones and items.");
-        var kind = Text(a, "kind") is { } k ? ParseKind(k) : DefaultKind(p, from, to);
+        var linkType = Text(a, "type") is { } typeKey
+            ? p.FindLinkType(typeKey) ?? throw new Refused(p.LinkTypes.Count == 0
+                ? $"The project has no link types yet; add one with apply_commands addLinkType, or leave type out."
+                : $"There is no link type '{typeKey}'. Link types: {string.Join(", ", p.LinkTypes.Select(t => $"{t.Id} ({t.Name})"))}.")
+            : null;
+        var kind = Text(a, "kind") is { } k ? ParseKind(k) : linkType is not null ? LinkKind.Console : DefaultKind(p, from, to);
+        if (linkType is not null && kind != LinkKind.Console) throw new Refused($"A link type goes on a console link: leave kind out, or use kind console.");
         var speed = Text(a, "speed");
         var label = Text(a, "label");
         var bond = Text(a, "bond");
@@ -421,13 +427,14 @@ internal static partial class ChangeTools
             string? PortOn(string node) => node == from.Id ? fromPort : toPort;
             var l = c.Link with { A = c.Link.A with { Port = PortOn(c.Link.A.Node) }, B = c.Link.B with { Port = PortOn(c.Link.B.Node) } };
             if (vlan is not null) l = l with { Vlan = vlan.Id };
+            if (linkType is not null) l = l with { Type = linkType.Id };
             if (kind == LinkKind.Wireless && label is null) l = l with { Label = Ssid(p, l) };
             if (kind == LinkKind.Power && !new[] { from, to }.Any(x => x is DeviceNode { Role: "ups" or "pdu" }))
                 w.Warnings.Add($"Neither end is a UPS or PDU: power runs from what feeds ({from.Id}) to what it feeds ({to.Id}).");
             var made = w.Do(c with { Link = l }).Created[0];
             link = w.P.FindLink(made)!;
         }
-        if (kind != LinkKind.Cable && p.Links.FirstOrDefault(l => l.Kind == kind && l.Touches(from.Id) && l.Touches(to.Id)) is { } twin)
+        if (kind != LinkKind.Cable && p.Links.FirstOrDefault(l => l.Kind == kind && l.Type == linkType?.Id && l.Touches(from.Id) && l.Touches(to.Id)) is { } twin)
             w.Warnings.Add($"There was a {KindWord(kind)} link between them already ({twin.Id}{(twin.Label is null ? "" : $", {twin.Label}")}); remove one if they are the same.");
         return w.Done(Describe(w.P, link), N("Assistant: connect {0} to {1}"), from.DisplayName, to.DisplayName);
     }

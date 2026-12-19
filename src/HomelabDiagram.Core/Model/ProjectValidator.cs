@@ -114,6 +114,10 @@ public static class ProjectValidator
             }
             if (c.Vlan is { } lv && !vlans.ContainsKey(lv))
                 yield return new Problem(N("The link between {0} and {1} uses the network “{2}”, which doesn't exist"), [NameOf(c.A.Node), NameOf(c.B.Node), lv], shown, c.Id);
+            if (c.Type is { } lt && (c.Kind != LinkKind.Console || p.FindLinkType(lt) is null))
+                yield return new Problem(c.Kind == LinkKind.Console
+                    ? N("The link between {0} and {1} is of the link type “{2}”, which the project doesn't define: it is drawn as a console link")
+                    : N("The link between {0} and {1} has the link type “{2}”, but only console links take one"), [NameOf(c.A.Node), NameOf(c.B.Node), lt], shown, c.Id);
         }
     }
 }

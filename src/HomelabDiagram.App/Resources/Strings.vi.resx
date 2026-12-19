@@ -3066,9 +3066,6 @@
   <data name="This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram." xml:space="preserve">
     <value>Sơ đồ này có các thay đổi chưa được lưu vào file. {0} sẽ thay thế nó. Trình duyệt của bạn chỉ giữ sơ đồ mới nhất.</value>
   </data>
-  <data name="This is not a template file: it needs a schemaVersion and a list of templates." xml:space="preserve">
-    <value>Đây không phải là file mẫu: nó cần một schemaVersion và một danh sách các mẫu.</value>
-  </data>
   <data name="This item needs a container." xml:space="preserve">
     <value>Mục này cần một container.</value>
   </data>
