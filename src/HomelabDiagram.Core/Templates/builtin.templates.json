@@ -89,7 +89,7 @@
     {
       "id": "plc", "name": "Powerline adapter", "group": "Network", "icon": "glyph-plug",
       "description": "One adapter of a powerline (PLC) pair: cable it to a device and link it to its partner",
-      "alsoTypes": ["powerline", "PLC", "dLAN", "HomePlug"],
+      "alsoTypes": ["powerline", "dLAN", "HomePlug"],
       "node": {
         "kind": "device",
         "role": "other",
