@@ -1818,16 +1818,6 @@
       "additionalProperties": {
         "type": "string"
       }
-    },
-    "topLevel": {
-      "type": [
-        "array",
-        "null"
-      ],
-      "items": {
-        "description": "A box on the canvas. Top-level nodes (no Parent) have stored positions; children inside containers are placed by the flow layout, in list order.",
-        "$ref": "#/properties/nodes/items"
-      }
     }
   }
 }

@@ -82,6 +82,8 @@ public sealed record Project
     public bool Shows(Link l) => TypeOf(l) is { } t ? ShowsType(t.Id) : Shows(l.Kind);
 
     public IEnumerable<Node> Children(string? parentId) => Nodes.Where(n => n.Parent == parentId);
+    /// <summary>The nodes without a parent. Not saved: the file holds every node once, in <see cref="Nodes"/>.</summary>
+    [JsonIgnore]
     public IEnumerable<Node> TopLevel => Children(null);
 
     public IEnumerable<Node> Descendants(string id)

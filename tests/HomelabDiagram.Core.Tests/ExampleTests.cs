@@ -27,6 +27,17 @@ public class ExampleTests
     }
 
     [Fact]
+    public void A_saved_file_has_no_second_copy_of_the_top_level_nodes()
+    {
+        // Saves before this fix wrote "topLevel" too; such a file still opens, and saving drops the copy.
+        var old = JsonNode.Parse(Text("small-lab.homelab.json"))!.AsObject();
+        old["topLevel"] = old["nodes"]!.DeepClone();
+        var saved = JsonNode.Parse(ProjectJson.Serialize(ProjectJson.Deserialize(old.ToJsonString())))!.AsObject();
+        Assert.False(saved.ContainsKey("topLevel"));
+        Assert.Equal(old["nodes"]!.AsArray().Count, saved["nodes"]!.AsArray().Count);
+    }
+
+    [Fact]
     public void The_checker_finds_what_the_schema_forbids()
     {
         var schema = JsonNode.Parse(File.ReadAllText(Repo.Path_("schema", "homelab-diagram.schema.json")))!;
