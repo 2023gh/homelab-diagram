@@ -161,7 +161,9 @@ jobs:
     needs: release
     permissions:
       contents: read
-      packages: write   # push to ghcr.io (a dry run doesn't log in)
+      packages: write       # push to ghcr.io (a dry run doesn't log in)
+      id-token: write       # sign the image's provenance attestation (a dry run makes none)
+      attestations: write   # store it with GitHub
     uses: ./.github/workflows/image.yml
     with:
       version: ${{ inputs.version }}

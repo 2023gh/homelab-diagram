@@ -24,7 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write   # push to ghcr.io; the caller grants it
+      packages: write       # push to ghcr.io; the caller grants these three
+      id-token: write       # sign the provenance attestation (Sigstore)
+      attestations: write   # store it with GitHub
     steps:
       - uses: actions/checkout@v4
       - name: Image name
@@ -53,6 +55,7 @@ jobs:
           flavor: |
             latest=true
       - name: Build (and push on a release)
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -62,8 +65,19 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ inputs.push && steps.meta.outputs.annotations || '' }}
+          # no unsigned provenance in the image index (GHCR lists it as an unknown/unknown platform);
+          # the signed attestation below replaces it
+          provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Attest build provenance
+        # signed with Sigstore and kept by GitHub (the repo's Attestations), not in the registry;
+        # check it with: gh attestation verify oci://<image>:<tag> --owner <owner>
+        if: ${{ inputs.push }}
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ steps.name.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
       - name: Summary
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
