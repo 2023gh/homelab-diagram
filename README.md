@@ -54,6 +54,13 @@ Describe your lab (or let an AI do it), then fine-tune the diagram by drag and d
 </p>
 
 <p align="center">
+  Add a <b>Patch panel</b> from Network to connect two cables per jack. Drag from the top half for the switch side (S)
+  and the bottom half for the device side (D), or show both sides in separate rows.<br>
+  Under <b>Jack colours</b>, choose VLAN, a custom colour for the whole jack, or a custom front with a VLAN rear.
+  Set custom colours on the S ports. Cable colours stay the same.
+</p>
+
+<p align="center">
   <img src="docs/editor.png" alt="The editor: palette on the left, the diagram in the middle, a switch's port table on the right" width="100%">
 </p>
 

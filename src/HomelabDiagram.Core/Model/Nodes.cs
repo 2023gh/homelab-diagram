@@ -134,10 +134,17 @@ public sealed record DeviceNode : Node
     public ImmutableList<Port> Ports { get; init; } = [];
     /// <summary>Draw the jacks as a row on the card (switch, router). Otherwise cables attach to the card edge.</summary>
     public bool ShowPortRow { get; init; }
+    /// <summary>Only combine complete, adjacent switch/device pairs. Never hide a loose port.</summary>
+    [JsonIgnore]
+    public bool HasPatchPairs => Template == "patch-panel" && Ports.Count > 0 && Ports.Count % 2 == 0 &&
+        Enumerable.Range(0, Ports.Count / 2).All(i => Ports[i * 2].Id is ['s', _, ..] &&
+            Ports[i * 2 + 1].Id == "d" + Ports[i * 2].Id[1..]);
     /// <summary>How many rows the port row has: 2 = two rows of jacks, as on a 24- or 48-port switch. Missing: one.</summary>
     public int? PortRows { get; init; }
     /// <summary>With two rows, how the ports fill them, each run of one port type by itself. Missing: down the columns.</summary>
     public PortOrder? PortOrder { get; init; }
+    /// <summary>Patch panel jack colours only. Missing means VLAN. Cable styling is independent.</summary>
+    public JackColorMode? JackColors { get; init; }
     public ImmutableList<HardwareItem> Hardware { get; init; } = [];
     public ImmutableList<Service> Services { get; init; } = [];
     /// <summary>How many columns the services are drawn in, side by side in list order (1–4; 1 = one below the other).
@@ -263,6 +270,13 @@ public enum PortOrder
     [JsonStringEnumMemberName("rows")] Rows,
 }
 
+public enum JackColorMode
+{
+    [JsonStringEnumMemberName("vlan")] Vlan,
+    [JsonStringEnumMemberName("custom")] Custom,
+    [JsonStringEnumMemberName("split")] Split,
+}
+
 public enum PortType
 {
     [JsonStringEnumMemberName("rj45")] Rj45,
@@ -301,6 +315,10 @@ public sealed record AreaNode : Node
 public sealed record Port
 {
     public required string Id { get; init; }
+    /// <summary>Saved #RRGGBB jack colour on the switch side. Used for custom and split views only.</summary>
+    public string? FrontColor { get; init; }
+    [JsonIgnore]
+    public string? PatchColor => Id.StartsWith('s') && FrontColor is { Length: 7 } && Themes.Theme.IsColor(FrontColor) ? FrontColor : null;
     /// <summary>Label above the jack ("1", "SFP+1", "2.5G").</summary>
     public string? Label { get; init; }
     /// <summary>Label below the jack instead of the connected device's name.</summary>

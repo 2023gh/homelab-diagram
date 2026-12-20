@@ -87,6 +87,9 @@
   <data name="1.6× is sharp on most screens." xml:space="preserve">
     <value>1.6× is sharp on most screens.</value>
   </data>
+  <data name="12 passive jacks. Each column pairs the switch side (S) above the device side (D)." xml:space="preserve">
+    <value>12 passive jacks. Each column pairs the switch side (S) above the device side (D).</value>
+  </data>
   <data name="50 Mbit/s" xml:space="preserve">
     <value>50 Mbit/s</value>
   </data>
@@ -831,8 +834,14 @@
   <data name="Credentials in" xml:space="preserve">
     <value>Credentials in</value>
   </data>
+  <data name="Custom jack colour" xml:space="preserve">
+    <value>Custom jack colour</value>
+  </data>
   <data name="Custom value for {0}" xml:space="preserve">
     <value>Custom value for {0}</value>
+  </data>
+  <data name="Custom · whole jack" xml:space="preserve">
+    <value>Custom · whole jack</value>
   </data>
   <data name="Custom…" xml:space="preserve">
     <value>Custom…</value>
@@ -1512,6 +1521,9 @@
   <data name="Imported {0}: {1} updated, {2} added." xml:space="preserve">
     <value>Imported {0}: {1} updated, {2} added.</value>
   </data>
+  <data name="In one jack, drag the upper half for the front and the lower half for the rear." xml:space="preserve">
+    <value>In one jack, drag the upper half for the front and the lower half for the rear.</value>
+  </data>
   <data name="In this diagram" xml:space="preserve">
     <value>In this diagram</value>
   </data>
@@ -1595,6 +1607,9 @@
   </data>
   <data name="Its look comes from its link type: change it in the Project tab under Link types." xml:space="preserve">
     <value>Its look comes from its link type: change it in the Project tab under Link types.</value>
+  </data>
+  <data name="Jack colours" xml:space="preserve">
+    <value>Jack colours</value>
   </data>
   <data name="KVM" xml:space="preserve">
     <value>KVM</value>
@@ -2325,6 +2340,9 @@
   <data name="Paste here" xml:space="preserve">
     <value>Paste here</value>
   </data>
+  <data name="Patch panel" xml:space="preserve">
+    <value>Patch panel</value>
+  </data>
   <data name="Phone / client" xml:space="preserve">
     <value>Phone / client</value>
   </data>
@@ -2856,6 +2874,9 @@
   <data name="Set bond speed" xml:space="preserve">
     <value>Set bond speed</value>
   </data>
+  <data name="Set custom colours on the S ports. Cable colours always follow the network." xml:space="preserve">
+    <value>Set custom colours on the S ports. Cable colours always follow the network.</value>
+  </data>
   <data name="Set network…" xml:space="preserve">
     <value>Set network…</value>
   </data>
@@ -3024,8 +3045,14 @@
   <data name="Split bond" xml:space="preserve">
     <value>Split bond</value>
   </data>
+  <data name="Split front and rear into two rows" xml:space="preserve">
+    <value>Split front and rear into two rows</value>
+  </data>
   <data name="Split into {0} cables." xml:space="preserve">
     <value>Split into {0} cables.</value>
+  </data>
+  <data name="Split · custom front, VLAN rear" xml:space="preserve">
+    <value>Split · custom front, VLAN rear</value>
   </data>
   <data name="Start a new, empty diagram" xml:space="preserve">
     <value>Start a new, empty diagram</value>
@@ -3453,6 +3480,9 @@
   <data name="Use network" xml:space="preserve">
     <value>Use network</value>
   </data>
+  <data name="Use network colour" xml:space="preserve">
+    <value>Use network colour</value>
+  </data>
   <data name="Use {0} for all of them" xml:space="preserve">
     <value>Use {0} for all of them</value>
   </data>
@@ -3467,6 +3497,9 @@
   </data>
   <data name="Uses each SSID's redacted name" xml:space="preserve">
     <value>Uses each SSID's redacted name</value>
+  </data>
+  <data name="VLAN" xml:space="preserve">
+    <value>VLAN</value>
   </data>
   <data name="VLAN ID" xml:space="preserve">
     <value>VLAN ID</value>
