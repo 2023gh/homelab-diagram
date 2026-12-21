@@ -11,6 +11,7 @@ using HomelabDiagram.Server.Mcp;
 //   --hosted         public server: listens on the configured URLs, no browser, no auto-shutdown
 //   --port <n>       fixed port
 //   --no-browser     don't open the browser (local mode)
+//   HOMELAB_BASE_PATH=/diagram   hosted: under a sub-path, https://example.com/diagram/ (BasePath)
 // MCP at /mcp (AI assistants drive the open tab, Server/Mcp): on in local mode; hosted only with HOMELAB_MCP_TOKEN set.
 //   --mcp-stdio [--url <mcp url>]   no server: MCP on stdin/stdout for Claude Desktop, relayed to the running editor's /mcp
 //                                   (default http://127.0.0.1:4780/mcp; the token from HOMELAB_MCP_TOKEN)
@@ -76,8 +77,20 @@ builder.Services.AddSingleton(sp => new TabTracker(sp.GetRequiredService<TimePro
 var mcp = new McpSettings(hosted, McpSettings.TokenFrom(builder.Configuration), url, version);
 builder.Services.AddHomelabMcp(mcp);
 
+string? basePath = null;
+if (hosted)
+{
+    try { basePath = BasePath.Parse(builder.Configuration[BasePath.Variable]); }
+    catch (FormatException e)
+    {
+        Console.Error.WriteLine(e.Message);
+        Environment.Exit(1);
+    }
+}
+
 var app = builder.Build();
 
+app.UseBasePath(basePath);
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(15) });
 app.MapStaticAssets();
 app.MapGet("/api/ping", () => Results.Ok(new { app = "homelab-diagram", version }));
@@ -129,9 +142,10 @@ if (!hosted)
 }
 else
 {
-    // the logs of a container or service say which version runs
-    var more = (mcp.Enabled ? ", MCP at /mcp with the token" : "") + (export ? $", export API at {ExportApi.Path}" : "");
-    app.Lifetime.ApplicationStarted.Register(() => Console.WriteLine($"Homelab Diagram {version} (hosted mode{more})"));
+    // the logs of a container or service say which version runs, and where
+    var at = basePath is null ? "" : $" under {basePath}/";
+    var more = (mcp.Enabled ? $", MCP at {basePath}/mcp with the token" : "") + (export ? $", export API at {basePath}{ExportApi.Path}" : "");
+    app.Lifetime.ApplicationStarted.Register(() => Console.WriteLine($"Homelab Diagram {version} (hosted mode{at}{more})"));
 }
 
 app.Run();

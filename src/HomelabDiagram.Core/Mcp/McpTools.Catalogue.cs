@@ -129,7 +129,7 @@ public static partial class McpTools
               "parent":{"type":"string","description":"Where it goes: a device (item, zone), a zone (group, item), a group (item) or an item that isn't inside an item (item). Not for area and note."},
               "in_area":{"type":"string","description":"For an area or note: the id of the area to put it in. Default: beside the diagram."},
               "template":{"type":"string","description":"vm, ct, docker, app, pod or pool for an item; zone; group; room, rack, site, provider or area for an area; note."},
-              "props":{"type":"object","additionalProperties":true,"description":"item: name, type (CT, VM, DOCKER, APP, POD, POOL, SHARE, ZB…; at most 16 characters), ref (VMID or name), ip (.49 inside a zone), vlan, icons, note, host, exposure (public or local), internal, docker, clusterNode, rows [{icon, name, host or note}], column, columns (1–4: the items inside it side by side, on a wide card in a device), overlays; a POOL's disks and use: pool {usedPercent, free, usable, layout (summary, default counted from the disks), vdevs [{role (data, special, log, cache, spare), layout (RAIDZ1, mirror, stripe, single disk, SHR…), disk (hdd, ssd or nvme), count, model, note}]}, its datasets or shares as rows. zone: name, vlan, note, columns. group: name, column. area: name, place, note, dashed. note: text. All: url, notes, tags, fields."}
+              "props":{"type":"object","additionalProperties":true,"description":"item: name, type (CT, VM, DOCKER, APP, POD, POOL, SHARE, ZB…; at most 16 characters), ref (VMID or name), ip (.49 inside a zone), vlan, icons, note, host, exposure (public or local), internal, docker, clusterNode, rows [{icon, name, host or note}], column, columns (1–4: the items inside it side by side, on a wide card in a device), overlays; a POOL's disks and use: pool {usedPercent, warnPercent (the bar turns orange from here, default 85), free, usable, layout (summary, default counted from the disks), vdevs [{role (data, special, log, cache, spare), layout (RAIDZ1, mirror, stripe, single disk, SHR…), disk (hdd, ssd or nvme), count, model, note}]}, its datasets or shares as rows. zone: name, vlan, note, columns. group: name, column. area: name, place, note, dashed. note: text. All: url, notes, tags, fields."}
             },"required":["kind"],"additionalProperties":false}
             """),
 
@@ -183,7 +183,7 @@ public static partial class McpTools
 
         Changer("move_node", "Move into another container",
             """
-            Moves an item, zone or group into another device, zone or group, or an item into an item (a pool into its TrueNAS VM; one level deep) (as the editor's Move to… does; it goes last there), or a top-level card into an area (room, rack, site) frame: the area's content is then laid out again in tiers (ISP box, firewall, switches, devices, servers) and its frame fitted round it, growing the areas around it. Never positions: the editor places it. After moving many cards, call arrange once.
+            Moves an item, zone or group into another device, zone or group, or an item into an item (a pool into its TrueNAS VM; one level deep) (as the editor's Move to… does; it goes last there), or a top-level card into an area (room, rack, site) frame: the area's content is then laid out again in tiers (ISP box, firewall, switches, devices, servers) and its frame fitted round it, growing the areas around it. The editor picks its place there. After moving many cards, call arrange once.
             """,
             """
             {"type":"object","properties":{
@@ -200,6 +200,20 @@ public static partial class McpTools
             {"type":"object","properties":{
               "area":{"type":"string","description":"Id of an area (room, rack, site): arrange only its content. Default: the whole diagram."}
             },"additionalProperties":false}
+            """),
+
+        Changer("place_cards", "Place cards at a position",
+            """
+            Puts top-level cards at a position, as when the user drags them there: when they ask for a certain layout ("the NAS left of the switch"), or to fix a spot that arrange leaves wrong. Otherwise leave it to the editor, which places new cards and arranges the diagram. x and y are the card's top-left corner in diagram px (get_node gives cards' bounds in them, render the picture); leave 60 px or more between cards for the links. An area takes what is inside it along. A card whose middle is inside an area's frame belongs to that area. Cards cabled or linked get new routes, except routes made by hand. The answer warns when cards lie on top of each other.
+            """,
+            """
+            {"type":"object","properties":{
+              "cards":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","properties":{
+                "id":{"type":"string","description":"Id of a top-level card or area."},
+                "x":{"type":"number","description":"Left edge, diagram px."},
+                "y":{"type":"number","description":"Top edge, diagram px."}
+              },"required":["id","x","y"],"additionalProperties":false}}
+            },"required":["cards"],"additionalProperties":false}
             """),
 
         Changer("route_link", "Route a link by hand",
