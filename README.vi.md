@@ -200,7 +200,7 @@ Với Compose, đặt `HOMELAB_MCP_TOKEN: "<your token>"` dưới `environment:`
 - Một theme sáng, một bản được host
 - Docker image dưới một đường dẫn con (`https://example.com/diagram/`), đặt bằng một biến môi trường
 
-Ý tưởng và góp ý được chào đón tại [Discussions](https://github.com/Goblinmine/homelab-diagram/discussions). Hướng đi của trình soạn thảo được thảo luận tại [#8](https://github.com/Goblinmine/homelab-diagram/discussions/8), và logo cùng tên của dự án tại [#10](https://github.com/Goblinmine/homelab-diagram/discussions/10). Issues dành cho lỗi, kèm các bước tái hiện.
+Ý tưởng và góp ý được chào đón tại [Discussions](https://github.com/Goblinmine/homelab-diagram/discussions). Logo và tên của dự án được thảo luận tại [#10](https://github.com/Goblinmine/homelab-diagram/discussions/10). Issues dành cho lỗi, kèm các bước tái hiện.
 
 Script Python gốc (`build.py` + `inventory.yaml`) vẫn còn trên branch [`legacy`](https://github.com/Goblinmine/homelab-diagram/tree/legacy).
 
