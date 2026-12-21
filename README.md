@@ -197,10 +197,9 @@ With Compose, put `HOMELAB_MCP_TOKEN: "<your token>"` under `environment:`. The 
 
 ## Roadmap
 
-- A light theme, a hosted version
-- The Docker image under a sub-path (`https://example.com/diagram/`), set by an environment variable
+Planned features and known problems are in the [issues](https://github.com/Goblinmine/homelab-diagram/issues).
 
-Ideas and feedback are welcome in [Discussions](https://github.com/Goblinmine/homelab-diagram/discussions). The project's logo and name are discussed in [#10](https://github.com/Goblinmine/homelab-diagram/discussions/10). Issues are for bugs, with steps to reproduce.
+Ideas and feedback are welcome in [Discussions](https://github.com/Goblinmine/homelab-diagram/discussions). The project's logo and name are discussed in [#10](https://github.com/Goblinmine/homelab-diagram/discussions/10). Please open an issue only for bugs, with steps to reproduce.
 
 The original Python script (`build.py` + `inventory.yaml`) is still available on the [`legacy`](https://github.com/Goblinmine/homelab-diagram/tree/legacy) branch.
 
