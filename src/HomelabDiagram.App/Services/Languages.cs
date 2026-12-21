@@ -14,6 +14,7 @@ public static class Languages
         ("en", "English"),
         ("vi", "Tiếng Việt"),
         ("zh", "简体中文"),
+        ("zh-Hant", "繁體中文"),
     ];
 
     /// <summary>The first of the browser's languages (navigator.languages, e.g. "zh-TW", "de-DE") the editor has, else
@@ -55,5 +56,13 @@ public static class Languages
         CultureInfo.DefaultThreadCurrentUICulture = culture;
     }
 
-    public static string Current => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    /// <summary>The code in <see cref="Available"/> of the UI culture: its full name first, so zh-Hant isn't taken for zh.</summary>
+    public static string Current
+    {
+        get
+        {
+            var name = CultureInfo.CurrentUICulture.Name;
+            return Available.Any(l => l.Code == name) ? name : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        }
+    }
 }
