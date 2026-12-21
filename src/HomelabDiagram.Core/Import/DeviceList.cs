@@ -187,13 +187,13 @@ public static class DeviceList
     {
         JsonNode? root;
         try { root = JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }); }
-        catch (JsonException e) { throw new FormatException($"the JSON can't be read: {e.Message}"); }
+        catch (JsonException e) { throw new ImportException("the JSON can't be read: {0}", e.Message); }
         var list = root switch
         {
             JsonArray a => a,
             JsonObject o => o.FirstOrDefault(kv => kv.Value is JsonArray && Key(kv.Key) is "devices" or "hosts" or "items" or "clients" or "nodes").Value as JsonArray,
             _ => null,
-        } ?? throw new FormatException("the JSON is not a list of devices (expected [ { \"name\": …, \"ip\": … }, … ])");
+        } ?? throw new ImportException("the JSON is not a list of devices (expected [ { \"name\": …, \"ip\": … }, … ])");
         var rows = new List<DeviceListRow>();
         var line = 0;
         foreach (var entry in list)
@@ -203,7 +203,7 @@ public static class DeviceList
             rows.Add(Row(line, o.Select(kv => (kv.Key, Scalar(kv.Value)))));
         }
         if (rows.Count > 0 && rows.All(r => r.Name is null && r.Ip is null && r.Mac is null))
-            throw new FormatException("the JSON objects have no name, ip or mac");
+            throw new ImportException("the JSON objects have no name, ip or mac");
         return rows;
     }
 
@@ -218,10 +218,10 @@ public static class DeviceList
     private static IReadOnlyList<DeviceListRow> ParseCsv(string text)
     {
         var lines = CsvRecords(text).Where(r => r.Cells.Any(c => c.Trim().Length > 0)).ToList();
-        if (lines.Count == 0) throw new FormatException("the file is empty");
+        if (lines.Count == 0) throw new ImportException("the file is empty");
         var header = lines[0].Cells;
         if (!header.Any(h => ColumnFor(h) is "name" or "ip" or "mac"))
-            throw new FormatException("the first line must name the columns, with at least name, ip or mac");
+            throw new ImportException("the first line must name the columns, with at least name, ip or mac");
         return [.. lines.Skip(1).Select(r => Row(r.Line, header.Select((h, i) => (h, i < r.Cells.Count ? r.Cells[i] : ""))))];
     }
 
@@ -261,7 +261,7 @@ public static class DeviceList
             }
             else { cell.Append(c); any = true; }
         }
-        if (quoted) throw new FormatException($"line {start}: a quote is not closed");
+        if (quoted) throw new ImportException("line {0}: a quote is not closed", start);
         if (any || cell.Length > 0)
         {
             cells.Add(cell.ToString().TrimEnd('\r'));
@@ -455,7 +455,7 @@ public static class DeviceList
             result = c.Apply(_p);
             if (!result.Ok)
             {
-                Note(N("refused: {0}"), result.Error!);
+                _details.Add(new ImportWarning(N("refused: {0}"), result.Error!) { Cause = result.Reason });
                 return false;
             }
             _p = result.Project!;
@@ -972,7 +972,7 @@ public static class DeviceList
                 else Note(N("IP {0} → {1}"), ipBefore, ipNow);
             }
             var (netBefore, netNow) = (Search.NetworkOf(was, before), Search.NetworkOf(_p, now));
-            if (netNow != netBefore && netNow is not null) Note(N("network {0}"), _p.FindVlan(netNow)?.Name ?? netNow);
+            if (netNow != netBefore && netNow is not null) Note(N("in the network {0}"), _p.FindVlan(netNow)?.Name ?? netNow);
             foreach (var o in now.OverlayIds.Except(before.OverlayIds)) Note(N("member of {0}"), _p.FindVlan(o)?.Name ?? o);
             var oldFields = before.Fields ?? [];
             foreach (var f in now.Fields ?? [])
@@ -990,7 +990,7 @@ public static class DeviceList
             var newTags = (now.Tags ?? []).Except(before.Tags ?? []).ToList();
             if (newTags.Count > 0) Note(N("tags {0}"), string.Join(", ", newTags));
             if (now.Url != before.Url && now.Url is not null) Note(N("link {0}"), now.Url);
-            if (now.Notes != before.Notes) Note(N("notes"));
+            if (now.Notes != before.Notes) Note(N("the notes"));
         }
 
         // ---- adding
@@ -1023,7 +1023,7 @@ public static class DeviceList
             // what the new card gets, in the order the summary reads it
             if (row.Ip is not null) Note(N("IP {0}"), row.Ip.Trim());
             // its own network (an item on its zone's network has none of its own; the place says the zone)
-            if (((added as DeviceNode)?.Vlan ?? (added as ItemNode)?.Vlan) is { } net) Note(N("network {0}"), _p.FindVlan(net)?.Name ?? net);
+            if (((added as DeviceNode)?.Vlan ?? (added as ItemNode)?.Vlan) is { } net) Note(N("in the network {0}"), _p.FindVlan(net)?.Name ?? net);
             foreach (var o in added.OverlayIds) Note(N("member of {0}"), _p.FindVlan(o)?.Name ?? o);
             if (row.Mac is { } mac) Note(N("MAC {0}"), mac.Trim());
             if (parent is not null && via != Via.Inside) LinkFromParent(parent, id, row, via);
