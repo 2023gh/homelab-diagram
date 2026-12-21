@@ -2,9 +2,12 @@
 
 Thanks for wanting to help! Bug reports, ideas, translations and pull requests are all welcome.
 
-- **Bugs:** open an issue with steps to reproduce, and attach your `.homelab.json` if you can (use a redacted copy).
-- **Ideas and questions:** use [Discussions](https://github.com/Goblinmine/homelab-diagram/discussions). Agreed features become issues when someone starts working on them.
-- **Pull requests:** for anything bigger than a fix, say in a discussion or issue what you plan first, so nobody does the same work twice.
+- **Bugs:** open an issue with steps to reproduce, and attach your `.homelab.json` if you can. The file isn't redacted, so remove what is private first.
+- **Security problems:** report them privately, see [SECURITY.md](SECURITY.md).
+- **Ideas and questions:** use [Discussions](https://github.com/Goblinmine/homelab-diagram/discussions). Agreed features become [issues](https://github.com/Goblinmine/homelab-diagram/issues).
+- **Pull requests:** for anything bigger than a fix, say what you plan first, in a discussion or in the issue if there is one, so nobody does the same work twice.
+
+Please keep to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Setup
 
