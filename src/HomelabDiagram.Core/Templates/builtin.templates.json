@@ -96,6 +96,7 @@
         "name": "Powerline",
         "type": "powerline adapter",
         "icons": ["glyph-plug"],
+        "showPortRow": true,
         "ports": [{ "id": "eth0", "label": "LAN" }],
         "hide": ["wifi", "hardware", "services", "items"]
       }
