@@ -273,6 +273,8 @@ public abstract record Command
         {
             if (!Ids.IsValid(port.Id)) throw Err("invalid port id '{0}'", port.Id);
             if (!seen.Add(port.Id)) throw Err("duplicate port id '{0}'", port.Id);
+            if (port.FrontColor is { } color && (color.Length != 7 || !Themes.Theme.IsColor(color)))
+                throw Err("'{0}' is not a colour (use #rrggbb)", color);
             CheckVlanRefs(p, port.Tagged.Prepend(port.Untagged));
             if (port.CustomType is { } t && p.FindPortType(t) is null) throw Err("no port type '{0}' (port '{1}')", t, port.Id);
         }
