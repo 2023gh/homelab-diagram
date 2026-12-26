@@ -208,7 +208,7 @@ curl --fail-with-body --data-binary @lab.homelab.json "http://nas:8080/api/expor
 | `scale` | 仅限 PNG：`0.1` 到 `8`，默认 `1.6` |
 | `redacted` | `true`（默认）像编辑器导出时一样隐去隐私细节；`false` 则显示它们 |
 
-例如 `/api/export?format=svg&redacted=false`。服务器在内存中绘制图片，不存储任何内容，并会下载文件中引用但未包含的图标。被省略的内容会列在响应的 `X-Export-Warning` 头中。旧的 `inventory.yaml` 也可以使用。
+例如 `/api/export?format=svg&redacted=false`。服务器在内存中绘制图片，不存储任何内容，并会下载文件中引用但未包含的图标。被省略的内容会列在响应的 `X-Export-Warning` 头中。旧的 `inventory.yaml` 也可以使用。一个文件最多可包含 3000 个卡片和条目以及 3000 条链路，绘制时间超过 30 秒的图片会被中止。
 
 此功能没有登录验证：任何能访问服务器的人都可以使用，因此请只在你自己的网络中开启。通过普通 `http://` 传输时，文件不会加密。
 

@@ -208,7 +208,7 @@ curl --fail-with-body --data-binary @lab.homelab.json "http://nas:8080/api/expor
 | `scale` | chỉ cho PNG: `0.1` đến `8`, mặc định `1.6` |
 | `redacted` | `true` (mặc định) ẩn thông tin riêng tư như khi xuất từ trình soạn thảo; `false` hiển thị chúng |
 
-Ví dụ `/api/export?format=svg&redacted=false`. Server vẽ hình ảnh trong bộ nhớ, không lưu trữ gì, và tải về các icon mà file nhắc đến nhưng không chứa. Những gì phải bỏ qua được ghi trong header `X-Export-Warning` của phản hồi. Một file `inventory.yaml` cũ cũng dùng được.
+Ví dụ `/api/export?format=svg&redacted=false`. Server vẽ hình ảnh trong bộ nhớ, không lưu trữ gì, và tải về các icon mà file nhắc đến nhưng không chứa. Những gì phải bỏ qua được ghi trong header `X-Export-Warning` của phản hồi. Một file `inventory.yaml` cũ cũng dùng được. Một file có thể có tối đa 3000 thẻ và mục cùng 3000 liên kết, và hình ảnh nào mất hơn 30 giây để vẽ sẽ bị dừng.
 
 Không có đăng nhập: bất kỳ ai truy cập được server đều dùng được tính năng này, nên chỉ bật nó trong mạng của riêng bạn. Qua `http://` thuần, file được truyền đi không mã hóa.
 
