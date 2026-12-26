@@ -203,7 +203,7 @@ internal sealed class DeviceRenderer(Draw d)
                     var half = d.Group(side == 0 ? "patch-front" : "patch-rear");
                     var peer = JackLabel(n, port, out var free);
                     var (faceFill, faceStroke) = side == 0 ? upper : lower;
-                    half.Add(new SvgEl("title") { Text = $"{port.Label ?? port.Id} · {peer}" });
+                    half.Add(new SvgEl("title") { Text = Ctx.Sub($"{port.Label ?? port.Id} · {peer}") });
                     half.Add(upper == lower ? d.Fill(cx - 29, top, 58, 24, "transparent", 0)
                         : d.Rect(cx - 29, top, 58, 24, rx: 3, fill: faceFill, stroke: faceStroke, sw: 1.5));
                     half.Add(d.Text(cx, side == 0 ? top - 6 : top + 51, peer, JackLabelSize,

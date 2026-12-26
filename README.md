@@ -208,7 +208,7 @@ curl --fail-with-body --data-binary @lab.homelab.json "http://nas:8080/api/expor
 | `scale` | PNG only: `0.1` to `8`, default `1.6` |
 | `redacted` | `true` (default) hides private details as the editor's export does; `false` shows them |
 
-For example `/api/export?format=svg&redacted=false`. The server draws the picture in memory, stores nothing, and downloads icons that the file names but doesn't contain. What it had to leave out is in the answer's `X-Export-Warning` header. An old `inventory.yaml` works too.
+For example `/api/export?format=svg&redacted=false`. The server draws the picture in memory, stores nothing, and downloads icons that the file names but doesn't contain. What it had to leave out is in the answer's `X-Export-Warning` header. An old `inventory.yaml` works too. A file may have up to 3000 cards and items and 3000 links, and a picture that takes longer than 30 seconds to draw is stopped.
 
 There is no login: anyone who can reach the server can use it, so turn it on only in your own network. Over plain `http://` the file travels unencrypted.
 

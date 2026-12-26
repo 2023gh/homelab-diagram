@@ -90,11 +90,20 @@ public sealed class RenderContext
     public string? LinkLabel(Link l)
     {
         if (string.IsNullOrWhiteSpace(l.Label) || !Options.Redacted) return l.Label;
+        var label = l.Label;
         if (l.Kind == LinkKind.Wireless && Project.Redaction.SsidNames)
+        {
             foreach (var d in Project.Nodes.OfType<DeviceNode>())
                 for (var i = 0; i < d.Ssids.Count; i++)
-                    if (d.Ssids[i].Name == l.Label) return SsidName(d.Ssids[i], i);
-        return Sub(l.Label);
+                    if (d.Ssids[i].Name == label) return SsidName(d.Ssids[i], i);
+            // the SSID with something after it ("Smith Family 5 GHz"): the name is replaced where it stands, the longest first
+            var named = Project.Nodes.OfType<DeviceNode>().SelectMany(d => d.Ssids.Select((s, i) => (s.Name, Shown: SsidName(s, i))))
+                .Where(s => !string.IsNullOrWhiteSpace(s.Name) && s.Name != s.Shown).DistinctBy(s => s.Name).OrderByDescending(s => s.Name.Length);
+            foreach (var (name, shown) in named)
+                label = System.Text.RegularExpressions.Regex.Replace(label, @"(?<![\p{L}\p{N}])" + System.Text.RegularExpressions.Regex.Escape(name) + @"(?![\p{L}\p{N}])",
+                    shown.Replace("$", "$$"), System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        }
+        return Sub(label);
     }
 
     /// <summary>(text, color) for a hostname line: public host.domain in blue, else the local name with

@@ -910,6 +910,7 @@ public sealed record AddVlan : Command
         if (!Ids.IsValid(Vlan.Id)) throw Err("invalid VLAN key '{0}'", Vlan.Id);
         if (p.FindVlan(Vlan.Id) is not null) throw Err("VLAN '{0}' exists", Vlan.Id);
         if (p.HasId(Vlan.Id)) throw Err("id '{0}' is already used by a node or link", Vlan.Id);
+        if (!Themes.Theme.IsColor(Vlan.Color)) throw Err("'{0}' is not a colour (use #rrggbb)", Vlan.Color);
         var list = Index is { } i && i >= 0 && i < p.Vlans.Count ? p.Vlans.Insert(i, Vlan) : p.Vlans.Add(Vlan);
         return CommandResult.Success(p with { Vlans = list }, Vlan.Id);
     }
@@ -926,6 +927,7 @@ public sealed record SetVlan : Command
         var v = NeedVlan(p, Id);
         if (Props.ContainsKey("id")) throw Misuse("a VLAN's key can't be changed");
         var updated = ProjectJson.VlanFromJson(ProjectJson.Merge(ProjectJson.ToJsonObject(v), Props));
+        if (updated.Color != v.Color && !Themes.Theme.IsColor(updated.Color)) throw Err("'{0}' is not a colour (use #rrggbb)", updated.Color);
         p = p with { Vlans = p.Vlans.Replace(v, updated) };
         // no longer an overlay: nothing is a member of it any more
         if (v.Overlay && !updated.Overlay)

@@ -46,6 +46,15 @@ public sealed class McpRelay(string version, bool hosted, ILogger<McpRelay> log)
     /// <summary>The longest message a tab may send (a render's PNG as base64 is the big one).</summary>
     private const int MaxMessage = 32 * 1024 * 1024;
 
+    /// <summary>The longest message of a socket that hasn't said hello yet: the hello is a few hundred bytes. Hosted, anything on
+    /// the network can open the socket, and must not make the server keep megabytes for it before the token is checked.</summary>
+    private const int MaxHello = 64 * 1024;
+
+    /// <summary>How many sockets may be open without a hello at once; one more is closed at once.</summary>
+    private const int MaxStrangers = 32;
+
+    private int _strangers;
+
     private readonly Lock _lock = new();
     private readonly Dictionary<string, Tab> _tabs = [];
     private readonly ConcurrentDictionary<string, Pending> _pending = new();
@@ -76,6 +85,14 @@ public sealed class McpRelay(string version, bool hosted, ILogger<McpRelay> log)
     public async Task RunSocketAsync(WebSocket socket, CancellationToken ct)
     {
         Tab? tab = null;
+        var stranger = true;
+        if (Interlocked.Increment(ref _strangers) > MaxStrangers)
+        {
+            Interlocked.Decrement(ref _strangers);
+            try { await socket.CloseAsync(WebSocketCloseStatus.PolicyViolation, "too many sockets without a hello", ct); }
+            catch (Exception e) when (e is WebSocketException or OperationCanceledException) { }
+            return;
+        }
         try
         {
             while (socket.State == WebSocketState.Open)
@@ -86,9 +103,9 @@ public sealed class McpRelay(string version, bool hosted, ILogger<McpRelay> log)
                     // not yet proven: a socket that doesn't say hello in time is dropped (the cancel aborts it)
                     using var hello = CancellationTokenSource.CreateLinkedTokenSource(ct);
                     hello.CancelAfter(HelloWait);
-                    text = await ReceiveAsync(socket, hello.Token);
+                    text = await ReceiveAsync(socket, MaxHello, hello.Token);
                 }
-                else text = await ReceiveAsync(socket, ct);
+                else text = await ReceiveAsync(socket, tab is null ? MaxHello : MaxMessage, ct);
                 if (text is null) break;
                 WireMessage? m;
                 try { m = Wire.Read(text); }
@@ -115,6 +132,11 @@ public sealed class McpRelay(string version, bool hosted, ILogger<McpRelay> log)
                         return;
                     case WireHello hello:
                         tab = Register(socket, hello);
+                        if (stranger)
+                        {
+                            stranger = false;
+                            Interlocked.Decrement(ref _strangers);
+                        }
                         await SendAsync(socket, tab.SendLock, new WireWelcome
                         {
                             Server = version,
@@ -144,6 +166,7 @@ public sealed class McpRelay(string version, bool hosted, ILogger<McpRelay> log)
         catch (Exception e) when (e is WebSocketException or OperationCanceledException) { /* tab closed or network dropped */ }
         finally
         {
+            if (stranger) Interlocked.Decrement(ref _strangers);
             if (tab is not null) Unregister(tab);
         }
     }
@@ -285,7 +308,7 @@ public sealed class McpRelay(string version, bool hosted, ILogger<McpRelay> log)
     }
 
     /// <summary>The next text message; null when the socket closed. Binary frames are skipped.</summary>
-    private static async Task<string?> ReceiveAsync(WebSocket socket, CancellationToken ct)
+    private static async Task<string?> ReceiveAsync(WebSocket socket, int max, CancellationToken ct)
     {
         var buf = new byte[16 * 1024];
         using var ms = new MemoryStream();
@@ -294,7 +317,7 @@ public sealed class McpRelay(string version, bool hosted, ILogger<McpRelay> log)
             var r = await socket.ReceiveAsync(buf, ct);
             if (r.MessageType == WebSocketMessageType.Close) return null;
             ms.Write(buf, 0, r.Count);
-            if (ms.Length > MaxMessage)
+            if (ms.Length > max)
             {
                 await socket.CloseAsync(WebSocketCloseStatus.MessageTooBig, "message too big", ct);
                 return null;

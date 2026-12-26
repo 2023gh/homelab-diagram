@@ -68,7 +68,9 @@ public static class LinkRenderer
         var t = ctx.Theme;
         var c = rc.Link;
         var look = LookOf(ctx, c);
-        var g = d.Group(c.Kind is LinkKind.Cable or LinkKind.Console or LinkKind.Tunnel or LinkKind.Powerline ? "cable" : $"link link-{Key(c.Kind)}").A("data-cable", c.Id);
+        var g = d.Group(c.Kind is LinkKind.Cable or LinkKind.Console or LinkKind.Tunnel or LinkKind.Powerline ? "cable" : $"link link-{Key(c.Kind)}");
+        // the key is for the editor to pick the link by; an export leaves it out (a key can hold a host name)
+        if (ctx.Options.Editor) g.A("data-cable", c.Id);
         var pts = rc.Points;
         var drawn = look.Width;
         if (rc.Over && pts.Count >= 2)

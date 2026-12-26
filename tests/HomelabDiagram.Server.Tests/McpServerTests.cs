@@ -103,6 +103,13 @@ public class McpServerTests
         Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(Get(Wire.SocketPath))).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(Get(Wire.SocketPath, "https://evil.example"))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(Get(Wire.SocketPath, "http://127.0.0.1:4802"))).StatusCode);   // not a WebSocket
+        // a program on this computer can't pass as the editor's page with a proxy's header: locally there is no proxy
+        var forged = Get(Wire.SocketPath, "https://evil.example");
+        forged.Headers.Add("X-Forwarded-Host", "evil.example");
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(forged)).StatusCode);
+        // the lifetime socket too: only from the editor's own page
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(Get("/ws/lifetime", "https://evil.example"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(Get("/ws/lifetime"))).StatusCode);
     }
 
     [Fact]

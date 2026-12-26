@@ -191,8 +191,10 @@ internal static class OrthoGrid
             open.Enqueue(s0, starts[k].Cost + H(c % nx, c / nx));
         }
         var (goal, goalEnd, goalCost) = (-1, -1, double.PositiveInfinity);
+        var steps = 0;
         while (open.TryDequeue(out var s, out var f))
         {
+            if ((++steps & 1023) == 0) WorkBudget.Check();
             if (f >= goalCost) break;
             var cell = s / 4;
             var dir = (Heading)(s % 4);

@@ -119,6 +119,19 @@ public class InventoryTests
     }
 
     [Fact]
+    public void Csv_cells_a_spreadsheet_would_run_as_a_formula_are_made_text()
+    {
+        var p = TestData.Small().Run(new SetNodeProps
+        {
+            Id = "pc",
+            Props = new() { ["name"] = "=HYPERLINK(\"http://evil.example\",\"x\")", ["ip"] = "-1", ["tags"] = new System.Text.Json.Nodes.JsonArray("@sum", "b") },
+        });
+        var cols = new[] { "name", "ip", "tags" }.Select(k => Inventory.Builtin.Single(c => c.Key == k)).ToList();
+        var csv = Inventory.ToCsv(p, Inventory.Rows(p).Where(r => r.Id == "pc"), cols, new InventoryExport { Redacted = false });
+        Assert.Equal("Name,IP,Tags\r\n\"'=HYPERLINK(\"\"http://evil.example\"\",\"\"x\"\")\",-1,\"'@sum, b\"\r\n", csv);
+    }
+
+    [Fact]
     public void Redacted_markdown_has_no_real_domain_no_fields_no_notes_and_no_public_ip()
     {
         var p = TestData.Small().Run(
@@ -250,6 +263,9 @@ public class PublicIpRedactionTests
     [InlineData("2a02:810d:4b3f::/48 and fd00::1 and 2001:db8::1", "x:x::x/48 and fd00::1 and 2001:db8::1")]
     [InlineData("at 12:30:45, mac 2c:54:91:88:c9:e3", "at 12:30:45, mac 2c:54:91:88:c9:e3")]
     [InlineData("netmask 255.255.255.0", "netmask 255.255.255.0")]
+    [InlineData("eth0.85.12.33.16 and 085.012.033.011", "eth0.x.x.x.x and x.x.x.x")]
+    [InlineData("1.2.3.4.5 stays", "1.2.3.4.5 stays")]
+    [InlineData("2a02:908:1:2:3:4:85.12.33.13 and ::ffff:85.12.33.12 and ::ffff:10.0.0.1", "x:x::x and x:x::x and ::ffff:10.0.0.1")]
     public void Public_addresses_are_hidden(string text, string expected) =>
         Assert.Equal(expected, Redactor.HidePublicIps(text));
 

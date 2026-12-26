@@ -425,10 +425,16 @@ public static class Inventory
         return sb.ToString();
     }
 
-    private static string Csv(string s) =>
-        s.Length > 0 && (s.IndexOfAny([',', '"', '\r', '\n']) >= 0 || char.IsWhiteSpace(s[0]) || char.IsWhiteSpace(s[^1]))
+    private static string Csv(string s)
+    {
+        // a spreadsheet runs a cell that starts with one of these as a formula, and the text can come from someone else's
+        // file or device list: an apostrophe in front makes it text again (an IP address or a number stays as it is)
+        if (s.Length > 0 && s[0] is '=' or '+' or '-' or '@' or '\t' or '\r' && !double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+            s = "'" + s;
+        return s.Length > 0 && (s.IndexOfAny([',', '"', '\r', '\n']) >= 0 || char.IsWhiteSpace(s[0]) || char.IsWhiteSpace(s[^1]))
             ? "\"" + s.Replace("\"", "\"\"") + "\""
             : s;
+    }
 
     /// <summary>The rows as a Markdown table (GitHub / CommonMark pipe table) to paste into a wiki.</summary>
     public static string ToMarkdown(Project p, IEnumerable<InventoryRow> rows, IEnumerable<InventoryColumn> columns, InventoryExport? options = null)

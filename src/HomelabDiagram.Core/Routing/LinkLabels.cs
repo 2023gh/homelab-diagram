@@ -61,6 +61,7 @@ public static class LinkLabels
         var taken = new List<Rect>();
         for (var i = 0; i < links.Count; i++)
         {
+            WorkBudget.Check();
             var rc = links[i];
             if (rc.Bond is { } bond)
             {
@@ -97,6 +98,8 @@ public static class LinkLabels
             if (ks.Count < 2) continue;
             var stretches = ks.ToDictionary(k => k, k => Stretches(entries[k].Rc.Points));
             for (var a = 0; a < ks.Count; a++)
+            {
+                WorkBudget.Check();
                 for (var b = a + 1; b < ks.Count; b++)
                 {
                     var (ka, kb) = (ks[a], ks[b]);
@@ -104,6 +107,7 @@ public static class LinkLabels
                     if (OneBundle(entries[ka].Rc.Link, entries[kb].Rc.Link) || RunTogether(stretches[ka], stretches[kb]))
                         root[Find(ka)] = Find(kb);
                 }
+            }
         }
         var groups = Enumerable.Range(0, entries.Count).GroupBy(Find).Select(g => g.Select(k => entries[k]).ToList()).Where(g => g.Count > 1).ToList();
 
@@ -156,6 +160,7 @@ public static class LinkLabels
         }
         foreach (var (e, was) in moving)
         {
+            WorkBudget.Check();
             var spot = Nearest(e, was, Blockers([e], cards, nodes), taken);
             if (spot is not { } s) continue;
             e.Spot = s;

@@ -32,7 +32,9 @@ jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # the tag and the release
+      contents: write       # the tag and the release
+      id-token: write       # sign the zips' provenance attestation (Sigstore; a dry run makes none)
+      attestations: write   # store it with GitHub
     env:
       VERSION: ${{ inputs.version }}
       TAG: v${{ inputs.version }}
@@ -43,7 +45,7 @@ jobs:
         run: |
           echo "::error::A release is made from main or a release/ branch, and this run is on ${GITHUB_REF_NAME}. Run it there, or tick dry run."
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0   # every tag, for the version check
       - name: Check the version
@@ -72,7 +74,7 @@ jobs:
           fi
           echo "Releasing $TAG (latest tag: ${latest:-none}), notes: $([ -f "$notes" ] && echo "$notes" || echo generated)"
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: 11.0.x
       - name: Restore
@@ -88,16 +90,30 @@ jobs:
       - name: Build the download zips (Linux, Windows, macOS)
         run: scripts/publish.sh linux-x64 linux-arm64 win-x64 osx-arm64 osx-x64
 
+      # what a download should be: sha256sum -c SHA256SUMS.txt next to the zips
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum "homelab-diagram-$TAG"-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      # signed proof that this workflow built the zips from this commit, kept by GitHub (the repo's Attestations);
+      # check a download with: gh attestation verify homelab-diagram-vX.Y.Z-linux-x64.zip --repo <owner>/homelab-diagram
+      - name: Attest build provenance
+        if: ${{ !inputs.dry_run }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: dist/homelab-diagram-v${{ inputs.version }}-*.zip
+
       - name: Keep the web zip (dry run)
         if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: homelab-diagram-v${{ inputs.version }}-web
           path: dist/homelab-diagram-v${{ inputs.version }}-web.zip
           if-no-files-found: error
       - name: Keep the Linux x64 zip (dry run)
         if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: homelab-diagram-v${{ inputs.version }}-linux-x64
           path: dist/homelab-diagram-v${{ inputs.version }}-linux-x64.zip
@@ -105,7 +121,7 @@ jobs:
           compression-level: 0   # zipped already
       - name: Keep the Linux ARM64 zip (dry run)
         if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: homelab-diagram-v${{ inputs.version }}-linux-arm64
           path: dist/homelab-diagram-v${{ inputs.version }}-linux-arm64.zip
@@ -113,7 +129,7 @@ jobs:
           compression-level: 0
       - name: Keep the Windows zip (dry run)
         if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: homelab-diagram-v${{ inputs.version }}-win-x64
           path: dist/homelab-diagram-v${{ inputs.version }}-win-x64.zip
@@ -121,7 +137,7 @@ jobs:
           compression-level: 0
       - name: Keep the macOS Apple silicon zip (dry run)
         if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: homelab-diagram-v${{ inputs.version }}-osx-arm64
           path: dist/homelab-diagram-v${{ inputs.version }}-osx-arm64.zip
@@ -129,7 +145,7 @@ jobs:
           compression-level: 0
       - name: Keep the macOS Intel zip (dry run)
         if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: homelab-diagram-v${{ inputs.version }}-osx-x64
           path: dist/homelab-diagram-v${{ inputs.version }}-osx-x64.zip
@@ -144,7 +160,7 @@ jobs:
           if [ -f "$notes" ]; then from=(--notes-file "$notes"); else from=(--generate-notes); fi
           zips=()
           for kind in web linux-x64 linux-arm64 win-x64 osx-arm64 osx-x64; do zips+=("dist/homelab-diagram-$TAG-$kind.zip"); done
-          gh release create "$TAG" "${zips[@]}" \
+          gh release create "$TAG" "${zips[@]}" dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "$TAG" --latest "${from[@]}"
 
   pages:

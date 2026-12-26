@@ -367,7 +367,8 @@ public class LinkTests
     public void Links_into_cards_are_drawn_over_the_cards()
     {
         var p = Lab().Run(Link(LinkKind.Flow, new("vps"), new("ct1"), "f"), Link(LinkKind.Power, new("ups"), new("srv"), "pw"));
-        var svg = SvgExporter.Export(p);
+        // drawn as the editor does: only there a link carries its key
+        var svg = SvgExporter.Export(new LayoutCache().Build(p, new RenderOptions { Editor = true }), new ExportOptions());
         var card = svg.IndexOf("Traefik", StringComparison.Ordinal);
         Assert.True(svg.IndexOf("data-cable=\"pw\"", StringComparison.Ordinal) < card);   // under the cards, like cables
         Assert.True(svg.IndexOf("data-cable=\"f\"", StringComparison.Ordinal) > card);    // over them

@@ -871,6 +871,7 @@ public static class AutoPlace
     private static Pt FreeSpot(Pt want, double w, double h, List<Rect> obstacles, bool rowFirst)
     {
         bool Free(Pt at) => !obstacles.Any(o => o.Intersects(new Rect(at.X, at.Y, w, h)));
+        WorkBudget.Check();
         if (Free(want)) return want;
         if (rowFirst)
             for (var i = 1; i <= 120; i++)
@@ -878,6 +879,7 @@ public static class AutoPlace
                     if (want with { X = want.X + dx } is var at && Free(at)) return at;
         for (var ring = 1; ring <= 120; ring++)
         {
+            WorkBudget.Check();
             var candidates = new List<(int I, int J)>();
             for (var i = -ring; i <= ring; i++)
             {

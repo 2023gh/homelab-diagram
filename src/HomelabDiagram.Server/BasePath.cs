@@ -60,13 +60,12 @@ public static partial class BasePath
     }
 
     /// <summary>The page with the sub-path as its base address. Opened outside of it (the container's own port, without the
-    /// proxy) it goes there, because the editor only starts below its base address.</summary>
+    /// proxy) it goes there (js/early.js in the page), because the editor only starts below its base address.</summary>
     internal static string PageAt(string html, string basePath)
     {
         var tag = BaseTag().Match(html);
         if (!tag.Success) throw new InvalidOperationException("index.html has no <base href>");
-        var page = $"<base href=\"{basePath}/\" />\n    <script>if (!location.pathname.startsWith('{basePath}/')) location.replace('{basePath}/');</script>";
-        return html[..tag.Index] + page + html[(tag.Index + tag.Length)..];
+        return html[..tag.Index] + $"<base href=\"{basePath}/\" />" + html[(tag.Index + tag.Length)..];
     }
 
     [GeneratedRegex(@"^[A-Za-z0-9\-._~]+(/[A-Za-z0-9\-._~]+)*$")]
