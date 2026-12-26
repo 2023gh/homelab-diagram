@@ -181,7 +181,7 @@ public partial class Canvas
             var n = State.Project.Find(id)!;
             var many = State.Selection.Nodes.Count > 1;
             if (!many && n is DeviceNode device)
-                links = DeviceLinks.For(device, State.Project.Meta.Domain);
+                links = DeviceLinks.For(device, State.Project.Meta);
             if (!many && NameOf(n) is not null) items.Add(new(L["Rename"], "F2", () => StartRename(id)));
             items.Add(new(L["Duplicate"], "Ctrl+D", () => { Duplicate(); return Task.CompletedTask; }));
             items.Add(new(L["Copy"], "Ctrl+C", CopyAsync));

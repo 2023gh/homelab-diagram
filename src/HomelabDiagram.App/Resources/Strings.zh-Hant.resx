@@ -93,6 +93,9 @@
   <data name="1.6× is sharp on most screens." xml:space="preserve">
     <value>1.6× 在大多數螢幕上都很清晰。</value>
   </data>
+  <data name="12 passive jacks. Each column pairs the switch side (S) above the device side (D)." xml:space="preserve">
+    <value>12 個被動式插孔。每欄上方為交換器側（S），下方為對應的裝置側（D）。</value>
+  </data>
   <data name="50 Mbit/s" xml:space="preserve">
     <value>50 Mbit/s</value>
   </data>
@@ -192,6 +195,9 @@
   <data name="Add SSID" xml:space="preserve">
     <value>新增 SSID</value>
   </data>
+  <data name="Add SSIDs" xml:space="preserve">
+    <value>新增 SSID</value>
+  </data>
   <data name="Add a cable to the bond" xml:space="preserve">
     <value>向聚合新增纜線</value>
   </data>
@@ -203,6 +209,9 @@
   </data>
   <data name="Add a device first: a zone goes inside a device." xml:space="preserve">
     <value>請先新增裝置：分區放在裝置內。</value>
+  </data>
+  <data name="Add a domain, then Enter" xml:space="preserve">
+    <value>新增網域，然後按 Enter</value>
   </data>
   <data name="Add a link first" xml:space="preserve">
     <value>請先新增連結</value>
@@ -525,6 +534,9 @@
   <data name="Autosave on" xml:space="preserve">
     <value>自動儲存已開啟</value>
   </data>
+  <data name="Autosave paused" xml:space="preserve">
+    <value>自動儲存已暫停</value>
+  </data>
   <data name="Autosaved {0}" xml:space="preserve">
     <value>已於 {0} 自動儲存</value>
   </data>
@@ -563,6 +575,12 @@
   </data>
   <data name="Bring to front" xml:space="preserve">
     <value>置於頂層</value>
+  </data>
+  <data name="Broadcast by {0}" xml:space="preserve">
+    <value>由 {0} 廣播</value>
+  </data>
+  <data name="Broadcasts" xml:space="preserve">
+    <value>廣播的 SSID</value>
   </data>
   <data name="Broken references, duplicate IPs and IPs outside their subnet" xml:space="preserve">
     <value>失效的引用、重複的 IP 以及超出其子網路的 IP</value>
@@ -843,11 +861,20 @@
   <data name="Credentials in" xml:space="preserve">
     <value>憑證位置</value>
   </data>
+  <data name="Custom jack colour" xml:space="preserve">
+    <value>自訂插孔顏色</value>
+  </data>
   <data name="Custom value for {0}" xml:space="preserve">
     <value>自訂 {0} 的值</value>
   </data>
+  <data name="Custom · whole jack" xml:space="preserve">
+    <value>自訂 · 整個插孔</value>
+  </data>
   <data name="Custom…" xml:space="preserve">
     <value>自訂…</value>
+  </data>
+  <data name="DHCP" xml:space="preserve">
+    <value>DHCP</value>
   </data>
   <data name="DNS ad blocker" xml:space="preserve">
     <value>DNS 廣告攔截器</value>
@@ -963,6 +990,12 @@
   <data name="Deleted {0} ports." xml:space="preserve">
     <value>已刪除 {0} 個連接埠。</value>
   </data>
+  <data name="Deleted {0}, also from 1 device." xml:space="preserve">
+    <value>已刪除 {0}，並從 1 台裝置中移除。</value>
+  </data>
+  <data name="Deleted {0}, also from {1} devices." xml:space="preserve">
+    <value>已刪除 {0}，並從 {1} 台裝置中移除。</value>
+  </data>
   <data name="Deleted {0}." xml:space="preserve">
     <value>已刪除 {0}。</value>
   </data>
@@ -1020,6 +1053,9 @@
   <data name="Discard changes" xml:space="preserve">
     <value>放棄更改</value>
   </data>
+  <data name="Discard it" xml:space="preserve">
+    <value>放棄</value>
+  </data>
   <data name="Disconnect" xml:space="preserve">
     <value>斷開連線</value>
   </data>
@@ -1053,6 +1089,9 @@
   <data name="Doesn't match the filter any more. It stays here until you change the filter, sort the table or leave the inventory." xml:space="preserve">
     <value>不再符合篩選條件。它會留在這裡，直到你更改篩選、排序表格或離開清單。</value>
   </data>
+  <data name="Domain of the public host" xml:space="preserve">
+    <value>公開主機的網域</value>
+  </data>
   <data name="Done" xml:space="preserve">
     <value>完成</value>
   </data>
@@ -1072,6 +1111,9 @@
     <value>按兩下或按 Enter 修改儲存格，Tab 移到下一個。勾選列可一起刪除或修改。Esc 結束編輯。</value>
   </data>
   <data name="Download" xml:space="preserve">
+    <value>下載</value>
+  </data>
+  <data name="Download it" xml:space="preserve">
     <value>下載</value>
   </data>
   <data name="Download the file format (JSON Schema)" xml:space="preserve">
@@ -1124,6 +1166,12 @@
   </data>
   <data name="Edit" xml:space="preserve">
     <value>編輯</value>
+  </data>
+  <data name="Edit SSID" xml:space="preserve">
+    <value>編輯 SSID</value>
+  </data>
+  <data name="Edit SSIDs" xml:space="preserve">
+    <value>編輯 SSID</value>
   </data>
   <data name="Edit label" xml:space="preserve">
     <value>編輯標籤</value>
@@ -1287,6 +1335,9 @@
   <data name="File" xml:space="preserve">
     <value>檔案</value>
   </data>
+  <data name="Fill in the IP address too if it is reserved or known." xml:space="preserve">
+    <value>如果 IP 位址是保留的或已知的，也請填寫。</value>
+  </data>
   <data name="Filter" xml:space="preserve">
     <value>篩選</value>
   </data>
@@ -1383,6 +1434,9 @@
   <data name="Generic" xml:space="preserve">
     <value>通用</value>
   </data>
+  <data name="Gets its address by DHCP" xml:space="preserve">
+    <value>透過 DHCP 取得位址</value>
+  </data>
   <data name="Give it a name first." xml:space="preserve">
     <value>請先為其命名。</value>
   </data>
@@ -1415,6 +1469,9 @@
   </data>
   <data name="Hardware tile border" xml:space="preserve">
     <value>硬體圖塊邊框</value>
+  </data>
+  <data name="Has a DHCP server" xml:space="preserve">
+    <value>有 DHCP 伺服器</value>
   </data>
   <data name="Height" xml:space="preserve">
     <value>高度</value>
@@ -1524,6 +1581,9 @@
   <data name="Imported {0}: {1} updated, {2} added." xml:space="preserve">
     <value>已匯入 {0}：更新 {1} 項，新增 {2} 項。</value>
   </data>
+  <data name="In one jack, drag the upper half for the front and the lower half for the rear." xml:space="preserve">
+    <value>在同一插孔中，從上半部拖曳可連接正面，從下半部拖曳可連接背面。</value>
+  </data>
   <data name="In this diagram" xml:space="preserve">
     <value>在本拓撲圖中</value>
   </data>
@@ -1607,6 +1667,9 @@
   </data>
   <data name="Its look comes from its link type: change it in the Project tab under Link types." xml:space="preserve">
     <value>它的外觀來自其連結類型：請在「專案」分頁的「連結類型」中修改。</value>
+  </data>
+  <data name="Jack colours" xml:space="preserve">
+    <value>插孔顏色</value>
   </data>
   <data name="KVM" xml:space="preserve">
     <value>KVM</value>
@@ -1794,8 +1857,14 @@
   <data name="Loading the icon list…" xml:space="preserve">
     <value>正在載入圖示清單…</value>
   </data>
+  <data name="Local domain" xml:space="preserve">
+    <value>本機網域</value>
+  </data>
   <data name="Local name" xml:space="preserve">
     <value>本機名稱</value>
+  </data>
+  <data name="Local names are shown as {0}." xml:space="preserve">
+    <value>本機名稱顯示為 {0}。</value>
   </data>
   <data name="Location" xml:space="preserve">
     <value>位置</value>
@@ -2037,6 +2106,9 @@
   <data name="New port" xml:space="preserve">
     <value>新連接埠</value>
   </data>
+  <data name="No SSIDs yet. Add your Wi-Fi names in the Networks tab, each with its network, then tick here what this device broadcasts." xml:space="preserve">
+    <value>尚無 SSID。請在「網路」分頁中新增你的 Wi-Fi 名稱及其對應的網路，然後在這裡勾選此裝置廣播的 SSID。</value>
+  </data>
   <data name="No device found for these ports, kept the text under the jack: {0}" xml:space="preserve">
     <value>未找到這些連接埠對應的裝置，已保留插孔下方的文字：{0}</value>
   </data>
@@ -2099,6 +2171,9 @@
   </data>
   <data name="None" xml:space="preserve">
     <value>無</value>
+  </data>
+  <data name="None: the name is complete" xml:space="preserve">
+    <value>無：名稱已完整</value>
   </data>
   <data name="Normal (48 px, like RJ45)" xml:space="preserve">
     <value>一般（48 px，如 RJ45）</value>
@@ -2289,6 +2364,9 @@
   <data name="Other links" xml:space="preserve">
     <value>其他連結</value>
   </data>
+  <data name="Other public domains" xml:space="preserve">
+    <value>其他公開網域</value>
+  </data>
   <data name="Outline" xml:space="preserve">
     <value>大綱</value>
   </data>
@@ -2333,6 +2411,9 @@
   </data>
   <data name="Paste here" xml:space="preserve">
     <value>貼上到此處</value>
+  </data>
+  <data name="Patch panel" xml:space="preserve">
+    <value>配線架</value>
   </data>
   <data name="Phone / client" xml:space="preserve">
     <value>手機 / 用戶端</value>
@@ -2582,6 +2663,9 @@
   </data>
   <data name="Remove corner" xml:space="preserve">
     <value>移除轉角</value>
+  </data>
+  <data name="Remove domain {0}" xml:space="preserve">
+    <value>移除網域 {0}</value>
   </data>
   <data name="Remove field {0}" xml:space="preserve">
     <value>移除欄位 {0}</value>
@@ -2862,6 +2946,9 @@
   <data name="Set bond speed" xml:space="preserve">
     <value>設定聚合速度</value>
   </data>
+  <data name="Set custom colours on the S ports. Cable colours always follow the network." xml:space="preserve">
+    <value>在 S 連接埠上設定自訂顏色。纜線顏色一律與網路一致。</value>
+  </data>
   <data name="Set network…" xml:space="preserve">
     <value>設定網路…</value>
   </data>
@@ -2955,14 +3042,11 @@
   <data name="Shown as host.your-domain" xml:space="preserve">
     <value>顯示為 host.your-domain</value>
   </data>
-  <data name="Shown as host.your-domain in blue" xml:space="preserve">
-    <value>以藍色顯示為 host.your-domain</value>
+  <data name="Shown as {0}" xml:space="preserve">
+    <value>顯示為 {0}</value>
   </data>
-  <data name="Shown as name.internal" xml:space="preserve">
-    <value>顯示為 name.internal</value>
-  </data>
-  <data name="Shown as name.internal when there is no public host" xml:space="preserve">
-    <value>沒有公開主機時顯示為 name.internal</value>
+  <data name="Shown as {0} when there is no public host" xml:space="preserve">
+    <value>沒有公開主機時顯示為 {0}</value>
   </data>
   <data name="Shown before the ID, e.g. CT 149. A type from the list also brings its icon, unless you picked one." xml:space="preserve">
     <value>顯示在 ID 之前，例如 CT 149。從清單中選擇的類型還會帶上其圖示，除非你已自行選擇圖示。</value>
@@ -2976,11 +3060,17 @@
   <data name="Shown in the Kind menus, the legend and Layers" xml:space="preserve">
     <value>顯示在「種類」選單、圖例和「圖層」中</value>
   </data>
+  <data name="Shown in the network table. Devices say in their own panel whether they use it." xml:space="preserve">
+    <value>顯示在網路表格中。裝置是否使用 DHCP 在各自的面板中設定。</value>
+  </data>
   <data name="Shown in the tab, e.g. Proxmox cluster, k3s" xml:space="preserve">
     <value>顯示在分頁中，例如 Proxmox cluster、k3s</value>
   </data>
   <data name="Shown in the tab, e.g. switch, server" xml:space="preserve">
     <value>顯示在分頁中，例如 switch、server</value>
+  </data>
+  <data name="Shown on the card. Names and networks are edited in the Networks tab, for all devices at once." xml:space="preserve">
+    <value>顯示在卡片上。名稱和網路在「網路」分頁中編輯，對所有裝置同時生效。</value>
   </data>
   <data name="Shown when there is no public host" xml:space="preserve">
     <value>沒有公開主機時顯示</value>
@@ -3030,8 +3120,14 @@
   <data name="Split bond" xml:space="preserve">
     <value>拆分聚合</value>
   </data>
+  <data name="Split front and rear into two rows" xml:space="preserve">
+    <value>將正面和背面分成兩列</value>
+  </data>
   <data name="Split into {0} cables." xml:space="preserve">
     <value>已拆分為 {0} 條纜線。</value>
+  </data>
+  <data name="Split · custom front, VLAN rear" xml:space="preserve">
+    <value>分開 · 正面自訂，背面依 VLAN</value>
   </data>
   <data name="Start a new, empty diagram" xml:space="preserve">
     <value>開始一個新的空拓撲圖</value>
@@ -3147,9 +3243,6 @@
   <data name="The SSID {1} on {0} uses the network “{2}”, which doesn't exist" xml:space="preserve">
     <value>{0} 上的 SSID {1} 使用網路「{2}」，但該網路不存在</value>
   </data>
-  <data name="The Wi-Fi names (SSIDs) this device broadcasts, each with its network. Shown on the card; redacted exports hide the names." xml:space="preserve">
-    <value>此裝置廣播的 Wi-Fi 名稱（SSID）及其各自對應的網路。顯示在卡片上；遮蔽匯出會隱藏這些名稱。</value>
-  </data>
   <data name="The bond has one route: drag a stretch or corner of any of its cables to move them all, or right-click it to add a bend. Drag the ring or its label to move them along the bundle. Where a card shows its port row, drag a cable's end to another port (onto another card it leaves the bond); elsewhere the bond meets the card at one point, which you drag along the card." xml:space="preserve">
     <value>該聚合共用一條走線：拖曳其任一纜線的一段或轉角可同時移動全部纜線，按右鍵可新增彎折。拖曳圓環或其標籤可讓它們沿線束移動。在顯示連接埠列的卡片上，把纜線端點拖到另一個連接埠（拖到另一張卡片則脫離該聚合）；其他位置聚合與卡片相交於一點，可沿卡片拖曳該點。</value>
   </data>
@@ -3173,6 +3266,9 @@
   </data>
   <data name="The diagram" xml:space="preserve">
     <value>拓撲圖</value>
+  </data>
+  <data name="The diagram autosaved in this browser can't be opened: {0}. It is still stored, and autosave is paused so that nothing overwrites it. Autosave starts again once you download or discard it." xml:space="preserve">
+    <value>無法開啟此瀏覽器中自動儲存的拓撲圖：{0}。它仍然保留著，自動儲存已暫停，以免被覆寫。下載或放棄它之後，自動儲存會重新開始。</value>
   </data>
   <data name="The editor reloads; your diagram is kept. Texts you typed are not translated." xml:space="preserve">
     <value>編輯器將重新載入；你的拓撲圖會保留。你輸入的文字不會被翻譯。</value>
@@ -3294,6 +3390,9 @@
   <data name="This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram." xml:space="preserve">
     <value>此拓撲圖有未儲存到檔案的更改。{0} 會將其替換。你的瀏覽器只保留最新的拓撲圖。</value>
   </data>
+  <data name="This doesn't look like an IP address." xml:space="preserve">
+    <value>這看起來不像 IP 位址。</value>
+  </data>
   <data name="This file is not an image the editor can read." xml:space="preserve">
     <value>此檔案不是編輯器可讀取的圖片。</value>
   </data>
@@ -3348,6 +3447,9 @@
   <data name="To device" xml:space="preserve">
     <value>到裝置</value>
   </data>
+  <data name="To pick for a public host. Hidden in redacted exports like your domain." xml:space="preserve">
+    <value>可為公開主機選擇。與你的網域一樣，在遮蔽匯出中隱藏。</value>
+  </data>
   <data name="To port" xml:space="preserve">
     <value>到連接埠</value>
   </data>
@@ -3386,6 +3488,9 @@
   </data>
   <data name="Type" xml:space="preserve">
     <value>類型</value>
+  </data>
+  <data name="Type DHCP as the IP to switch it on, or use the switch in the panel." xml:space="preserve">
+    <value>在 IP 中輸入 DHCP 即可開啟，或使用面板中的開關。</value>
   </data>
   <data name="UPS" xml:space="preserve">
     <value>UPS</value>
@@ -3459,6 +3564,9 @@
   <data name="Use network" xml:space="preserve">
     <value>使用網路</value>
   </data>
+  <data name="Use network colour" xml:space="preserve">
+    <value>使用網路顏色</value>
+  </data>
   <data name="Use {0} for all of them" xml:space="preserve">
     <value>對它們全部使用 {0}</value>
   </data>
@@ -3473,6 +3581,9 @@
   </data>
   <data name="Uses each SSID's redacted name" xml:space="preserve">
     <value>使用每個 SSID 的遮蔽名稱</value>
+  </data>
+  <data name="VLAN" xml:space="preserve">
+    <value>VLAN</value>
   </data>
   <data name="VLAN '{0}' exists" xml:space="preserve">
     <value>VLAN「{0}」已存在</value>
@@ -3516,6 +3627,9 @@
   <data name="Which row new files and Arrange put it in, and which links it suggests: power from a UPS, Wi-Fi from an access point. Type sets it; a text of your own is arranged as Other." xml:space="preserve">
     <value>新檔案和「排列」會把它放入哪一列，以及會建議哪些連結：供電來自 UPS，Wi-Fi 來自存取點。由類型決定；你自己輸入的文字會被歸為「其他」。</value>
   </data>
+  <data name="Why?" xml:space="preserve">
+    <value>為什麼？</value>
+  </data>
   <data name="Wi-Fi" xml:space="preserve">
     <value>Wi-Fi</value>
   </data>
@@ -3552,11 +3666,17 @@
   <data name="Write the network part like {0}" xml:space="preserve">
     <value>網路部分請按 {0} 的格式填寫</value>
   </data>
+  <data name="Your Wi-Fi names, each with its network. Tick them under Wi-Fi on the access points and routers that broadcast them." xml:space="preserve">
+    <value>你的 Wi-Fi 名稱及其各自對應的網路。在廣播它們的存取點和路由器的 Wi-Fi 部分勾選。</value>
+  </data>
   <data name="Your diagram “{0}” is in the release version. The preview keeps its diagrams separately, so the original stays as it is." xml:space="preserve">
     <value>你的拓撲圖「{0}」在正式版中。預覽版會另外儲存拓撲圖，因此原始版本保持不變。</value>
   </data>
   <data name="Your domain" xml:space="preserve">
     <value>你的網域</value>
+  </data>
+  <data name="Your last diagram can't be opened" xml:space="preserve">
+    <value>無法開啟你上次的拓撲圖</value>
   </data>
   <data name="Your own kinds of link for what isn't a network cable: HDMI, USB, audio, a fieldbus. Each has its own look, a row in the legend and a switch in Layers." xml:space="preserve">
     <value>自訂非網路線的連結種類：HDMI、USB、音訊、現場匯流排。每種都有自己的外觀、圖例中的一列，以及「圖層」中的開關。</value>
@@ -3624,8 +3744,14 @@
   <data name="access link, coloured by network" xml:space="preserve">
     <value>存取連結，按網路著色</value>
   </data>
+  <data name="address by DHCP" xml:space="preserve">
+    <value>透過 DHCP 取得位址</value>
+  </data>
   <data name="all from the theme" xml:space="preserve">
     <value>全部來自主題</value>
+  </data>
+  <data name="an SSID needs a name" xml:space="preserve">
+    <value>SSID 需要名稱</value>
   </data>
   <data name="an item's columns must be 1–{0}" xml:space="preserve">
     <value>項目的欄數必須為 1–{0}</value>
@@ -3662,6 +3788,9 @@
   </data>
   <data name="can't move a node into itself" xml:space="preserve">
     <value>無法將卡片移入其自身</value>
+  </data>
+  <data name="cards can't be inside each other: {0}" xml:space="preserve">
+    <value>卡片不能互相包含：{0}</value>
   </data>
   <data name="configured as pure L2 switch" xml:space="preserve">
     <value>配置為純 L2 交換器</value>
@@ -3792,11 +3921,17 @@
   <data name="nightly backup" xml:space="preserve">
     <value>每晚備份</value>
   </data>
+  <data name="no SSID '{0}'" xml:space="preserve">
+    <value>沒有 SSID「{0}」</value>
+  </data>
   <data name="no VLAN '{0}'" xml:space="preserve">
     <value>沒有 VLAN「{0}」</value>
   </data>
   <data name="no link type '{0}'" xml:space="preserve">
     <value>沒有連結類型「{0}」</value>
+  </data>
+  <data name="no longer by DHCP" xml:space="preserve">
+    <value>不再透過 DHCP</value>
   </data>
   <data name="no name, IP or MAC" xml:space="preserve">
     <value>無名稱、IP 或 MAC</value>
@@ -4002,6 +4137,12 @@
   <data name="tunnel from {0}" xml:space="preserve">
     <value>來自 {0} 的通道</value>
   </data>
+  <data name="two links share the key “{0}”" xml:space="preserve">
+    <value>兩條連結共用鍵「{0}」</value>
+  </data>
+  <data name="two networks share the key “{0}”" xml:space="preserve">
+    <value>兩個網路共用鍵「{0}」</value>
+  </data>
   <data name="type must be at most {0} characters (CT, VM, DOCKER, POOL…)" xml:space="preserve">
     <value>類型最多 {0} 個字元（CT、VM、DOCKER、POOL…）</value>
   </data>
@@ -4031,6 +4172,9 @@
   </data>
   <data name="{0} and {1} more use {2}" xml:space="preserve">
     <value>{0} 和另外 {1} 個也使用 {2}</value>
+  </data>
+  <data name="{0} broadcasts the SSID “{1}”, which the project doesn't define" xml:space="preserve">
+    <value>{0} 廣播專案未定義的 SSID「{1}」</value>
   </data>
   <data name="{0} cables have no link speed because the old file gives none: set it on each cable in the editor." xml:space="preserve">
     <value>{0} 條網路線沒有連結速率，因為舊檔案未提供：請在編輯器中為每條網路線設定。</value>

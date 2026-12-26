@@ -56,7 +56,7 @@ public class DeviceLinksTests
             ]
         })!);
         var device = Assert.IsType<DeviceNode>(ProjectJson.Deserialize(ProjectJson.Serialize(p)).Find("pc"));
-        var links = DeviceLinks.For(device, null);
+        var links = DeviceLinks.For(device, new());
         Assert.Equal("ssh://user@jump:2222", links.Entries[0].Destination(links.Address));
         Assert.Equal("https://example.org:8080/ui", links.Web);
         Assert.Equal("https://192.0.2.1/", links.Entries[1].Destination(links.Address));
@@ -66,11 +66,11 @@ public class DeviceLinksTests
     public void Only_use_explicit_device_addresses()
     {
         var d = new DeviceNode { Id = "device", Name = "server", Url = "javascript:alert(1)" };
-        Assert.False(DeviceLinks.For(d, null).Any);
-        Assert.Null(DeviceLinks.For(d with { Url = "https://user:password@example.org/" }, null).Web);
-        Assert.Equal("server.internal", DeviceLinks.For(d with { Internal = "server" }, null).Address);
-        Assert.Equal("server.example.org", DeviceLinks.For(d with { Host = "server" }, "example.org").Address);
-        Assert.Equal("[2001:db8::1]", DeviceLinks.For(d with { Ip = "2001:db8::1" }, null).Address);
+        Assert.False(DeviceLinks.For(d, new()).Any);
+        Assert.Null(DeviceLinks.For(d with { Url = "https://user:password@example.org/" }, new()).Web);
+        Assert.Equal("server.internal", DeviceLinks.For(d with { Internal = "server" }, new()).Address);
+        Assert.Equal("server.example.org", DeviceLinks.For(d with { Host = "server" }, new() { Domain = "example.org" }).Address);
+        Assert.Equal("[2001:db8::1]", DeviceLinks.For(d with { Ip = "2001:db8::1" }, new()).Address);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class DeviceLinksTests
                 new() { Protocol = AccessProtocol.RDP, Port = 3390 }
             ]
         };
-        var links = DeviceLinks.For(d, null);
+        var links = DeviceLinks.For(d, new());
         var urls = links.Entries.Select(c => c.Destination(links.Address)).ToList();
         Assert.Contains("vnc://[2001:db8::2]:5901", urls);
         Assert.Contains("telnet://[2001:db8::2]:2323", urls);
@@ -98,8 +98,8 @@ public class DeviceLinksTests
     {
         var p = TestData.Small();
         var d = (DeviceNode)p.Find("pc")!;
-        Assert.Empty(DeviceLinks.For(d with { Template = "patch-panel" }, null).Entries);
-        Assert.Equal([AccessProtocol.SSH, AccessProtocol.HTTPS], DeviceLinks.For(d with { Ip = "192.0.2.1" }, null).Entries.Select(c => c.Protocol));
+        Assert.Empty(DeviceLinks.For(d with { Template = "patch-panel" }, new()).Entries);
+        Assert.Empty(DeviceLinks.For(d with { Ip = "192.0.2.1" }, new()).Entries);
         var custom = d with
         {
             Connections = [
@@ -114,7 +114,7 @@ public class DeviceLinksTests
         Assert.Equal("http://192.0.2.5:3000/ui", loaded.Connections[0].Destination("192.0.2.5"));
         Assert.Equal("http://media.example:9090/", loaded.Connections[1].Destination("192.0.2.5"));
         var empty = saved.Run(Edits.Node(loaded, loaded with { Connections = [] })!);
-        Assert.Empty(DeviceLinks.For((DeviceNode)ProjectJson.Deserialize(ProjectJson.Serialize(empty)).Find("pc")!, null).Entries);
+        Assert.Empty(DeviceLinks.For((DeviceNode)ProjectJson.Deserialize(ProjectJson.Serialize(empty)).Find("pc")!, new()).Entries);
     }
 
     [Theory]
@@ -150,7 +150,7 @@ public class DeviceLinksTests
     [InlineData("host%0d%0a")]
     public void Invalid_destinations_never_generate_files_or_links(string host)
     {
-        var links = DeviceLinks.For(new DeviceNode { Id = "dev", Ip = host }, null);
+        var links = DeviceLinks.For(new DeviceNode { Id = "dev", Ip = host, Connections = [new() { Protocol = AccessProtocol.SSH }] }, new());
         Assert.False(links.Any);
         Assert.Null(DeviceLinks.RdpFile(host + ":3389"));
     }
@@ -168,5 +168,57 @@ public class DeviceLinksTests
         AssertRejected(new() { Protocol = AccessProtocol.SSH, Username = "user:password" });
         AssertRejected(new() { Protocol = AccessProtocol.HTTP, Path = "//other.example" });
         AssertRejected(new() { Protocol = AccessProtocol.HTTPS, Path = @"/\other.example" });
+    }
+
+    [Theory]
+    [InlineData("10.0.0.5/24", "10.0.0.5")]
+    [InlineData("10.0.0.5:8123", "10.0.0.5")]
+    [InlineData("[fd00::5]:80", "[fd00::5]")]
+    [InlineData("DHCP", null)]
+    public void Parses_ip_fields_without_guessing_services(string ip, string? expected)
+    {
+        var links = DeviceLinks.For(new DeviceNode { Id = "dev", Ip = ip }, new());
+        Assert.Equal(expected, links.Address);
+        Assert.False(links.Any);
+        Assert.Empty(links.Entries);
+    }
+
+    [Fact]
+    public void Falls_back_to_local_then_public_names()
+    {
+        var meta = new Meta { LocalDomain = "lan", Domain = "example.org" };
+        var d = new DeviceNode { Id = "dev", Ip = "DHCP", Internal = "pc", Host = "remote" };
+        Assert.Equal("pc.lan", DeviceLinks.For(d, meta).Address);
+        Assert.Equal("remote.example.org", DeviceLinks.For(d with { Internal = null }, meta).Address);
+        Assert.Equal("remote.example.net", DeviceLinks.For(d with { Internal = null, Host = "remote.example.net." }, meta).Address);
+    }
+
+    [Fact]
+    public void Copy_uses_validated_destinations()
+    {
+        var ssh = new DeviceConnection { Protocol = AccessProtocol.SSH, Username = "demo", Port = 2222 };
+        Assert.Equal("ssh -p 2222 demo@2001:db8::1", ssh.CopyText("2001:db8::1"));
+        Assert.Null(ssh.CopyText("-option"));
+        Assert.Equal("https://host/", ssh.ChangeType(AccessProtocol.HTTPS).CopyText("host"));
+    }
+
+    [Theory]
+    [InlineData("SSH")]
+    [InlineData("HTTP")]
+    [InlineData("HTTPS")]
+    [InlineData("VNC")]
+    [InlineData("RDP")]
+    [InlineData("Telnet")]
+    public void Protocols_round_trip_as_lowercase(string name)
+    {
+        var project = TestData.Small();
+        var d = (DeviceNode)project.Find("pc")!;
+        var c = new DeviceConnection { Protocol = Enum.Parse<AccessProtocol>(name) };
+        var edited = project.Run(Edits.Node(d, d with { Connections = [c] })!);
+        var json = ProjectJson.Serialize(edited);
+        var lower = name.ToLowerInvariant();
+        Assert.Contains($"\"{lower}\"", json);
+        var saved = ProjectJson.Deserialize(json);
+        Assert.Equal(c, ((DeviceNode)saved.Find("pc")!).Connections!.Single());
     }
 }

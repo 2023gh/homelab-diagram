@@ -45,6 +45,23 @@
             "string",
             "null"
           ]
+        },
+        "otherDomains": {
+          "description": "More public domains, for hosts that aren't under Domain, e.g. a DynDNS name. Hidden in redacted output too.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "localDomain": {
+          "description": "What local names end with, e.g. \"lan\" or \"home.example.com\"; null = \"internal\".",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
@@ -117,6 +134,10 @@
           },
           "overlay": {
             "description": "An overlay network (Tailscale, ZeroTier, another mesh VPN): devices and items are its members (their overlays) instead of reaching it by cable, and show a dot in its colour.",
+            "type": "boolean"
+          },
+          "dhcp": {
+            "description": "A DHCP server hands out addresses in this network; the network table says so. Missing: not stated.",
             "type": "boolean"
           }
         },
@@ -339,7 +360,7 @@
                 ]
               },
               "connections": {
-                "description": "Ordered device access actions. Omitting the list enables SSH and HTTPS on addressed devices. An empty list disables the defaults.",
+                "description": "Optional shortcuts to services on this device, in display order.",
                 "type": [
                   "array",
                   "null"
@@ -349,12 +370,12 @@
                   "properties": {
                     "protocol": {
                       "enum": [
-                        "SSH",
-                        "HTTPS",
-                        "HTTP",
-                        "RDP",
-                        "VNC",
-                        "Telnet"
+                        "ssh",
+                        "https",
+                        "http",
+                        "rdp",
+                        "vnc",
+                        "telnet"
                       ]
                     },
                     "name": {
@@ -394,20 +415,25 @@
                 }
               },
               "ip": {
+                "description": "The address alone (\"192.168.1.10\"); with dhcp a reserved or known one, or missing.",
                 "type": [
                   "string",
                   "null"
                 ]
               },
+              "dhcp": {
+                "description": "Gets its address by DHCP: the card shows \"DHCP\", after the IP when there is one.",
+                "type": "boolean"
+              },
               "host": {
-                "description": "Public hostname part, shown as host.domain in blue.",
+                "description": "Public hostname part, shown as host.domain in blue. With a dot at the end it is a full name, shown as it is (\"router.dyndns.org.\").",
                 "type": [
                   "string",
                   "null"
                 ]
               },
               "internal": {
-                "description": "Local DNS name, shown as name.internal.",
+                "description": "Local DNS name, shown as name.internal, or the project's meta.localDomain instead of internal.",
                 "type": [
                   "string",
                   "null"
@@ -538,6 +564,13 @@
                 "items": {
                   "type": "object",
                   "properties": {
+                    "id": {
+                      "description": "Key of the project's SSID (Ssids) this device broadcasts. Name, redacted name and networks are that one's, copied here so everything that reads a device's SSIDs (older versions too) finds them. An entry without a key (an older file, an import) gets one, and its SSID a place in the project's list (ProjectSsids.Sync).",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "name": {
                       "type": "string"
                     },
@@ -585,7 +618,7 @@
                 }
               },
               "hide": {
-                "description": "Sections of the panel this kind of device doesn't need, hidden until \"Show all options\" (set by its template; a section that holds something always shows): model, address, ports, wifi, hardware, services, members, items (what runs inside it). Missing: the template's list. Nothing is forbidden: the card can still hold all of it.",
+                "description": "Sections of the panel this kind of device doesn't need, hidden until \"Show all options\" (set by its template; a section that holds something always shows): model, address, connections, ports, wifi, hardware, services, members, items (what runs inside it). Missing: the template's list. Nothing is forbidden: the card can still hold all of it.",
                 "type": [
                   "array",
                   "null"
@@ -876,6 +909,10 @@
                   "string",
                   "null"
                 ]
+              },
+              "dhcp": {
+                "description": "Gets its address by DHCP: the card shows \"DHCP\", after the IP when there is one.",
+                "type": "boolean"
               },
               "vlan": {
                 "type": [
@@ -1877,6 +1914,49 @@
           "id",
           "name",
           "svg"
+        ]
+      }
+    },
+    "ssids": {
+      "description": "The Wi-Fi names of the project, each with its network. A device broadcasts the ones whose keys are in its ssids, and takes everything about them from here.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "description": "An SSID of the project (Ssids), broadcast by any number of devices.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Key, named by a device's SSID in Id.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "redactedName": {
+            "description": "Shown instead of Name in redacted output.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vlan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vlans": {
+            "description": "PPSK: one SSID, the password picks the VLAN.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id"
         ]
       }
     },

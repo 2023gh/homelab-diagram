@@ -83,11 +83,11 @@ public static partial class McpTools
             {"type":"object","properties":{
               "name":{"type":"string","minLength":1,"description":"Its name, usually the hostname (shown in the card's tab)."},
               "template":{"type":"string","description":"A device template id: isp, firewall, cloud, switch, ap, server, nas, sbc, cluster, workstation, client, kvm, iot, device, ups, pdu; or internet for the internet cloud."},
-              "ip":{"type":"string","description":"Its address (192.168.1.10)."},
+              "ip":{"type":"string","description":"Its address (192.168.1.10). DHCP: it gets one by DHCP (the property dhcp)."},
               "network":{"type":"string","description":"Its network: key, name or VLAN number."},
               "connected_to":{"type":"string","description":"Id of the device it hangs off: switch, access point, router, the internet node (for the ISP box), a UPS, or the host it has a tunnel to."},
               "medium":{"type":"string","description":"How it reaches connected_to: ethernet (a cable), wifi, vpn (a tunnel; a member of an overlay network), powerline, bluetooth, zigbee or another radio, usb or serial (a console cable). Default: Wi-Fi from an access point and from a box with SSIDs to a phone or client, a tunnel to or from a cloud host, else a cable. Without connected_to, wifi links it from the access point that sends its network."},
-              "props":{"type":"object","additionalProperties":true,"description":"More properties as in the project file: model, os, type, icons, vlan, trunk, ports, showPortRow, portRows (2 = the port row in two rows, as on a 24- or 48-port switch), portOrder (with two rows: columns = 1 above 2, the default; rows = the first half on top), hardware, services, serviceColumns (1–4: services side by side; 1 = one below the other; default up to 3), ssids, overlays, members, host, internal, config, url, notes, tags, fields. Never id, kind, parent, x or y."}
+              "props":{"type":"object","additionalProperties":true,"description":"More properties as in the project file: model, os, type, icons, vlan, trunk, ports, showPortRow, portRows (2 = the port row in two rows, as on a 24- or 48-port switch), portOrder (with two rows: columns = 1 above 2, the default; rows = the first half on top), hardware, services, serviceColumns (1–4: services side by side; 1 = one below the other; default up to 3), ssids, overlays, members, dhcp, host (photos = photos.<domain>; end a full name with a dot), internal, config, connections (ordered device shortcuts with protocol ssh, https, http, rdp, vnc or telnet and optional name, host, port, username for ssh or path for web), url, notes, tags, fields. Never id, kind, parent, x or y."}
             },"required":["name"],"additionalProperties":false}
             """),
 
@@ -101,6 +101,7 @@ public static partial class McpTools
                 "id":{"type":"string","description":"The row's key, for other rows' parent."},
                 "name":{"type":"string"},
                 "ip":{"type":"string"},
+                "dhcp":{"type":"boolean","description":"Gets its address by DHCP; with an ip: a reserved one."},
                 "mac":{"type":"string"},
                 "parent":{"type":"string","description":"Upstream device, or the host it runs on: another row's id or name, or a card's id or name."},
                 "medium":{"type":"string","description":"ethernet, wifi, vpn, powerline, bluetooth, zigbee or another radio; virtual or none = runs inside parent."},
@@ -135,12 +136,12 @@ public static partial class McpTools
 
         Changer("update_node", "Change a card",
             """
-            Changes a node's properties, as in the project file (name, ip, model, os, vlan, trunk, ports, services, hardware, ssids, rows, overlays, members, icons, a pool's disks and use in pool, url, notes, tags, fields…). Each key in props replaces the old value: a list or object is replaced whole, so send every port, service, row or the whole pool (read them with get_node first); null removes a property. serviceColumns (1–4) sets how many columns a device's services are drawn in (1: one below the other; null: up to 3); their order is the order of the services list. Ports that disappear take their cables with them. template changes what it is, as the editor's Type does (name, addresses, ports, cables and children stay). Moving it elsewhere is move_node.
+            Changes a node's properties, as in the project file (name, ip, model, os, vlan, trunk, ports, connections, services, hardware, ssids, rows, overlays, members, icons, a pool's disks and use in pool, url, notes, tags, fields…). Each key in props replaces the old value: a list or object is replaced whole, so send every port, service, row or the whole pool (read them with get_node first); null removes a property. serviceColumns (1–4) sets how many columns a device's services are drawn in (1: one below the other; null: up to 3); their order is the order of the services list. Ports that disappear take their cables with them. template changes what it is, as the editor's Type does (name, addresses, ports, cables and children stay). Moving it elsewhere is move_node.
             """,
             """
             {"type":"object","properties":{
               "id":{"type":"string"},
-              "props":{"type":"object","additionalProperties":true,"description":"Properties to set; null removes one. Never id, kind, parent, x or y."},
+              "props":{"type":"object","additionalProperties":true,"description":"Properties to set; null removes one. Device connections replaces the entire ordered array of shortcuts (protocol ssh, https, http, rdp, vnc or telnet; optional name, host, port, username for ssh or path for web). Never id, kind, parent, x or y."},
               "template":{"type":"string","description":"A template id of the same kind (device, item, area) from list_templates."}
             },"required":["id"],"additionalProperties":false}
             """),
@@ -177,7 +178,8 @@ public static partial class McpTools
               "tag":{"type":"string","description":"Text before the name for a network that isn't a VLAN (WireGuard, tailnet)."},
               "color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},
               "note":{"type":"string","description":"One-line policy for the network table (trusted; no internet; guests only)."},
-              "overlay":{"type":"boolean"}
+              "overlay":{"type":"boolean"},
+              "dhcp":{"type":"boolean","description":"A DHCP server hands out addresses in it."}
             },"additionalProperties":false}
             """),
 
@@ -242,7 +244,7 @@ public static partial class McpTools
 
         Changer("apply_commands", "Run editor commands",
             $$$"""
-            Runs editor commands as one undo step, all or nothing: for what the other tools don't cover, such as ports, link details, project settings and layers. Each command is an object with op and that command's fields (camelCase; props are merge patches as in update_node). Ops: {{{string.Join(", ", AllowedOps)}}}. Examples: {{{string.Join(" ", CommandExamples)}}}
+            Runs editor commands as one undo step, all or nothing: for what the other tools don't cover, such as ports, link details, project settings and layers. Each command is an object with op and that command's fields (camelCase; props as in update_node). Ops: {{{string.Join(", ", AllowedOps)}}}. Examples: {{{string.Join(" ", CommandExamples)}}}
             """,
             $$$"""
             {"type":"object","properties":{

@@ -93,6 +93,9 @@
   <data name="1.6× is sharp on most screens." xml:space="preserve">
     <value>1.6× hiển thị sắc nét trên hầu hết các màn hình.</value>
   </data>
+  <data name="12 passive jacks. Each column pairs the switch side (S) above the device side (D)." xml:space="preserve">
+    <value>12 giắc cắm thụ động. Mỗi cột ghép phía switch (S) ở trên với phía thiết bị (D) ở dưới.</value>
+  </data>
   <data name="50 Mbit/s" xml:space="preserve">
     <value>50 Mbit/s</value>
   </data>
@@ -192,6 +195,9 @@
   <data name="Add SSID" xml:space="preserve">
     <value>Thêm SSID</value>
   </data>
+  <data name="Add SSIDs" xml:space="preserve">
+    <value>Thêm SSID</value>
+  </data>
   <data name="Add a cable to the bond" xml:space="preserve">
     <value>Thêm một cáp vào bond</value>
   </data>
@@ -203,6 +209,9 @@
   </data>
   <data name="Add a device first: a zone goes inside a device." xml:space="preserve">
     <value>Hãy thêm thiết bị trước: vùng nằm bên trong một thiết bị.</value>
+  </data>
+  <data name="Add a domain, then Enter" xml:space="preserve">
+    <value>Thêm tên miền, rồi nhấn Enter</value>
   </data>
   <data name="Add a link first" xml:space="preserve">
     <value>Hãy thêm liên kết trước</value>
@@ -525,6 +534,9 @@
   <data name="Autosave on" xml:space="preserve">
     <value>Tự động lưu đang bật</value>
   </data>
+  <data name="Autosave paused" xml:space="preserve">
+    <value>Tự động lưu đang tạm dừng</value>
+  </data>
   <data name="Autosaved {0}" xml:space="preserve">
     <value>Đã tự động lưu {0}</value>
   </data>
@@ -563,6 +575,12 @@
   </data>
   <data name="Bring to front" xml:space="preserve">
     <value>Đưa lên trước</value>
+  </data>
+  <data name="Broadcast by {0}" xml:space="preserve">
+    <value>Được phát bởi {0}</value>
+  </data>
+  <data name="Broadcasts" xml:space="preserve">
+    <value>Phát các SSID</value>
   </data>
   <data name="Broken references, duplicate IPs and IPs outside their subnet" xml:space="preserve">
     <value>Tham chiếu hỏng, IP trùng lặp và IP nằm ngoài subnet của chúng</value>
@@ -843,11 +861,20 @@
   <data name="Credentials in" xml:space="preserve">
     <value>Thông tin đăng nhập ở</value>
   </data>
+  <data name="Custom jack colour" xml:space="preserve">
+    <value>Màu giắc cắm tùy chỉnh</value>
+  </data>
   <data name="Custom value for {0}" xml:space="preserve">
     <value>Giá trị tùy chỉnh cho {0}</value>
   </data>
+  <data name="Custom · whole jack" xml:space="preserve">
+    <value>Tùy chỉnh · toàn bộ giắc cắm</value>
+  </data>
   <data name="Custom…" xml:space="preserve">
     <value>Tùy chỉnh…</value>
+  </data>
+  <data name="DHCP" xml:space="preserve">
+    <value>DHCP</value>
   </data>
   <data name="DNS ad blocker" xml:space="preserve">
     <value>Trình chặn quảng cáo DNS</value>
@@ -963,6 +990,12 @@
   <data name="Deleted {0} ports." xml:space="preserve">
     <value>Đã xóa {0} cổng.</value>
   </data>
+  <data name="Deleted {0}, also from 1 device." xml:space="preserve">
+    <value>Đã xóa {0}, cả trên 1 thiết bị.</value>
+  </data>
+  <data name="Deleted {0}, also from {1} devices." xml:space="preserve">
+    <value>Đã xóa {0}, cả trên {1} thiết bị.</value>
+  </data>
   <data name="Deleted {0}." xml:space="preserve">
     <value>Đã xóa {0}.</value>
   </data>
@@ -1020,6 +1053,9 @@
   <data name="Discard changes" xml:space="preserve">
     <value>Hủy các thay đổi</value>
   </data>
+  <data name="Discard it" xml:space="preserve">
+    <value>Hủy bỏ</value>
+  </data>
   <data name="Disconnect" xml:space="preserve">
     <value>Ngắt kết nối</value>
   </data>
@@ -1053,6 +1089,9 @@
   <data name="Doesn't match the filter any more. It stays here until you change the filter, sort the table or leave the inventory." xml:space="preserve">
     <value>Không còn khớp với bộ lọc nữa. Nó vẫn ở đây cho đến khi bạn thay đổi bộ lọc, sắp xếp bảng hoặc rời khỏi Inventory.</value>
   </data>
+  <data name="Domain of the public host" xml:space="preserve">
+    <value>Tên miền của máy chủ công khai</value>
+  </data>
   <data name="Done" xml:space="preserve">
     <value>Xong</value>
   </data>
@@ -1072,6 +1111,9 @@
     <value>Nhấp đúp hoặc nhấn Enter để thay đổi một ô, Tab để chuyển tiếp. Đánh dấu các hàng để xóa hoặc thay đổi chúng cùng lúc. Esc để ngừng chỉnh sửa.</value>
   </data>
   <data name="Download" xml:space="preserve">
+    <value>Tải xuống</value>
+  </data>
+  <data name="Download it" xml:space="preserve">
     <value>Tải xuống</value>
   </data>
   <data name="Download the file format (JSON Schema)" xml:space="preserve">
@@ -1124,6 +1166,12 @@
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Sửa</value>
+  </data>
+  <data name="Edit SSID" xml:space="preserve">
+    <value>Sửa SSID</value>
+  </data>
+  <data name="Edit SSIDs" xml:space="preserve">
+    <value>Sửa SSID</value>
   </data>
   <data name="Edit label" xml:space="preserve">
     <value>Sửa nhãn</value>
@@ -1287,6 +1335,9 @@
   <data name="File" xml:space="preserve">
     <value>File</value>
   </data>
+  <data name="Fill in the IP address too if it is reserved or known." xml:space="preserve">
+    <value>Điền cả địa chỉ IP nếu nó được đặt trước hoặc đã biết.</value>
+  </data>
   <data name="Filter" xml:space="preserve">
     <value>Lọc</value>
   </data>
@@ -1383,6 +1434,9 @@
   <data name="Generic" xml:space="preserve">
     <value>Chung</value>
   </data>
+  <data name="Gets its address by DHCP" xml:space="preserve">
+    <value>Nhận địa chỉ qua DHCP</value>
+  </data>
   <data name="Give it a name first." xml:space="preserve">
     <value>Hãy đặt tên cho nó trước.</value>
   </data>
@@ -1415,6 +1469,9 @@
   </data>
   <data name="Hardware tile border" xml:space="preserve">
     <value>Viền ô phần cứng</value>
+  </data>
+  <data name="Has a DHCP server" xml:space="preserve">
+    <value>Có máy chủ DHCP</value>
   </data>
   <data name="Height" xml:space="preserve">
     <value>Chiều cao</value>
@@ -1524,6 +1581,9 @@
   <data name="Imported {0}: {1} updated, {2} added." xml:space="preserve">
     <value>Đã nhập {0}: {1} đã cập nhật, {2} đã thêm.</value>
   </data>
+  <data name="In one jack, drag the upper half for the front and the lower half for the rear." xml:space="preserve">
+    <value>Trong cùng một giắc cắm, kéo nửa trên để nối mặt trước và nửa dưới để nối mặt sau.</value>
+  </data>
   <data name="In this diagram" xml:space="preserve">
     <value>Trong sơ đồ này</value>
   </data>
@@ -1607,6 +1667,9 @@
   </data>
   <data name="Its look comes from its link type: change it in the Project tab under Link types." xml:space="preserve">
     <value>Kiểu dáng của nó lấy từ loại liên kết: hãy thay đổi trong tab Dự án, mục Loại liên kết.</value>
+  </data>
+  <data name="Jack colours" xml:space="preserve">
+    <value>Màu giắc cắm</value>
   </data>
   <data name="KVM" xml:space="preserve">
     <value>KVM</value>
@@ -1726,7 +1789,7 @@
     <value>Giống như switch 24 hoặc 48 cổng</value>
   </data>
   <data name="Like a switch: jacks with network ticks" xml:space="preserve">
-    <value>Giống một switch: các giắc cắm với dấu chọn mạng</value>
+    <value>Giống một switch: các giắc cắm có vạch màu mạng</value>
   </data>
   <data name="Like an RJ45 port." xml:space="preserve">
     <value>Giống như cổng RJ45.</value>
@@ -1794,8 +1857,14 @@
   <data name="Loading the icon list…" xml:space="preserve">
     <value>Đang tải danh sách biểu tượng…</value>
   </data>
+  <data name="Local domain" xml:space="preserve">
+    <value>Tên miền cục bộ</value>
+  </data>
   <data name="Local name" xml:space="preserve">
     <value>Tên cục bộ</value>
+  </data>
+  <data name="Local names are shown as {0}." xml:space="preserve">
+    <value>Tên cục bộ được hiển thị dưới dạng {0}.</value>
   </data>
   <data name="Location" xml:space="preserve">
     <value>Vị trí</value>
@@ -2037,6 +2106,9 @@
   <data name="New port" xml:space="preserve">
     <value>Cổng mới</value>
   </data>
+  <data name="No SSIDs yet. Add your Wi-Fi names in the Networks tab, each with its network, then tick here what this device broadcasts." xml:space="preserve">
+    <value>Chưa có SSID nào. Hãy thêm các tên Wi-Fi của bạn trong tab Mạng, mỗi tên kèm mạng của nó, rồi đánh dấu ở đây những SSID mà thiết bị này phát.</value>
+  </data>
   <data name="No device found for these ports, kept the text under the jack: {0}" xml:space="preserve">
     <value>Không tìm thấy thiết bị cho các cổng này, đã giữ chữ dưới giắc cắm: {0}</value>
   </data>
@@ -2099,6 +2171,9 @@
   </data>
   <data name="None" xml:space="preserve">
     <value>Không có</value>
+  </data>
+  <data name="None: the name is complete" xml:space="preserve">
+    <value>Không có: tên đã đầy đủ</value>
   </data>
   <data name="Normal (48 px, like RJ45)" xml:space="preserve">
     <value>Bình thường (48 px, giống RJ45)</value>
@@ -2289,6 +2364,9 @@
   <data name="Other links" xml:space="preserve">
     <value>Các liên kết khác</value>
   </data>
+  <data name="Other public domains" xml:space="preserve">
+    <value>Tên miền công khai khác</value>
+  </data>
   <data name="Outline" xml:space="preserve">
     <value>Viền</value>
   </data>
@@ -2333,6 +2411,9 @@
   </data>
   <data name="Paste here" xml:space="preserve">
     <value>Dán ở đây</value>
+  </data>
+  <data name="Patch panel" xml:space="preserve">
+    <value>Patch panel</value>
   </data>
   <data name="Phone / client" xml:space="preserve">
     <value>Điện thoại / máy khách</value>
@@ -2392,7 +2473,7 @@
     <value>Các chuyển tiếp cổng được giữ trong ghi chú "Open to the internet", vì tên mà chúng trỏ tới khớp với nhiều mục: {0}.</value>
   </data>
   <data name="Port network ticks" xml:space="preserve">
-    <value>Dấu chọn mạng của cổng</value>
+    <value>Vạch màu mạng của cổng</value>
   </data>
   <data name="Port opening" xml:space="preserve">
     <value>Lỗ mở cổng</value>
@@ -2582,6 +2663,9 @@
   </data>
   <data name="Remove corner" xml:space="preserve">
     <value>Loại bỏ góc</value>
+  </data>
+  <data name="Remove domain {0}" xml:space="preserve">
+    <value>Xóa tên miền {0}</value>
   </data>
   <data name="Remove field {0}" xml:space="preserve">
     <value>Loại bỏ trường {0}</value>
@@ -2862,6 +2946,9 @@
   <data name="Set bond speed" xml:space="preserve">
     <value>Đặt tốc độ bond</value>
   </data>
+  <data name="Set custom colours on the S ports. Cable colours always follow the network." xml:space="preserve">
+    <value>Đặt màu tùy chỉnh trên các cổng S. Màu cáp luôn theo mạng.</value>
+  </data>
   <data name="Set network…" xml:space="preserve">
     <value>Đặt mạng…</value>
   </data>
@@ -2955,14 +3042,11 @@
   <data name="Shown as host.your-domain" xml:space="preserve">
     <value>Hiển thị dưới dạng host.your-domain</value>
   </data>
-  <data name="Shown as host.your-domain in blue" xml:space="preserve">
-    <value>Hiển thị dưới dạng host.your-domain màu xanh dương</value>
+  <data name="Shown as {0}" xml:space="preserve">
+    <value>Hiển thị dưới dạng {0}</value>
   </data>
-  <data name="Shown as name.internal" xml:space="preserve">
-    <value>Hiển thị dưới dạng name.internal</value>
-  </data>
-  <data name="Shown as name.internal when there is no public host" xml:space="preserve">
-    <value>Hiển thị dưới dạng name.internal khi không có máy chủ công khai</value>
+  <data name="Shown as {0} when there is no public host" xml:space="preserve">
+    <value>Hiển thị dưới dạng {0} khi không có máy chủ công khai</value>
   </data>
   <data name="Shown before the ID, e.g. CT 149. A type from the list also brings its icon, unless you picked one." xml:space="preserve">
     <value>Hiển thị trước ID, ví dụ CT 149. Một loại từ danh sách cũng mang theo biểu tượng của nó, trừ khi bạn đã tự chọn một biểu tượng.</value>
@@ -2976,11 +3060,17 @@
   <data name="Shown in the Kind menus, the legend and Layers" xml:space="preserve">
     <value>Hiển thị trong các menu Loại, chú thích và Các lớp</value>
   </data>
+  <data name="Shown in the network table. Devices say in their own panel whether they use it." xml:space="preserve">
+    <value>Hiển thị trong bảng mạng. Việc thiết bị có dùng DHCP hay không được đặt trong bảng điều khiển của từng thiết bị.</value>
+  </data>
   <data name="Shown in the tab, e.g. Proxmox cluster, k3s" xml:space="preserve">
     <value>Hiển thị trong tab, ví dụ Proxmox cluster, k3s</value>
   </data>
   <data name="Shown in the tab, e.g. switch, server" xml:space="preserve">
     <value>Hiển thị trong tab, ví dụ switch, server</value>
+  </data>
+  <data name="Shown on the card. Names and networks are edited in the Networks tab, for all devices at once." xml:space="preserve">
+    <value>Hiển thị trên thẻ. Tên và mạng được sửa trong tab Mạng, cho mọi thiết bị cùng lúc.</value>
   </data>
   <data name="Shown when there is no public host" xml:space="preserve">
     <value>Hiển thị khi không có máy chủ công khai</value>
@@ -3030,8 +3120,14 @@
   <data name="Split bond" xml:space="preserve">
     <value>Tách bond</value>
   </data>
+  <data name="Split front and rear into two rows" xml:space="preserve">
+    <value>Tách mặt trước và mặt sau thành hai hàng</value>
+  </data>
   <data name="Split into {0} cables." xml:space="preserve">
     <value>Đã tách thành {0} cáp.</value>
+  </data>
+  <data name="Split · custom front, VLAN rear" xml:space="preserve">
+    <value>Tách đôi · mặt trước tùy chỉnh, mặt sau theo VLAN</value>
   </data>
   <data name="Start a new, empty diagram" xml:space="preserve">
     <value>Bắt đầu một sơ đồ mới, trống</value>
@@ -3147,9 +3243,6 @@
   <data name="The SSID {1} on {0} uses the network “{2}”, which doesn't exist" xml:space="preserve">
     <value>SSID {1} trên {0} dùng mạng “{2}”, mạng này không tồn tại</value>
   </data>
-  <data name="The Wi-Fi names (SSIDs) this device broadcasts, each with its network. Shown on the card; redacted exports hide the names." xml:space="preserve">
-    <value>Các tên Wi-Fi (SSID) mà thiết bị này phát, mỗi tên kèm mạng của nó. Hiển thị trên thẻ; các bản xuất đã che thông tin ẩn các tên này.</value>
-  </data>
   <data name="The bond has one route: drag a stretch or corner of any of its cables to move them all, or right-click it to add a bend. Drag the ring or its label to move them along the bundle. Where a card shows its port row, drag a cable's end to another port (onto another card it leaves the bond); elsewhere the bond meets the card at one point, which you drag along the card." xml:space="preserve">
     <value>Bond có một tuyến duy nhất: kéo một đoạn hoặc góc của bất kỳ cáp nào của nó để di chuyển tất cả, hoặc nhấp chuột phải vào nó để thêm điểm gập. Kéo vòng tròn hoặc nhãn của nó để di chuyển chúng dọc theo bó cáp. Nơi một thẻ hiển thị hàng cổng của nó, hãy kéo đầu cáp tới một cổng khác (sang một thẻ khác thì nó rời khỏi bond); ở nơi khác, bond gặp thẻ tại một điểm, và bạn kéo điểm đó dọc theo thẻ.</value>
   </data>
@@ -3173,6 +3266,9 @@
   </data>
   <data name="The diagram" xml:space="preserve">
     <value>Sơ đồ</value>
+  </data>
+  <data name="The diagram autosaved in this browser can't be opened: {0}. It is still stored, and autosave is paused so that nothing overwrites it. Autosave starts again once you download or discard it." xml:space="preserve">
+    <value>Không mở được sơ đồ đã tự động lưu trong trình duyệt này: {0}. Sơ đồ vẫn còn được lưu, và tự động lưu đang tạm dừng để không có gì ghi đè lên nó. Tự động lưu sẽ hoạt động lại sau khi bạn tải xuống hoặc hủy bỏ nó.</value>
   </data>
   <data name="The editor reloads; your diagram is kept. Texts you typed are not translated." xml:space="preserve">
     <value>Trình soạn thảo tải lại; sơ đồ của bạn được giữ nguyên. Các chữ bạn đã nhập không được dịch.</value>
@@ -3294,6 +3390,9 @@
   <data name="This diagram has changes that are not saved to a file. {0} replaces it. Your browser keeps only the latest diagram." xml:space="preserve">
     <value>Sơ đồ này có các thay đổi chưa được lưu vào file. {0} sẽ thay thế nó. Trình duyệt của bạn chỉ giữ sơ đồ mới nhất.</value>
   </data>
+  <data name="This doesn't look like an IP address." xml:space="preserve">
+    <value>Đây có vẻ không phải là địa chỉ IP.</value>
+  </data>
   <data name="This file is not an image the editor can read." xml:space="preserve">
     <value>File này không phải là hình ảnh mà trình chỉnh sửa có thể đọc.</value>
   </data>
@@ -3348,6 +3447,9 @@
   <data name="To device" xml:space="preserve">
     <value>Tới thiết bị</value>
   </data>
+  <data name="To pick for a public host. Hidden in redacted exports like your domain." xml:space="preserve">
+    <value>Để chọn cho máy chủ công khai. Bị ẩn trong các bản xuất đã che thông tin như tên miền của bạn.</value>
+  </data>
   <data name="To port" xml:space="preserve">
     <value>Tới cổng</value>
   </data>
@@ -3386,6 +3488,9 @@
   </data>
   <data name="Type" xml:space="preserve">
     <value>Loại</value>
+  </data>
+  <data name="Type DHCP as the IP to switch it on, or use the switch in the panel." xml:space="preserve">
+    <value>Nhập DHCP vào ô IP để bật, hoặc dùng công tắc trong bảng điều khiển.</value>
   </data>
   <data name="UPS" xml:space="preserve">
     <value>UPS</value>
@@ -3459,6 +3564,9 @@
   <data name="Use network" xml:space="preserve">
     <value>Dùng mạng</value>
   </data>
+  <data name="Use network colour" xml:space="preserve">
+    <value>Dùng màu của mạng</value>
+  </data>
   <data name="Use {0} for all of them" xml:space="preserve">
     <value>Dùng {0} cho tất cả chúng</value>
   </data>
@@ -3473,6 +3581,9 @@
   </data>
   <data name="Uses each SSID's redacted name" xml:space="preserve">
     <value>Dùng tên đã che của từng SSID</value>
+  </data>
+  <data name="VLAN" xml:space="preserve">
+    <value>VLAN</value>
   </data>
   <data name="VLAN '{0}' exists" xml:space="preserve">
     <value>VLAN '{0}' đã tồn tại</value>
@@ -3516,6 +3627,9 @@
   <data name="Which row new files and Arrange put it in, and which links it suggests: power from a UPS, Wi-Fi from an access point. Type sets it; a text of your own is arranged as Other." xml:space="preserve">
     <value>Hàng nào mà các file mới và Arrange đặt nó vào, và các liên kết nó gợi ý: điện từ một UPS, Wi-Fi từ một điểm truy cập. Loại quyết định điều này; một chữ tùy ý của bạn được sắp xếp dưới dạng Khác.</value>
   </data>
+  <data name="Why?" xml:space="preserve">
+    <value>Tại sao?</value>
+  </data>
   <data name="Wi-Fi" xml:space="preserve">
     <value>Wi-Fi</value>
   </data>
@@ -3552,11 +3666,17 @@
   <data name="Write the network part like {0}" xml:space="preserve">
     <value>Viết phần mạng như {0}</value>
   </data>
+  <data name="Your Wi-Fi names, each with its network. Tick them under Wi-Fi on the access points and routers that broadcast them." xml:space="preserve">
+    <value>Các tên Wi-Fi của bạn, mỗi tên kèm mạng của nó. Đánh dấu chúng trong mục Wi-Fi của các điểm truy cập và router phát chúng.</value>
+  </data>
   <data name="Your diagram “{0}” is in the release version. The preview keeps its diagrams separately, so the original stays as it is." xml:space="preserve">
     <value>Sơ đồ “{0}” của bạn nằm trong phiên bản phát hành. Bản xem trước giữ các sơ đồ của nó riêng, nên bản gốc giữ nguyên như vậy.</value>
   </data>
   <data name="Your domain" xml:space="preserve">
     <value>Tên miền của bạn</value>
+  </data>
+  <data name="Your last diagram can't be opened" xml:space="preserve">
+    <value>Không mở được sơ đồ gần nhất của bạn</value>
   </data>
   <data name="Your own kinds of link for what isn't a network cable: HDMI, USB, audio, a fieldbus. Each has its own look, a row in the legend and a switch in Layers." xml:space="preserve">
     <value>Các loại liên kết của riêng bạn cho những gì không phải là cáp mạng: HDMI, USB, âm thanh, fieldbus. Mỗi loại có kiểu dáng riêng, một hàng trong chú thích và một công tắc trong Các lớp.</value>
@@ -3624,8 +3744,14 @@
   <data name="access link, coloured by network" xml:space="preserve">
     <value>liên kết access, tô màu theo mạng</value>
   </data>
+  <data name="address by DHCP" xml:space="preserve">
+    <value>địa chỉ qua DHCP</value>
+  </data>
   <data name="all from the theme" xml:space="preserve">
     <value>tất cả từ theme</value>
+  </data>
+  <data name="an SSID needs a name" xml:space="preserve">
+    <value>SSID cần có tên</value>
   </data>
   <data name="an item's columns must be 1–{0}" xml:space="preserve">
     <value>số cột của một mục phải từ 1 đến {0}</value>
@@ -3662,6 +3788,9 @@
   </data>
   <data name="can't move a node into itself" xml:space="preserve">
     <value>không thể di chuyển một thẻ vào chính nó</value>
+  </data>
+  <data name="cards can't be inside each other: {0}" xml:space="preserve">
+    <value>các thẻ không thể nằm trong nhau: {0}</value>
   </data>
   <data name="configured as pure L2 switch" xml:space="preserve">
     <value>được cấu hình làm switch L2 thuần</value>
@@ -3792,11 +3921,17 @@
   <data name="nightly backup" xml:space="preserve">
     <value>sao lưu hàng đêm</value>
   </data>
+  <data name="no SSID '{0}'" xml:space="preserve">
+    <value>không có SSID '{0}'</value>
+  </data>
   <data name="no VLAN '{0}'" xml:space="preserve">
     <value>không có VLAN '{0}'</value>
   </data>
   <data name="no link type '{0}'" xml:space="preserve">
     <value>không có loại liên kết '{0}'</value>
+  </data>
+  <data name="no longer by DHCP" xml:space="preserve">
+    <value>không còn qua DHCP</value>
   </data>
   <data name="no name, IP or MAC" xml:space="preserve">
     <value>không có tên, IP hoặc MAC</value>
@@ -4002,6 +4137,12 @@
   <data name="tunnel from {0}" xml:space="preserve">
     <value>tunnel từ {0}</value>
   </data>
+  <data name="two links share the key “{0}”" xml:space="preserve">
+    <value>hai liên kết dùng chung key “{0}”</value>
+  </data>
+  <data name="two networks share the key “{0}”" xml:space="preserve">
+    <value>hai mạng dùng chung key “{0}”</value>
+  </data>
   <data name="type must be at most {0} characters (CT, VM, DOCKER, POOL…)" xml:space="preserve">
     <value>loại tối đa {0} ký tự (CT, VM, DOCKER, POOL…)</value>
   </data>
@@ -4031,6 +4172,9 @@
   </data>
   <data name="{0} and {1} more use {2}" xml:space="preserve">
     <value>{0} và {1} mục nữa dùng {2}</value>
+  </data>
+  <data name="{0} broadcasts the SSID “{1}”, which the project doesn't define" xml:space="preserve">
+    <value>{0} phát SSID “{1}” mà dự án không định nghĩa</value>
   </data>
   <data name="{0} cables have no link speed because the old file gives none: set it on each cable in the editor." xml:space="preserve">
     <value>{0} cáp không có tốc độ liên kết vì file cũ không cho biết: hãy đặt nó trên từng cáp trong trình soạn thảo.</value>

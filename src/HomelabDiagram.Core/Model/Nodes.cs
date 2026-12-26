@@ -118,12 +118,16 @@ public sealed record DeviceNode : Node
     public string Type { get; init; } = "device";
     /// <summary>Full model name; null = custom build.</summary>
     public string? Model { get; init; }
-    /// <summary>Ordered device access actions. Omitting the list enables SSH and HTTPS on addressed devices. An empty list disables the defaults.</summary>
+    /// <summary>Optional shortcuts to services on this device, in display order.</summary>
     public ImmutableList<DeviceConnection>? Connections { get; init; }
+    /// <summary>The address alone ("192.168.1.10"); with dhcp a reserved or known one, or missing.</summary>
     public string? Ip { get; init; }
-    /// <summary>Public hostname part, shown as host.domain in blue.</summary>
+    /// <summary>Gets its address by DHCP: the card shows "DHCP", after the IP when there is one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Dhcp { get; init; }
+    /// <summary>Public hostname part, shown as host.domain in blue. With a dot at the end it is a full name, shown as it is ("router.dyndns.org.").</summary>
     public string? Host { get; init; }
-    /// <summary>Local DNS name, shown as name.internal.</summary>
+    /// <summary>Local DNS name, shown as name.internal, or the project's meta.localDomain instead of internal.</summary>
     public string? Internal { get; init; }
     public string? Os { get; init; }
     /// <summary>Optional fourth line, e.g. "configured as pure L2 switch".</summary>
@@ -160,7 +164,7 @@ public sealed record DeviceNode : Node
     public ImmutableList<string>? Members { get; init; }
     /// <summary>
     /// Sections of the panel this kind of device doesn't need, hidden until "Show all options" (set by its template; a section
-    /// that holds something always shows): model, address, ports, wifi, hardware, services, members, items (what runs inside it).
+    /// that holds something always shows): model, address, connections, ports, wifi, hardware, services, members, items (what runs inside it).
     /// Missing: the template's list. Nothing is forbidden: the card can still hold all of it.
     /// </summary>
     public ImmutableList<string>? Hide { get; init; }
@@ -201,6 +205,9 @@ public sealed record ItemNode : Node
     public string? Ref { get; init; }
     /// <summary>Full IP, or ".49" style host part inside a zone.</summary>
     public string? Ip { get; init; }
+    /// <summary>Gets its address by DHCP: the card shows "DHCP", after the IP when there is one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Dhcp { get; init; }
     public string? Vlan { get; init; }
     public ImmutableList<string> Icons { get; init; } = [];
     public string? Note { get; init; }
@@ -355,6 +362,12 @@ public sealed record Service
 
 public sealed record Ssid
 {
+    /// <summary>
+    /// Key of the project's SSID (<see cref="Project.Ssids"/>) this device broadcasts. Name, redacted name and networks are that
+    /// one's, copied here so everything that reads a device's SSIDs (older versions too) finds them. An entry without a key
+    /// (an older file, an import) gets one, and its SSID a place in the project's list (<c>ProjectSsids.Sync</c>).
+    /// </summary>
+    public string? Id { get; init; }
     public string Name { get; init; } = "";
     /// <summary>Shown instead of <see cref="Name"/> in redacted output.</summary>
     public string? RedactedName { get; init; }

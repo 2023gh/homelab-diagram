@@ -138,12 +138,15 @@ public sealed class LayoutCache
     /// itself), the link only in an unredacted export, so editing them (the inventory's tags, bulk edits, locking) doesn't draw
     /// the card again.</summary>
     private static Node Drawn(Node n, RenderOptions o) =>
-        n with { X = null, Y = null, Notes = null, Tags = null, Url = o.Editor || o.Redacted ? null : n.Url, Locked = false };
+        (n is DeviceNode { Connections: not null } d ? d with { Connections = null } : n) with
+        { X = null, Y = null, Notes = null, Tags = null, Url = o.Editor || o.Redacted ? null : n.Url, Locked = false };
 
     private static List<object?> KeyFor(Project p, Node n, RenderOptions o)
     {
         var key = new List<object?> { Drawn(n, o), p.Vlans, p.Icons, p.Meta, p.Redaction, p.Theme, p.ThemeColors, o };
         key.AddRange(p.Descendants(n.Id).Select(d => Drawn(d, o)));
+        // a full public name on one card is hidden in the texts of every card
+        if (o.Redacted) key.Add(string.Join(' ', Redactor.HiddenNames(p)));
         if (n is LegendNode)
         {
             // the automatic legend depends on every link and node, and on what is hidden

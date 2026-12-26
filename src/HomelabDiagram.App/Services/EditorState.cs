@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using HomelabDiagram.Core.Commands;
 using HomelabDiagram.Core.Import;
@@ -15,12 +16,16 @@ public sealed record Selection(IReadOnlySet<string> Nodes, string? Cable)
     public string? Single => Nodes.Count == 1 ? Nodes.First() : null;
 }
 
+// Drafts survive a change of selection, but never enter project files or undo history.
+internal sealed record ConnectionDraft(ImmutableList<DeviceConnection> Entries, int Index, DeviceConnection Entry, string Port);
+
 /// <summary>
 /// The open project: undo history, current layout, selection and the redaction preview.
 /// Every change goes through <see cref="Dispatch"/> (or Preview/Commit for drags).
 /// </summary>
 public sealed class EditorState
 {
+    internal Dictionary<string, ConnectionDraft> ConnectionDrafts { get; } = new();
     private readonly LayoutCache _cache = new();
     private static readonly ConditionalWeakTable<SvgEl, string> Markup = new();
 
@@ -149,7 +154,14 @@ public sealed class EditorState
         LastInfo = null;
         InfoUndoable = false;
         Relayout();
+        AfterLayout();
+    }
+
+    private void AfterLayout()
+    {
         PruneSelection();
+        foreach (var id in ConnectionDrafts.Keys)
+            if (Project.Find(id) is not DeviceNode) ConnectionDrafts.Remove(id);
         Version++;
         ProjectChanged?.Invoke();
         Changed?.Invoke();
@@ -193,16 +205,30 @@ public sealed class EditorState
     public void Undo() => History.Undo();
     public void Redo() => History.Redo();
 
-    /// <summary>Open a project (file, autosave, example): places unplaced nodes, clears history.</summary>
+    /// <summary>Open a project (file, autosave, example): places unplaced nodes, clears history. When it can't be placed or
+    /// drawn this throws, and the project that was open stays as it was, with its undo steps.</summary>
     public void Load(Project p, string? fileName = null)
     {
-        History.Changed -= OnHistoryChanged;
-        History = new History(AutoPlace.Apply(p));
-        History.Changed += OnHistoryChanged;
+        var next = new History(AutoPlace.Apply(p));
+        var before = History;
+        History = next;
+        _cache.Clear();
+        try { Relayout(); }
+        catch
+        {
+            History = before;
+            _cache.Clear();
+            throw;
+        }
+        // only now: the project before keeps its handler until the new one is drawn
+        before.Changed -= OnHistoryChanged;
+        next.Changed += OnHistoryChanged;
+        ConnectionDrafts.Clear();
         FileName = fileName;
         Selection = Selection.Empty;
-        _cache.Clear();
-        OnHistoryChanged();
+        LastInfo = null;
+        InfoUndoable = false;
+        AfterLayout();
     }
 
     /// <summary>Replace the project without an undo step and clear the history (used right after opening a file, e.g. to add downloaded icons).</summary>

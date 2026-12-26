@@ -1,3 +1,6 @@
+@using HomelabDiagram.App.Services
+@inject JsBridge Js
+@inject EditorState State
 @using HomelabDiagram.Core.Model
 
 @if (Links.Web is { } web)
@@ -41,8 +44,22 @@
                 <span>@label</span>
                 <span class="@DetailClass">@(address ?? L["Set a device address or host"].Value)</span>
             </a>
-            <button type="button" class="btn ghost small" aria-label="@L["Edit connection {0}", label]"
-                    @onclick="() => OnEdit.InvokeAsync(index)">@L["Edit"]</button>
+            <div class="button-row">
+                @if (entry.CopyText(Links.Address) is { } text)
+                {
+                    <button type="button" class="btn ghost small" title="@text" aria-label="@L["Copy {0}", text]"
+                            @onclick="() => Copy(text)">@L["Copy"]</button>
+                }
+                <button type="button" class="btn ghost small" aria-label="@L["Edit connection {0}", label]"
+                        @onclick="() => OnEdit.InvokeAsync(index)">@L["Edit"]</button>
+                @if (Links.Entries.Count > 1)
+                {
+                    <button type="button" class="btn ghost small" title="@L["Move up"]" aria-label="@L["Move {0} up", label]"
+                            disabled="@(index == 0)" @onclick="() => OnMove.InvokeAsync((index, -1))">↑</button>
+                    <button type="button" class="btn ghost small" title="@L["Move down"]" aria-label="@L["Move {0} down", label]"
+                            disabled="@(index == Links.Entries.Count - 1)" @onclick="() => OnMove.InvokeAsync((index, 1))">↓</button>
+                }
+            </div>
         </div>
     }
 }
@@ -52,6 +69,14 @@
     [Parameter] public bool Menu { get; set; }
     [Parameter] public EventCallback OnLaunch { get; set; }
     [Parameter] public EventCallback<int> OnEdit { get; set; }
+    [Parameter] public EventCallback<(int Index, int Delta)> OnMove { get; set; }
+
+    private async Task Copy(string text)
+    {
+        if (await Js.Invoke<bool>("clipWrite", text)) State.Notify(L["Copied."]);
+        else State.Fail(L["Could not copy to the clipboard."]);
+    }
+
     private string ActionClass => Menu ? "menu-item" : "access-link";
     private string DetailClass => Menu ? "menu-note access-host" : "access-address";
     private string? Role => Menu ? "menuitem" : null;

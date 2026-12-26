@@ -83,6 +83,11 @@ To add a language:
 
 Untranslated entries fall back to English, so a partial translation works too. Texts users type into their diagram are not translated.
 
+The translations are partly AI-generated, and corrections are welcome. Filling gaps with AI is fine, with two rules:
+
+- **Look at the context.** Check where the text is used in the code before translating it ("Share" is a storage share, not the verb), and use the terms the file already has for the same thing.
+- **Keep existing wording.** Change a translation only when its English text changed or it is clearly wrong.
+
 In code: write `L["English text"]` in components (values as `L["{0} items", n]`), mark texts in static lists with `N("…")`, refuse a change in a command with `Err("{0} has no port {1}", name, port)`, and use `Ctx.L("…")` for built-in texts in the diagram. The names, groups and descriptions of the built-in templates are keys too: the strings test reads them from `builtin.templates.json`.
 
 ## Releases and the preview
@@ -93,6 +98,12 @@ To release a version:
 
 1. Write the release notes in `docs/releases/vX.Y.Z.md`: what changed for users. Merge them into `main`. Without the file, GitHub generates the notes from the merged pull requests. A line that starts with `TODO` stops the release.
 2. **Actions → Release → Run workflow** on `main`. Enter the version without the v (`0.2.1`). Tick **dry run** first if you like: it runs every check and builds the zips, which you can download from the run, but makes no tag, release or deploy. A dry run works on any branch.
+
+To patch the latest release without the new features on `main`:
+
+1. Branch from its tag: `git switch -c release/0.6 v0.6.0`. Add the fixes and the release notes, and push the branch.
+2. Run the Release workflow on that branch (`0.6.1`), a dry run first.
+3. Bring the fixes and the notes to `main`, then delete the branch: the tag keeps its commits.
 
 The workflow checks that the version is `X.Y.Z`, that its tag doesn't exist and that it is higher than the latest tag. It then runs the format check and the tests. It builds `homelab-diagram-vX.Y.Z-web.zip` (the editor as a static site with the version baked in) and the downloads `homelab-diagram-vX.Y.Z-<rid>.zip` for `linux-x64`, `linux-arm64`, `win-x64`, `osx-arm64` and `osx-x64` (the editor with a server of its own, no .NET needed), and creates the GitHub release `vX.Y.Z` on the commit it ran on, with the six zips attached. Finally it deploys Pages, so the new version is at the root a few minutes later.
 

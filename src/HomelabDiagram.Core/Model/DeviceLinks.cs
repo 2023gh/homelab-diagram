@@ -5,7 +5,15 @@ using System.Text.Json.Serialization;
 
 namespace HomelabDiagram.Core.Model;
 
-public enum AccessProtocol { SSH, HTTPS, HTTP, RDP, VNC, Telnet }
+public enum AccessProtocol
+{
+    [JsonStringEnumMemberName("ssh")] SSH,
+    [JsonStringEnumMemberName("https")] HTTPS,
+    [JsonStringEnumMemberName("http")] HTTP,
+    [JsonStringEnumMemberName("rdp")] RDP,
+    [JsonStringEnumMemberName("vnc")] VNC,
+    [JsonStringEnumMemberName("telnet")] Telnet,
+}
 
 public sealed record DeviceConnection
 {
@@ -42,13 +50,22 @@ public sealed record DeviceConnection
         Path = type is AccessProtocol.HTTP or AccessProtocol.HTTPS ? Path : null
     };
 
-    public bool Valid() =>
-        DefaultPort > 0 && DeviceLinks.ValidPort(Port) &&
-        (Host == null || DeviceLinks.Host(Host) != null) &&
-        (Username == null || Protocol == AccessProtocol.SSH && DeviceLinks.ValidUser(Username)) &&
-        (Path == null || IsWeb && !Path.Any(char.IsControl) && !Path.Contains('\\') &&
-            !Path.StartsWith("//", StringComparison.Ordinal)) &&
-        (Name == null || !Name.Any(char.IsControl));
+    public bool ValidHost() => Host == null || DeviceLinks.Host(Host) != null;
+    public bool ValidUsername() => Username == null || Protocol == AccessProtocol.SSH && DeviceLinks.ValidUser(Username);
+    public bool ValidPath() => Path == null || IsWeb && !Path.Any(char.IsControl) && !Path.Contains('\\') &&
+        !Path.StartsWith("//", StringComparison.Ordinal);
+    public bool ValidName() => Name == null || !Name.Any(char.IsControl);
+    public bool Valid() => DefaultPort > 0 && DeviceLinks.ValidPort(Port) &&
+        ValidHost() && ValidUsername() && ValidPath() && ValidName();
+
+    public string? CopyText(string? inherited)
+    {
+        var address = Destination(inherited);
+        if (address == null || Protocol != AccessProtocol.SSH) return address;
+        var port = EffectivePort == DefaultPort ? "" : $"-p {EffectivePort} ";
+        var user = Username == null ? "" : Username + "@";
+        return $"ssh {port}{user}{DeviceLinks.Host(Host ?? inherited)!.Trim('[', ']')}";
+    }
 
     public string? Destination(string? inherited)
     {
@@ -75,24 +92,22 @@ public sealed record DeviceLinks(string? Address, ImmutableList<DeviceConnection
 {
     public bool Any => Web != null || Entries.Any(c => c.Destination(Address) != null);
 
-    public static DeviceLinks For(DeviceNode device, string? domain)
+    public static DeviceLinks For(DeviceNode device, Meta meta)
     {
-        var address = device.Ip ??
-            (device.Internal is { Length: > 0 } local ? $"{local}.internal" :
-            device.Host is { Length: > 0 } host && !string.IsNullOrWhiteSpace(domain) ? $"{host}.{domain}" : null);
+        var address = Host(Redactor.ParseIp(device.Ip)?.ToString());
+        if (address == null && !string.IsNullOrWhiteSpace(device.Internal))
+            address = Host(meta.LocalName(device.Internal));
+        if (address == null && !string.IsNullOrWhiteSpace(device.Host))
+        {
+            var domain = meta.Domain?.Trim().Trim('.');
+            address = Host(PublicHost.FullName(meta, device.Host) ??
+                (string.IsNullOrEmpty(domain) ? null : $"{device.Host.Trim()}.{domain}"));
+        }
         var web = Uri.TryCreate(device.Url, UriKind.Absolute, out var url) &&
             url.Scheme is "http" or "https" && url.UserInfo.Length == 0 && url.Host.Length > 0 &&
             !device.Url!.Any(char.IsControl) ? url.AbsoluteUri : null;
-        var hostAddress = Host(address);
-        var entries = device.Connections?.RemoveAll(c => c is null) ??
-            (hostAddress == null || device.Template == "patch-panel" ? [] : Defaults);
-        return new(hostAddress, entries, web);
+        return new(address, device.Connections?.RemoveAll(c => c is null) ?? [], web);
     }
-
-    private static readonly ImmutableList<DeviceConnection> Defaults = [
-        new() { Protocol = AccessProtocol.SSH },
-        new() { Protocol = AccessProtocol.HTTPS }
-    ];
 
     internal static bool ValidUser(string user) => user.Length is > 0 and <= 64 && user[0] != '-' &&
         user.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.');
