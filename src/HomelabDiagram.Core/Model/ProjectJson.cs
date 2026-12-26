@@ -71,10 +71,30 @@ public static class ProjectJson
                    as JsonObject ?? throw new ProjectFileException("not a project file (expected a JSON object)");
         if (!ProjectKeys.Any(node.ContainsKey))
             throw new ProjectFileException("not a homelab-diagram project file (it has no schemaVersion, nodes, links, vlans or meta)");
+        DropNulls(node);
         node = ProjectMigrations.Upgrade(node);
         var p = node.Deserialize(ProjectJsonContext.Default.Project) ?? throw new ProjectFileException("empty project file");
         RefuseBroken(p);
         return Dhcp.Sync(ProjectSsids.Sync(p)) with { SchemaVersion = Project.CurrentSchemaVersion, Meta = p.Meta.Migrated() };
+    }
+
+    /// <summary>A null in a file written by hand or by a script means "not set", as in <see cref="Merge"/>: the property gets its
+    /// default, and a null in a list is left out. The editor itself never writes one. A network, link type, port type or SSID keeps a
+    /// null id or name: both are required there, so without it the file would no longer open.</summary>
+    private static void DropNulls(JsonNode node, bool keepIdAndName = false)
+    {
+        if (node is JsonObject o)
+            foreach (var (key, value) in o.ToList())
+            {
+                if (value is not null) DropNulls(value, keepIdAndName || key is "vlans" or "linkTypes" or "portTypes" or "ssids");
+                else if (!keepIdAndName || key is not ("id" or "name")) o.Remove(key);
+            }
+        else if (node is JsonArray a)
+            for (var i = a.Count - 1; i >= 0; i--)
+            {
+                if (a[i] is { } value) DropNulls(value, keepIdAndName);
+                else a.RemoveAt(i);
+            }
     }
 
     /// <summary>

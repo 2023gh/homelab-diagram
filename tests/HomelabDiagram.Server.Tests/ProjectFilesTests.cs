@@ -58,14 +58,8 @@ public class ProjectFilesTests
     [Theory]
     [InlineData("{}", "not a homelab-diagram project file")]
     [InlineData("""{"schemaVersion":3,"schemaVersion":3}""", "schemaVersion")]
-    [InlineData("""{"nodes":[{"kind":"device","id":"nas","name":"NAS","ports":null}]}""", "Could not open")]
+    [InlineData("""{"nodes":[{"kind":"device","id":null}]}""", "id")]
     [InlineData(Broken, "cards can't be inside each other: a → a")]
-    [InlineData("""{"nodes":[{"kind":"device","id":"nas","x":40,"y":40,"ports":null}]}""", "Could not open", "inventory")]
-    [InlineData("""{"nodes":[{"kind":"device","id":"nas","x":40,"y":40,"ports":[{"id":"p1","tagged":null}]}]}""", "Could not open")]
-    [InlineData("""{"nodes":[{"kind":"device","id":"nas","parent":"missing","icons":null}]}""", "Could not open")]
-    [InlineData("""{"nodes":[{"kind":"device","id":"nas","parent":"missing","fields":[null]}]}""", "Could not open", "inventory")]
-    [InlineData("""{"schemaVersion":3,"redaction":null}""", "Could not open")]
-    [InlineData("""{"nodes":[{"kind":"device","id":"nas","parent":"missing","type":null}]}""", "Could not open")]
     public async Task Failed_open_returns_the_file_and_reason_without_replacing_the_diagram(string text, string reason, string view = "diagram")
     {
         var browser = new Browser { FileText = text };
@@ -87,6 +81,41 @@ public class ProjectFilesTests
         Assert.Equal(0, saves);
         state.Undo();
         Assert.Empty(state.Project.Nodes);
+    }
+
+    [Theory]
+    [InlineData("diagram")]
+    [InlineData("inventory")]
+    public void A_project_that_cannot_be_drawn_leaves_the_open_one_and_its_undo_steps(string view)
+    {
+        var (_, state) = Editor(new Browser());
+        state.Load(new Project(), "current.homelab.json");
+        Assert.True(state.Dispatch(new AddNode { Node = new DeviceNode { Id = "pc", Name = "PC" } }).Ok);
+        state.SetView(view);
+        var current = state.Project;
+
+        Assert.ThrowsAny<Exception>(() => state.Load(new Project { Nodes = [new DeviceNode { Id = "nas", X = 40, Y = 40, Ports = null! }] }));
+        Assert.Same(current, state.Project);
+        Assert.Equal("current.homelab.json", state.FileName);
+        state.Undo();
+        Assert.Empty(state.Project.Nodes);
+    }
+
+    [Fact]
+    public async Task A_null_in_a_file_means_not_set()
+    {
+        var browser = new Browser { FileText = """
+            {"schemaVersion":3,"icons":null,"redaction":null,"meta":{"title":null,"labels":null},"vlans":[{"id":"lan","name":null,"color":null}],"linkTypes":[{"id":"hdmi","name":null}],"ssids":[{"id":null,"name":"Home"}],
+             "nodes":[null,{"kind":"device","id":"nas","name":"NAS","type":null,"role":null,"ports":null,"icons":["#"],"fields":[null]},
+                      {"kind":"device","id":"pc","parent":"missing","icons":["#"],"ports":[{"id":"p1","tagged":null}]}]}
+            """ };
+        var (files, state) = Editor(browser);
+
+        Assert.Equal((true, (string?)null), await files.OpenAsync());
+        Assert.Equal(new DeviceNode { Id = "x" }.Type, ((DeviceNode)state.Project.Find("nas")!).Type);
+        Assert.Equal(2, state.Project.Nodes.Count);
+        Assert.Contains(state.InventoryRows, row => row.Id == "nas");
+        _ = state.Layout;
     }
 
     [Fact]

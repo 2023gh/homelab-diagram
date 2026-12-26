@@ -217,6 +217,8 @@ public sealed class ProjectFiles(EditorState state, JsBridge js, IconService ico
         StatusChanged?.Invoke();
         return name;
     }
-
-    private sealed record OpenedFile(string Name, string Text, string? Error = null);
 }
+
+/// <summary>A file picked with the browser's file dialog (<c>openText</c>). With <c>Error</c> the browser could not read it, and
+/// <c>Text</c> is empty.</summary>
+public sealed record OpenedFile(string Name, string Text, string? Error = null);

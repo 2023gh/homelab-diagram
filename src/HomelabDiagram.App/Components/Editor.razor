@@ -711,6 +711,11 @@
     {
         var file = await Js.Invoke<OpenedFile?>("openText", ".csv,.json,.tsv,.txt,text/csv,application/json");
         if (file is null) return;
+        if (file.Error is not null)
+        {
+            State.Fail(L["Could not open {0}: {1}", file.Name, file.Error]);
+            return;
+        }
         try
         {
             var rows = HomelabDiagram.Core.Import.DeviceList.Parse(file.Text);
@@ -737,8 +742,6 @@
         await Task.Delay(30);
         await _canvas.ShowAddedAsync(added);
     }
-
-    private sealed record OpenedFile(string Name, string Text);
 
     private async Task ToggleRight()
     {
