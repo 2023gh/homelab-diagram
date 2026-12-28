@@ -101,6 +101,7 @@ public partial class Canvas
         ZoneNode z => z.Name,
         GroupNode g => g.Name,
         AreaNode a => a.Name,
+        CardNode c => c.Name,
         NoteNode t => t.Text,
         InternetNode i => i.Name,
         VlanTableNode v => v.Title,
@@ -159,6 +160,13 @@ public partial class Canvas
             SelectCorner(sel, k);
             items.Add(new(L["Remove corner"], "Del", () => { RemoveCorner(sel, k); return Task.CompletedTask; }, Disabled: !CanRemoveCorner(sel, k)));
             items.Add(new(L["Reset route"], null, () => Run(Connections.ResetRoute(State.Project, routed)), Disabled: !Connections.HasHandRoute(State.Project, routed)));
+        }
+        else if (cableId is not null && State.IsCableAmongSelected(cableId))
+        {
+            // one of several selected links: the menu is about all of them
+            if (Connections.CanBond(State.Project, State.Selection.Cables))
+                items.Add(new(L["Bond together"], null, () => { State.BondSelection(); return Task.CompletedTask; }));
+            items.Add(new(L["Delete {0} links", State.Selection.Cables.Count], "Del", () => { State.DeleteSelection(); return Task.CompletedTask; }, Danger: true));
         }
         else if (cableId is not null && State.Project.FindLink(cableId) is { } cable)
         {
@@ -256,11 +264,7 @@ public partial class Canvas
         if (e.Key == "Escape") CloseMenu();
     }
 
-    private void CloseMenu()
-    {
-        _menu = null;
-        StateHasChanged();
-    }
+    private void CloseMenu() => _menu = null;
 
     /// <summary>Every card, area, note and panel that isn't locked.</summary>
     private void SelectAll() => State.Select(new Selection(State.Project.TopLevel.Where(n => !Locks.IsLocked(n)).Select(n => n.Id).ToHashSet(), null));
@@ -335,7 +339,7 @@ public partial class Canvas
         { Locked: true, Parent: null } => [],   // a locked node keeps its size
         AreaNode => ["w", "wh", "h", "xh", "x", "xy", "y", "wy"],
         ZoneNode => ["cols"],
-        DeviceNode or NoteNode or VlanTableNode or LegendNode => ["w"],
+        DeviceNode or NoteNode or VlanTableNode or LegendNode or CardNode => ["w"],
         _ => [],
     };
 

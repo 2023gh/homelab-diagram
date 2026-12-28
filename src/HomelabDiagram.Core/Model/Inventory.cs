@@ -32,6 +32,8 @@ public sealed record InventoryRow
     public bool IpFromSubnet { get; init; }
     /// <summary>"photos.example.com" for a public host, "nas.internal" for a local name.</summary>
     public string? Hostname { get; init; }
+    /// <summary>The interfaces besides the main address, in one line; empty without any.</summary>
+    public string Interfaces { get; init; } = "";
     /// <summary>Network id: the node's own, else (items) that of the item it is inside, else its zone's, else the device's when
     /// that isn't on a trunk.</summary>
     public string? Network { get; init; }
@@ -91,6 +93,7 @@ public static class Inventory
         new("ref", N("ID")),
         new("ip", N("IP"), true),
         new("dhcp", N("DHCP")),
+        new("interfaces", N("Interfaces")),
         new("hostname", N("Hostname"), true),
         new("network", N("Network"), true),
         new("runsOn", N("Runs on"), true),
@@ -209,6 +212,7 @@ public static class Inventory
                 Dhcp = Commands.Dhcp.On(n),
                 IpFromSubnet = fromSubnet,
                 Hostname = hostname,
+                Interfaces = string.Join(", ", n.Nics.Select(i => NicText(i, p.Meta, vlans.GetValueOrDefault(i.Vlan ?? "")))),
                 Network = network,
                 NetworkName = network is null ? null : vlans.TryGetValue(network, out var v) ? v.Name : network,
                 NetworkInherited = inherited,
@@ -235,8 +239,9 @@ public static class Inventory
         foreach (var (top, _) in p.Nodes.Select((n, i) => (n, i)).Where(x => x.n.Parent is null && x.n is DeviceNode or InternetNode)
                      .OrderBy(x => Layout.AutoPlace.Tier(x.n)).ThenBy(x => x.i))
             Walk(top, 0, top as DeviceNode, null, null);
-        // items whose parent is missing (Problems reports them), and items in a top-level node that isn't a card
-        foreach (var n in p.Nodes.Where(n => n is DeviceNode or InternetNode or ItemNode && !done.Contains(n.Id)))
+        // items whose parent is missing (Problems reports them), and items in a top-level node that isn't a card; not the boxes
+        // of a card (they picture something: the users, an app of a VM; not something of the lab of their own)
+        foreach (var n in p.Nodes.Where(n => n is DeviceNode or InternetNode or ItemNode && !done.Contains(n.Id) && !Layout.CardGrid.IsBox(p, n)))
         {
             done.Add(n.Id);
             rows.Add(Row(n, 0, null, null, null));
@@ -269,6 +274,14 @@ public static class Inventory
             ? type
             : char.ToUpperInvariant(type[0]) + type[1..];
     }
+
+    /// <summary>An interface in one line: "eth1 10.0.20.5 nas-dmz.internal (DMZ)".</summary>
+    public static string NicText(NetInterface i, Meta meta, Vlan? network) =>
+        string.Join(" ", new[]
+        {
+            i.Name, Commands.Dhcp.Shown(i.Ip, i.Dhcp), string.IsNullOrWhiteSpace(i.Internal) ? null : meta.LocalName(i.Internal),
+            network is null ? null : $"({network.Name})",
+        }.Where(s => !string.IsNullOrWhiteSpace(s)));
 
     private static string? Hostname(string? host, string? @internal, string domain, Meta meta) =>
         !string.IsNullOrWhiteSpace(host) ? PublicHost.FullName(meta, host) ?? $"{host.Trim()}.{domain}"
@@ -313,6 +326,7 @@ public static class Inventory
             "ref" => r.Ref ?? "",
             "ip" => r.Ip ?? (r.Dhcp ? Commands.Dhcp.Text : ""),
             "dhcp" => r.Dhcp ? Commands.Dhcp.Text : "",
+            "interfaces" => r.Interfaces,
             "hostname" => r.Hostname ?? "",
             "network" => string.Join(" + ", new[] { r.NetworkName }.Concat(r.Overlays.Select(o => o.Name)).Where(s => !string.IsNullOrEmpty(s))),
             "runsOn" => r.RunsOnName ?? "",

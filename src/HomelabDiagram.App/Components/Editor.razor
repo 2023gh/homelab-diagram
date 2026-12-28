@@ -250,7 +250,7 @@
         {
             var p = State.Project;
             return L["{0} devices · {1} items · {2} links · {3} networks",
-                p.Nodes.Count(n => n is DeviceNode), p.Nodes.Count(n => n is ItemNode), p.Links.Count, p.Vlans.Count];
+                p.Nodes.Count(n => n is DeviceNode), p.Nodes.Count(n => n is ItemNode && !HomelabDiagram.Core.Layout.CardGrid.IsBox(p, n)), p.Links.Count, p.Vlans.Count];
         }
     }
 
@@ -423,13 +423,19 @@
         else State.Fail(L["The browser blocked the clipboard."]);
     }
 
+    private async Task OpenErrorAsync(string reason)
+    {
+        if (_confirm is not null)
+            await _confirm.AskAsync(L["Your diagram is unchanged"], reason, L["Dismiss"], dismissOnly: true);
+    }
+
     private async Task PasteProject()
     {
         var text = await Js.Invoke<string?>("clipRead");
         if (string.IsNullOrWhiteSpace(text))
         {
             // a self-hosted server opened as plain http (http://nas:8080) is no secure context: the clipboard can't be read there
-            State.Fail(await Js.Invoke<bool>("secureContext")
+            await OpenErrorAsync(await Js.Invoke<bool>("secureContext")
                 ? L["The clipboard is empty, or the browser blocked it."]
                 : L["Over plain http the browser doesn't let the editor read the clipboard. Save the JSON as a file and open it."]);
             return;
@@ -438,11 +444,16 @@
         try { p = HomelabDiagram.Core.Model.ProjectJson.Deserialize(text); }
         catch (Exception e)
         {
-            State.Fail(L["The clipboard does not hold a project: {0}", State.Describe(e)]);
+            await OpenErrorAsync(L["The clipboard does not hold a project: {0}", State.Describe(e)]);
             return;
         }
         if (!await ConfirmDiscardAsync(N("Opening a project from the clipboard"))) return;
-        State.Load(p, null);
+        try { State.Load(p, null); }
+        catch (Exception e)
+        {
+            await OpenErrorAsync(L["Could not draw the project from the clipboard: {0}", State.Describe(e)]);
+            return;
+        }
         State.ClearError();   // an earlier "does not hold a project" no longer applies
         await Icons.FetchMissingAsync();
         await Task.Delay(30);
@@ -490,7 +501,9 @@
     private async Task Open()
     {
         if (!await ConfirmDiscardAsync(N("Opening another file"))) return;
-        if (await Files.OpenAsync() is not null)
+        var (opened, error) = await Files.OpenAsync();
+        if (error is not null) await OpenErrorAsync(error);
+        if (opened)
         {
             _importReport = Files.ImportWarnings.Count > 0;
             if (_canvas is not null)
@@ -624,7 +637,6 @@
         State.SetView("diagram");
         var added = TakeAdded();
         if (!_fitPending && added.Count == 0) return;
-        StateHasChanged();
         await Task.Delay(30);
         if (_fitPending)
         {
@@ -650,7 +662,6 @@
         _fitPending = false;
         var added = TakeAdded();
         State.SetView("diagram");
-        StateHasChanged();
         // the canvas has to be on screen (and drawn) before it can centre anything
         await Task.Delay(30);
         if (added.Count > 0 && _canvas is not null) await _canvas.ShowAddedAsync([.. added, id]);
@@ -688,7 +699,6 @@
             if (_overlay) _overlayPick = true;
             else _rightPick = false;
         }
-        StateHasChanged();
         await Task.Delay(30);
         await Js.InvokeVoid("focusFirstIn", State.Selection.Nodes.Count > 1 ? "#bulk-edit" : ".sidebar.right .panel-scroll");
     }
@@ -698,6 +708,11 @@
     {
         var file = await Js.Invoke<OpenedFile?>("openText", ".csv,.json,.tsv,.txt,text/csv,application/json");
         if (file is null) return;
+        if (file.Error is not null)
+        {
+            State.Fail(L["Could not open {0}: {1}", file.Name, file.Error]);
+            return;
+        }
         try
         {
             var rows = HomelabDiagram.Core.Import.DeviceList.Parse(file.Text);
@@ -724,8 +739,6 @@
         await Task.Delay(30);
         await _canvas.ShowAddedAsync(added);
     }
-
-    private sealed record OpenedFile(string Name, string Text);
 
     private async Task ToggleRight()
     {

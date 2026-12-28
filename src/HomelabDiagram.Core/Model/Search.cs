@@ -107,12 +107,28 @@ public static class Search
             case NoteNode t:
                 yield return t.Text;
                 break;
+            case CardNode c:
+                yield return c.Note;
+                yield return c.Text;
+                yield return c.Footer;
+                foreach (var r in c.Rows)
+                {
+                    yield return r.Key;
+                    yield return r.Name;
+                    yield return r.Note;
+                }
+                break;
         }
         // devices and items are found by the name of their network ("SERVERS"), also one they get from their zone
         if (n is DeviceNode or ItemNode && NetworkOf(p, n) is { } net && p.FindVlan(net) is { } nv) yield return nv.Name;
         // a cluster's nodes are found by the cluster's name
         if (n is DeviceNode or ItemNode)
             foreach (var c in ClustersOf(p, n.Id)) yield return c.Name;
+        foreach (var i in n.Nics)
+        {
+            yield return string.Join(" · ", new[] { i.Name, Commands.Dhcp.Shown(i.Ip, i.Dhcp), i.Internal }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            if (p.FindVlan(i.Vlan ?? "") is { } own) yield return own.Name;
+        }
         // members of an overlay network are found by its name and label ("Tailscale", "tailnet")
         foreach (var o in n.OverlayIds)
             if (p.FindVlan(o) is { } v)

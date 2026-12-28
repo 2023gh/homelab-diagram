@@ -1,7 +1,7 @@
 @using HomelabDiagram.Core.Model
 @using HomelabDiagram.Core.Templates
 @using HomelabDiagram.App.Services
-@inject EditorState State
+@inherits ProjectSection
 @inject JsBridge Js
 
 @* Link and port types shared as one template file: an "AV pack" is an HDMI link type and an HDMI port type together. *@
@@ -30,6 +30,11 @@
     {
         var file = await Js.Invoke<OpenedFile?>("openText", ".json,application/json");
         if (file is null) return;
+        if (file.Error is not null)
+        {
+            State.Fail(L["Could not open {0}: {1}", file.Name, file.Error]);
+            return;
+        }
         var read = TemplateFile.Read(file.Text);
         // another diagram: its link and port types
         if (read.File is null && ProjectJson.LooksLikeProject(file.Text) && FromProject(file.Text) is { } types)
@@ -67,6 +72,4 @@
             return null;
         }
     }
-
-    private sealed record OpenedFile(string Name, string Text);
 }

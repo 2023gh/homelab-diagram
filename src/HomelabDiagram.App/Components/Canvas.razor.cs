@@ -31,6 +31,8 @@ public partial class Canvas
     private DotNetObjectReference<Canvas>? _ref;
 
     private const double Grid = 8;
+    /// <summary>How far inside a card's cell (which reaches into the gaps around it) the drop highlight is drawn.</summary>
+    private const double GapInCell = 24;
 
     // ---- gesture state
     private enum Gesture { None, MoveNodes, Reorder, Cable, Segment, Resize, Link, Label, Tile }
@@ -205,6 +207,13 @@ public partial class Canvas
         _corner = null;
         _tile = null;
         _tileDrop = null;
+        // Shift or Ctrl + click on a link or its label: one more link selected, or one less; nothing is dragged
+        if (add && cableId is not null && (handle is null or "label") && State.Project.FindLink(cableId) is not null)
+        {
+            _pressedPort = null;
+            State.ToggleCable(cableId);
+            return;
+        }
         if (handle is not null && (handle.StartsWith("corner:") || handle.StartsWith("end:") || handle.StartsWith("bundle:")) && State.Selection.Cable is { } selCable)
         {
             StartRoute(selCable, handle);
@@ -435,7 +444,7 @@ public partial class Canvas
         var p = new Pt(x, y);
         var h = PortAt(p);
         var hp = h is { } hit ? new PortRef(hit.Node.Node.Id, hit.Anchor.PortId) : null;
-        var used = hp is not null && State.Project.LinkAt(hp.Node, hp.Port) is not null;
+        var used = hp is { Port: { } port } && State.Project.LinkAt(hp.Node, port) is not null;
         var node = NodeAt(p)?.Node.Id ?? h?.Node.Node.Id;
         if (hp == _hoverPort && used == _hoverPortUsed && node == _hoverNode) return;
         (_hoverPort, _hoverPortUsed, _hoverNode) = (hp, used, node);
@@ -663,7 +672,14 @@ public partial class Canvas
         var moving = _pressedId is null ? null : State.Project.Find(_pressedId);
         if (moving is null) return;
         _drop = null;
-        foreach (var n in TopDown)
+        // a box of a card moves between the cells of its card only (onto a box: the two change places)
+        if (moving is ItemNode && State.Project.Find(moving.Parent ?? "") is CardNode && State.Layout.Nodes.TryGetValue(moving.Parent!, out var card))
+        {
+            var local = new Pt(p.X - card.X, p.Y - card.Y);
+            if (card.Regions.Where(r => r.Kind == "cell" && r.Rect.Contains(local)).OrderBy(r => r.Rect.W * r.Rect.H).FirstOrDefault() is { } cell)
+                _drop = (cell, card, new Slot(cell.Rect.Y, 0));
+        }
+        else foreach (var n in TopDown)
         {
             var local = new Pt(p.X - n.X, p.Y - n.Y);
             // the smallest place under the pointer that can take it (not itself or what is inside it; an item into an item only
@@ -678,6 +694,8 @@ public partial class Canvas
                 break;
             }
             if (!n.Bounds.Contains(p) || n.Node is AreaNode) continue;
+            // a card's boxes are made in the card (a VM dragged there would leave its host)
+            if (n.Node is CardNode) break;
             // anywhere else on a card that takes it: last into that card
             _drop = CardDrop(n, moving);
             break;
@@ -704,6 +722,11 @@ public partial class Canvas
         if (_drop is not { } d || _pressedId is null) return;
         var moving = State.Project.Find(_pressedId);
         if (moving is null) return;
+        if (d.Region.Kind == "cell")
+        {
+            if (Cards.PlaceBox(State.Project, moving.Id, d.Region.Column, d.Region.Row) is { } place) State.Dispatch(place);
+            return;
+        }
         var fromCard = TopOf(moving.Id);
         var container = d.Region.Container!;
         var index = d.Slot.Index;
@@ -1082,14 +1105,18 @@ public partial class Canvas
             var rr = r.Inflate(nested ? 3 : 6);
             sb.Append($"<rect class=\"sel\" x=\"{F(rr.X)}\" y=\"{F(rr.Y)}\" width=\"{F(rr.W)}\" height=\"{F(rr.H)}\" rx=\"{(nested ? 11 : 16)}\" fill=\"none\" stroke=\"{sel}\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>");
         }
+        void Light(RoutedLink lit) =>
+            sb.Append($"<path d=\"{Draw.Rounded(lit.Points, 10)}\" fill=\"none\" stroke=\"{sel}\" stroke-opacity=\"0.55\" stroke-width=\"{F(LinkRenderer.LookOf(State.Layout.Ctx, lit.Link).Width + 8)}\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>");
+        // several links light up without handles: their routes are dragged one at a time
+        foreach (var id in State.Selection.Cables.SelectMany(c => BondOf(c)?.Members.Select(m => m.Id) ?? [c]))
+            if (Routed(id) is { } one) Light(one);
         if (State.Selection.Cable is { } cid && Routed(cid) is not null)
         {
             var live = DraggedCables();
             RoutedLink? Now(string id) => live?.FirstOrDefault(l => l.Link.Id == id) ?? Routed(id);
             // a bond reads as one link: all its cables light up
             foreach (var id in BondOf(cid)?.Members.Select(m => m.Id) ?? [cid])
-                if (Now(id) is { } lit)
-                    sb.Append($"<path d=\"{Draw.Rounded(lit.Points, 10)}\" fill=\"none\" stroke=\"{sel}\" stroke-opacity=\"0.55\" stroke-width=\"{F(LinkRenderer.LookOf(State.Layout.Ctx, lit.Link).Width + 8)}\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>");
+                if (Now(id) is { } lit) Light(lit);
             var rc = Now(cid)!;
             if ((_gesture != Gesture.Segment || _routePart?.StartsWith("seg:") != true) && Now(RouteOwner(cid)) is { } owner)
             {
@@ -1161,11 +1188,11 @@ public partial class Canvas
         {
             const string target = "#3fb950";
             var end = _cursor;
-            if (_cableTarget is not null)
+            if (_cableTarget is { Port: { } targetPort })
             {
                 AppendPortRing(sb, _cableTarget, target);
                 var tl = State.Layout.Nodes[_cableTarget.Node];
-                end = Nearest(tl, tl.Ports[_cableTarget.Port], _cursor);
+                end = Nearest(tl, tl.Ports[targetPort], _cursor);
             }
             else if (_cableCard is not null && State.Layout.Nodes.TryGetValue(_cableCard, out var cl))
             {
@@ -1199,6 +1226,12 @@ public partial class Canvas
                 var r = id.Owner.Abs(target.Rect).Inflate(4);
                 sb.Append($"<rect x=\"{F(r.X)}\" y=\"{F(r.Y)}\" width=\"{F(r.W)}\" height=\"{F(r.H)}\" rx=\"12\" fill=\"#3fb950\" fill-opacity=\"0.08\" stroke=\"#3fb950\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" pointer-events=\"none\"/>");
             }
+            else if (_drop is { Region.Kind: "cell" } cell)
+            {
+                // a cell of the card: its place lights up (a box there changes places with the dragged one)
+                var r = cell.Owner.Abs(cell.Region.Rect).Inflate(-GapInCell);
+                sb.Append($"<rect x=\"{F(r.X)}\" y=\"{F(r.Y)}\" width=\"{F(r.W)}\" height=\"{F(r.H)}\" rx=\"10\" fill=\"{sel}\" fill-opacity=\"0.08\" stroke=\"{sel}\" stroke-width=\"2\" stroke-dasharray=\"6 4\" vector-effect=\"non-scaling-stroke\" pointer-events=\"none\"/>");
+            }
             else if (_drop is { } d)
             {
                 var r = d.Owner.Abs(d.Region.Rect);
@@ -1214,7 +1247,8 @@ public partial class Canvas
         return sb.ToString();
     }
 
-    private bool IsRowPort(PortRef r) => State.Layout.Nodes.TryGetValue(r.Node, out var n) && n.Ports.TryGetValue(r.Port, out var a) && a.OnRow;
+    private bool IsRowPort(PortRef r) =>
+        r.Port is { } port && State.Layout.Nodes.TryGetValue(r.Node, out var n) && n.Ports.TryGetValue(port, out var a) && a.OnRow;
 
     /// <summary>Dots on the free ports of a card without a port row (its ports sit on the card's top and bottom edge).</summary>
     private void AppendEdgePorts(StringBuilder sb, string nodeId, string color)
@@ -1232,7 +1266,7 @@ public partial class Canvas
 
     private void AppendPortRing(StringBuilder sb, PortRef r, string color, double opacity = 1)
     {
-        if (!State.Layout.Nodes.TryGetValue(r.Node, out var n) || !n.Ports.TryGetValue(r.Port, out var a)) return;
+        if (r.Port is not { } port || !State.Layout.Nodes.TryGetValue(r.Node, out var n) || !n.Ports.TryGetValue(port, out var a)) return;
         string F(double v) => SvgEl.F(v);
         if (a.JackFrame is { } frame)
         {
@@ -1442,7 +1476,7 @@ public partial class Canvas
     private void Added(string id, Node node, bool reveal)
     {
         State.SelectNode(id);
-        var rename = node is DeviceNode or ItemNode or ZoneNode or GroupNode or NoteNode or AreaNode or TitleNode;
+        var rename = node is DeviceNode or ItemNode or ZoneNode or GroupNode or NoteNode or AreaNode or TitleNode or CardNode;
         _ = InvokeAsync(async () =>
         {
             if (reveal) await RevealAsync(id);

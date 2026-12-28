@@ -62,6 +62,10 @@
                     <LinkProps @key="cid" Link="cable" />
                 }
             }
+            else if (State.Selection.Cables.Count > 0)
+            {
+                <SelectedLinks Ids="State.Selection.Cables" />
+            }
             else if (State.Selection.Single is { } id && State.Project.Find(id) is { } node)
             {
                 <div class="panel-head">
@@ -151,6 +155,7 @@
     private string Tab { get; set; } = "selection";
     private string ScrollKey => Tab != "selection" ? Tab
         : State.Selection.Cable is { } c ? "cable:" + c
+        : State.Selection.Cables.Count > 0 ? "cables"
         : State.Selection.Single is { } id ? "node:" + id
         : State.Selection.Nodes.Count > 1 ? "many" : "none";
     private object? _lastSelection;
@@ -175,5 +180,6 @@
         InvokeAsync(StateHasChanged);
     }
 
-    private static string KindName(Node n) => NodeKinds.Of(n);
+    /// <summary>What the node is called; a box in a card is a box, whatever its type.</summary>
+    private string KindName(Node n) => HomelabDiagram.Core.Layout.CardGrid.IsBox(State.Project, n) ? N("Box") : NodeKinds.Of(n);
 }

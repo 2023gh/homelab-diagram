@@ -91,7 +91,7 @@
 
     private void UseEverywhere(string vlan) => State.Dispatch(NetworkUse.UseEverywhere(State.Project, vlan));
 
-    private string? CountText(int n, string one, string many) => n switch { 0 => null, 1 => L[one], _ => L[many, n] };
+    private string? CountText(int n, string one, string many) => n switch { 0 => null, 1 => L[one].Value, _ => L[many, n].Value };
 
     private string Summary(Vlan v)
     {
@@ -124,7 +124,7 @@
         if (Patch.Vlan(before, after) is { } cmd) State.Dispatch(cmd);
     }
 
-    private int Uses(string id) => State.Project.Nodes.Sum(n => (n.OverlayIds.Contains(id) ? 1 : 0) + n switch
+    private int Uses(string id) => State.Project.Nodes.Sum(n => (n.OverlayIds.Contains(id) ? 1 : 0) + n.Nics.Count(i => i.Vlan == id) + n switch
     {
         DeviceNode d => (d.Vlan == id ? 1 : 0) + d.Ports.Count(p => p.Untagged == id || p.Tagged.Contains(id)),
         ItemNode i => i.Vlan == id ? 1 : 0,
