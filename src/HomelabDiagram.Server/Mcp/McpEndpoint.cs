@@ -111,6 +111,8 @@ public static class McpEndpoint
     /// <item><see cref="ExportApi.Path"/>: a browser's Origin from another site gets 403 (scripts send none).</item>
     /// <item><see cref="Wire.McpPath"/>: a browser's Origin from another site gets 403 (MCP clients send none); hosted: the
     /// Bearer token or 401.</item>
+    /// <item><c>/ws/lifetime</c> (local mode): only from the editor page itself (its Origin), so no other site's page can keep
+    /// the server running or learn that it runs.</item>
     /// <item><see cref="Wire.SocketPath"/>: only from the editor page itself (its Origin). Hosted, a program can fake that
     /// header, so the tab proves the token in its first message (<see cref="McpRelay.TabToken"/>); then the tab's Allow click
     /// is what lets calls through.</item>
@@ -123,7 +125,8 @@ public static class McpEndpoint
         var mcp = path.StartsWithSegments(Wire.McpPath);
         var socket = path.StartsWithSegments(Wire.SocketPath);
         var export = path.StartsWithSegments(ExportApi.Path);
-        if (!mcp && !socket && !export && !path.StartsWithSegments("/ws/lifetime"))
+        var lifetime = path.StartsWithSegments("/ws/lifetime");
+        if (!mcp && !socket && !export && !lifetime)
         {
             await next();
             return;
@@ -139,7 +142,9 @@ public static class McpEndpoint
             return;
         }
         var origin = ctx.Request.Headers.Origin.ToString();
-        if (((mcp || export) && origin.Length > 0 && !SameOrigin(ctx.Request, origin)) || (socket && !SameOrigin(ctx.Request, origin)))
+        // a proxy's X-Forwarded-Host counts only when hosted: locally there is no proxy, and a program could send it to pass
+        if (((mcp || export) && origin.Length > 0 && !SameOrigin(ctx.Request, origin, settings.Hosted))
+            || ((socket || lifetime) && !SameOrigin(ctx.Request, origin, settings.Hosted)))
         {
             ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
@@ -160,17 +165,17 @@ public static class McpEndpoint
         host.HasValue && Loopback.Contains(host.Host) && (port <= 0 || host.Port == port);
 
     /// <summary>
-    /// The Origin names the host the request was sent to (the Host header, or X-Forwarded-Host behind a proxy that rewrites
-    /// it); the scheme is not compared, so a proxy that ends TLS (Origin https, request http) still matches. A browser can't
+    /// The Origin names the host the request was sent to (the Host header, or with <paramref name="forwarded"/>, hosted mode,
+    /// X-Forwarded-Host behind a proxy that rewrites it); the scheme is not compared, so a proxy that ends TLS (Origin https, request http) still matches. A browser can't
     /// fake either header, which is what this is about; "null" and a missing Origin don't match.
     /// </summary>
-    internal static bool SameOrigin(HttpRequest request, string origin)
+    internal static bool SameOrigin(HttpRequest request, string origin, bool forwarded)
     {
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var o) || o.Scheme is not ("http" or "https")) return false;
         // Uri.Host keeps an IPv6 address in brackets, as the Host header has it
         bool Matches(string? host) => host is { Length: > 0 } && HostString.FromUriComponent(host) is var h
             && string.Equals(h.Host, o.Host, StringComparison.OrdinalIgnoreCase) && (h.Port ?? o.Port) == o.Port;
-        return Matches(request.Host.Value) || Matches(request.Headers["X-Forwarded-Host"].ToString().Split(',')[0].Trim());
+        return Matches(request.Host.Value) || (forwarded && Matches(request.Headers["X-Forwarded-Host"].ToString().Split(',')[0].Trim()));
     }
 
     private static bool BearerIs(HttpRequest request, string token)

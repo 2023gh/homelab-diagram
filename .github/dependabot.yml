@@ -1,0 +1,22 @@
+# Keeps what the builds pull in up to date: the actions (pinned to a commit in the workflows, so a moved tag can't change
+# what runs; Dependabot moves the pin), the NuGet packages and the Dockerfile's base images.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

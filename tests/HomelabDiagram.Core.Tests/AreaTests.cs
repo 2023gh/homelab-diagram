@@ -98,7 +98,8 @@ public class AreaTests
         Assert.Equal(layout.Nodes.Count, layout.Backdrops.Count() + layout.Cards.Count());
 
         // the export draws in the same order: the areas, the cable from the switch to the server inside the rack, the cards
-        var svg = Export.SvgExporter.Export(p, new Export.ExportOptions { Redacted = false });
+        // (drawn as the editor does: only there a link carries its key)
+        var svg = Export.SvgExporter.Export(layout, new Export.ExportOptions { Redacted = false });
         var lastArea = svg.LastIndexOf("class=\"node area\"", StringComparison.Ordinal);
         var cable = svg.IndexOf("data-cable=\"c2\"", StringComparison.Ordinal);
         var firstCard = svg.IndexOf("class=\"node device\"", StringComparison.Ordinal);

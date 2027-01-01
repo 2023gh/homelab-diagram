@@ -196,6 +196,7 @@ public static class CableRouter
         // manual routes first (they are fixed), then the auto routes, innermost lanes first
         foreach (var x in pending.OrderBy(x => Hand(x.Cable) ? 0 : 1).ThenBy(x => Math.Abs(x.Lane - x.Upper.Point.Y)))
         {
+            WorkBudget.Check();
             var (a, b) = x.Swapped ? (x.Lower, x.Upper) : (x.Upper, x.Lower);
             List<Pt> pts;
             if (Hand(x.Cable))

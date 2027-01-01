@@ -136,18 +136,26 @@ public static class LinkRouter
         }
         var auto = list.Where(x => !x.Link.Manual).ToList();
         // bundles: the same kind (and link type) from the same node (and port) with the same label and network
-        foreach (var g in auto.GroupBy(x => (x.A.Ref.Node, x.A.Ref.Port, x.Link.Kind, x.Link.Type, x.Link.Label, x.Link.Vlan)).Where(g => g.Count() > 1))
+        foreach (var g in auto.GroupBy(x => (x.A.Ref.Node, x.A.Anchor, x.Link.Kind, x.Link.Type, x.Link.Label, x.Link.Vlan)).Where(g => g.Count() > 1))
         {
             var members = g.ToList();
             foreach (var m in members) m.Bundle = members;
         }
         // straight lines first (they have the least choice), then an end inside its own box, then everything else, bundles together
         // a bundle's later members only go straight when its first one could not (then they all share its way out)
-        foreach (var x in auto.Where(x => x.Bundle is null || x.Bundle[0] == x || x.Bundle[0].Path is null)) TryStraight(x, scene);
+        foreach (var x in auto.Where(x => x.Bundle is null || x.Bundle[0] == x || x.Bundle[0].Path is null))
+        {
+            WorkBudget.Check();
+            TryStraight(x, scene);
+        }
         foreach (var x in auto.Where(x => x.Path is null && (Holds(x.A.Box, x.B.Box) || Holds(x.B.Box, x.A.Box)))) Bracket(x, scene);
         foreach (var x in auto.Where(x => x.Path is null).OrderBy(x => x.Bundle is null ? auto.IndexOf(x) : auto.IndexOf(x.Bundle[0])))
             BestPath(x, scene);
-        foreach (var x in list) PlaceLabel(ctx, x, scene);
+        foreach (var x in list)
+        {
+            WorkBudget.Check();
+            PlaceLabel(ctx, x, scene);
+        }
 
         return [.. list.Select(x => new RoutedLink(x.Link, x.Path!, EndOf(x.A), EndOf(x.B))
         {
@@ -169,7 +177,7 @@ public static class LinkRouter
     {
         if (layouts.TryGetValue(r.Node, out var nl))
         {
-            var anchor = r.Port is not null && nl.Ports.TryGetValue(r.Port, out var an) ? an : null;
+            var anchor = nl.Anchor(r);
             return new End { Ref = r, Box = nl.Bounds, Card = nl.Node.Id, Nested = false, Layout = nl, Anchor = anchor };
         }
         var top = DiagramLayout.TopLevelOf(p, r.Node);
@@ -238,6 +246,8 @@ public static class LinkRouter
     /// <summary>A hand-placed end: the stored edge and spot, else the default one.</summary>
     private static void Place(End e, PortRef r)
     {
+        if (e.Anchor is not null && r.Outlet is not null && r.Side is PortSide.Top or PortSide.Bottom)
+            SetEnd(e, r.Side.Value, 0);
         if (e.Anchor is not null || r.Side is not { } side) return;
         e.Side = side;
         var r0 = e.Box;
@@ -695,6 +705,7 @@ public static class LinkRouter
 
     private static void BestPath(Pending x, Scene s)
     {
+        WorkBudget.Check();
         var sameCard = x.A.Nested && x.B.Nested && x.A.Card == x.B.Card;
         var inner = Blockers(x, s, inside: true);
         var outer = Blockers(x, s, inside: false);

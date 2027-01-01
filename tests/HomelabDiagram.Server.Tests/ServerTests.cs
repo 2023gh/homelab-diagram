@@ -20,8 +20,15 @@ public class ServerTests(WebApplicationFactory<Program> factory) : IClassFixture
     public async Task Lifetime_endpoint_rejects_plain_http()
     {
         var http = factory.WithWebHostBuilder(b => b.UseSetting("urls", "http://127.0.0.1:0")).CreateClient();
-        var r = await http.GetAsync("/ws/lifetime");
-        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        // the editor's own page (its Origin), but no WebSocket
+        var own = new HttpRequestMessage(HttpMethod.Get, "/ws/lifetime");
+        own.Headers.Add("Origin", http.BaseAddress!.GetLeftPart(UriPartial.Authority));
+        Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(own)).StatusCode);
+        // another site's page must not keep the server running
+        var other = new HttpRequestMessage(HttpMethod.Get, "/ws/lifetime");
+        other.Headers.Add("Origin", "https://evil.example");
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(other)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/ws/lifetime")).StatusCode);
     }
 
     private const string PrivateLab = """

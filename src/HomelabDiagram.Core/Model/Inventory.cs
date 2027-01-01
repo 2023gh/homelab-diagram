@@ -159,7 +159,10 @@ public static class Inventory
         {
             if (l.Kind == LinkKind.Power)
             {
-                Add(power, l.B.Node, string.IsNullOrWhiteSpace(l.Label) ? NameOf(l.A.Node) : $"{NameOf(l.A.Node)} ({l.Label.Trim()})");
+                var detail = l.Label?.Trim();
+                if (l.A.Outlet is { } number && string.IsNullOrWhiteSpace(detail))
+                    detail = string.Format(localize?.Invoke(N("Outlet {0}")) ?? N("Outlet {0}"), number);
+                Add(power, l.B.Node, string.IsNullOrEmpty(detail) ? NameOf(l.A.Node) : $"{NameOf(l.A.Node)} ({detail})");
                 continue;
             }
             if (l.A.Node == l.B.Node) continue;
@@ -425,10 +428,16 @@ public static class Inventory
         return sb.ToString();
     }
 
-    private static string Csv(string s) =>
-        s.Length > 0 && (s.IndexOfAny([',', '"', '\r', '\n']) >= 0 || char.IsWhiteSpace(s[0]) || char.IsWhiteSpace(s[^1]))
+    private static string Csv(string s)
+    {
+        // a spreadsheet runs a cell that starts with one of these as a formula, and the text can come from someone else's
+        // file or device list: an apostrophe in front makes it text again (an IP address or a number stays as it is)
+        if (s.Length > 0 && s[0] is '=' or '+' or '-' or '@' or '\t' or '\r' && !double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+            s = "'" + s;
+        return s.Length > 0 && (s.IndexOfAny([',', '"', '\r', '\n']) >= 0 || char.IsWhiteSpace(s[0]) || char.IsWhiteSpace(s[^1]))
             ? "\"" + s.Replace("\"", "\"\"") + "\""
             : s;
+    }
 
     /// <summary>The rows as a Markdown table (GitHub / CommonMark pipe table) to paste into a wiki.</summary>
     public static string ToMarkdown(Project p, IEnumerable<InventoryRow> rows, IEnumerable<InventoryColumn> columns, InventoryExport? options = null)

@@ -82,6 +82,7 @@ public sealed class LayoutCache
         // areas are drawn behind the cards, bigger ones first: a rack inside a room stays on top of the room, to click and drag
         foreach (var n in p.TopLevel.OrderBy(x => x is AreaNode ? 0 : 1).ThenByDescending(x => x is AreaNode a ? Math.Max(a.W ?? 600, 120) * Math.Max(a.H, 40) : 0))
         {
+            WorkBudget.Check();
             var key = KeyFor(p, n, options);
             if (_cache.TryGetValue(n.Id, out var hit) && SameKey(hit.Key, key))
             {
@@ -132,6 +133,7 @@ public sealed class LayoutCache
     private static bool SameShape(NodeLayout a, NodeLayout b) =>
         a.Width == b.Width && a.Height == b.Height && a.BodyTop == b.BodyTop && a.TabW == b.TabW
         && (ReferenceEquals(a.Ports, b.Ports) || (a.Ports.Count == 0 && b.Ports.Count == 0))
+        && (ReferenceEquals(a.Outlets, b.Outlets) || (a.Outlets.Count == 0 && b.Outlets.Count == 0))
         && (ReferenceEquals(a.Regions, b.Regions) || (a.Regions.Count == 0 && b.Regions.Count == 0));
 
     /// <summary>The node as far as the drawing goes: notes, tags and the lock are never drawn (the canvas marks a locked card

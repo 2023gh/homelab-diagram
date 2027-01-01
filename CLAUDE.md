@@ -30,7 +30,7 @@ If the task is changing the editor rather than making a diagram, see [CONTRIBUTI
 - Translations (`Strings.<lang>.resx`): before translating a text, look up where it is used, and reuse the file's terms for the same thing. Don't reword existing translations unless the English changed or they are clearly wrong.
 - Project files carry `schemaVersion`. Adding optional fields needs no version change. When the structure changes incompatibly (rename, move, split a field), bump `Project.CurrentSchemaVersion` and add a step in `Model/ProjectMigrations.cs` that converts the previous version, with a test using an old file.
 - `dotnet test`; after model changes regenerate both schemas (project file and template file): `UPDATE_SCHEMA=1 dotnet test`.
-- The built-in templates (palette, the panel's Type, Change type) are data: `src/HomelabDiagram.Core/Templates/builtin.templates.json`. Their names, groups and descriptions are English keys for `Strings.resx`; keep their ids (cards store them in `template`). A device template's `hide` lists the panel sections that kind doesn't need (keys: `model`, "`address`, `connections`, `ports`", `wifi`, `hardware`, `services`, `members`, `items`; hidden, never forbidden: a section with content always shows); a place template's `place` is its kind.
+- The built-in templates (palette, the panel's Type, Change type) are data: `src/HomelabDiagram.Core/Templates/builtin.templates.json`. Their names, groups and descriptions are English keys for `Strings.resx`; keep their ids (cards store them in `template`). A device template's `hide` lists the panel sections that kind doesn't need (keys: `model`, `address`, `connections`, `ports`, `wifi`, `hardware`, `services`, `members`, `items`; hidden, never forbidden: a section with content always shows); a place template's `place` is its kind.
 - Run locally: `dotnet run --project src/HomelabDiagram.Server -- --port 4799 --no-browser`.
 
 ## The project file
@@ -157,7 +157,7 @@ Older files still open: the editor converts them and saves format 3 (format 1 ha
 | `tunnel` | any card or item, port optional | dotted, `vlan` gives the colour | WireGuard to a VPS, site-to-site VPN, and the line from the internet to the ISP box (from the internet's port to the box's DSL, fibre or cable port, `label`: `"VDSL"`) |
 | `wireless` | any card or item | round dots, `vlan` gives the colour | Wi-Fi clients and wireless uplinks, from the access point (or router with Wi-Fi); `label` = the SSID |
 | `powerline` | any device, port optional | dash-dot, `vlan` gives the colour | network over the mains wiring (PLC, dLAN, HomePlug): between two powerline adapters, each a card of its own (`role: "other"`, `type: "powerline adapter"`, `showPortRow: true`, one port `eth0` cabled to the router or device beside it), or, without adapter cards, between the two devices they join; `label` = the rate (`"600 Mbit/s"`), `vlan` = the network it carries |
-| `power` | any device (not the internet, not a zone or item) | thin line, plug at `b` | UPS or PDU (`a`) feeding a device (`b`); `label` = the outlet |
+| `power` | any device (not the internet, not a zone or item) | thin line, plug at `b` | UPS or PDU (`a`) feeding a device (`b`); for numbered jacks set `showPowerRow: true` and `outletCount` (1–48, default 8) on the supply and use e.g. `"a": {"node": "ups", "outlet": 2}`. Otherwise the outlet can go in `label`. |
 | `flow` | any card, zone or item | thin line, arrow at `b` | port forwards from the internet (`label`: `"443/tcp"`), a Cloudflare tunnel (internet → `cloudflared` → reverse proxy → app), a reverse proxy to its apps (`label`: the host name), backups (from what is copied, often the pool, to where the copy goes), mounts (from the host or container to the pool, `label`: the shares), an app using a database |
 
 ```jsonc
@@ -187,6 +187,8 @@ Links into a zone or an item are drawn over the cards. Links of one kind (and li
 **Legend:** by default it shows a row for every line style, speed and label the diagram uses. `rows` (e.g. `["trunk","access","speed"]`; `logical` is the tunnel row, also `wireless`, `powerline`, `power`, `flow`, `overlay`, and `type:<key>` for a link type) picks rows by hand, `labels` replaces their text.
 
 **Colours:** `themeColors` replaces colours of the dark theme by key (`background`, `panel`, `text`, `link`, `trunk`, …, see the schema); network colours are on the networks.
+
+**Power outlet groups** are optional on a UPS or PDU with `showPowerRow`: `"outletGroups": [{"title": "Battery backup", "first": 1, "last": 4}, {"title": "Surge only", "first": 5, "last": 8}]`. Ranges are inclusive and cannot overlap. Outlets outside the ranges stay ungrouped.
 
 **Ports** (`id`, `label`, `type`: `rj45`/`sfp`/`coax`/`other`, `portType`, `untagged`, `tagged`, `short`) belong to devices and the internet node, for cables. Don't invent ports for a VPN, power or Wi-Fi: those links end on the card.
 

@@ -90,6 +90,18 @@ if (hosted)
 
 var app = builder.Build();
 
+// Every answer: a browser takes a file as the type the server says, never as what it looks like. Local mode: no other site
+// may show the editor in a frame (a hosted one may be part of a dashboard, which is its owner's choice).
+app.Use((ctx, next) =>
+{
+    ctx.Response.Headers.XContentTypeOptions = "nosniff";
+    if (!hosted)
+    {
+        ctx.Response.Headers.XFrameOptions = "DENY";
+        ctx.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+    }
+    return next();
+});
 app.UseBasePath(basePath);
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(15) });
 app.MapStaticAssets();

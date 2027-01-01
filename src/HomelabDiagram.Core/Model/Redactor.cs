@@ -68,7 +68,11 @@ public sealed partial class Redactor
     /// CGNAT, loopback, link-local and documentation addresses stay.</summary>
     public static string HidePublicIps(string s)
     {
-        if (s.Contains('.')) s = Ipv4().Replace(s, m => IPAddress.TryParse(m.Value, out var a) && IsPublic(a) ? HiddenIpv4 : m.Value);
+        // an IPv6 address that ends in an IPv4 one ("64:ff9b::85.12.33.4") first, as one address
+        if (s.Contains('.') && s.Contains(':'))
+            s = Ipv6WithIpv4().Replace(s, m => IPAddress.TryParse(m.Value, out var a) && a.AddressFamily == AddressFamily.InterNetworkV6 && IsPublic(a) ? HiddenIpv6 : m.Value);
+        // "085.012.033.011" is the same address as "85.12.33.11", which the parser only takes without the zeros
+        if (s.Contains('.')) s = Ipv4().Replace(s, m => IPAddress.TryParse(string.Join('.', m.Value.Split('.').Select(n => n.TrimStart('0') is { Length: > 0 } t ? t : "0")), out var a) && IsPublic(a) ? HiddenIpv4 : m.Value);
         if (s.Contains("::") || s.Count(c => c == ':') >= 7)
             s = Ipv6().Replace(s, m => (m.Value.Contains("::") || m.Value.Count(c => c == ':') == 7)
                 && IPAddress.TryParse(m.Value, out var a) && a.AddressFamily == AddressFamily.InterNetworkV6 && IsPublic(a) ? HiddenIpv6 : m.Value);
@@ -147,8 +151,13 @@ public sealed partial class Redactor
         return true;
     }
 
-    [GeneratedRegex(@"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\d)", RegexOptions.CultureInvariant)]
+    // Four numbers that are not part of a longer run of them ("1.2.3.4.5") and that no letter touches ("v8.2.4.1" is a
+    // version); a name that ends in a digit before the dot may ("eth0.85.12.33.4").
+    [GeneratedRegex(@"(?<!\w)(?<!(?<![A-Za-z_\d])\d+\.)(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\d)", RegexOptions.CultureInvariant)]
     private static partial Regex Ipv4();
+
+    [GeneratedRegex(@"(?<![\w:.])(?:[0-9A-Fa-f]{0,4}:){2,7}(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\d)", RegexOptions.CultureInvariant)]
+    private static partial Regex Ipv6WithIpv4();
 
     [GeneratedRegex(@"(?<![\w:])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}(?![\w:])", RegexOptions.CultureInvariant)]
     private static partial Regex Ipv6();

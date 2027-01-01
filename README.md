@@ -1,4 +1,4 @@
-**English** | [Tiếng Việt](README.vi.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-Hant.md)
+**English** | [Tiếng Việt](README.vi.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-Hant.md) | [العربية](README.ar.md)
 
 <div align="center">
 
@@ -101,59 +101,21 @@ Describe your lab (or let an AI do it), then fine-tune the diagram by drag and d
 
 **The preview of the next version:** [goblinmine.github.io/homelab-diagram/next](https://goblinmine.github.io/homelab-diagram/next/) is built from `main` after every change, so you can try what's coming. Things may break there. It keeps its diagrams apart from the release version and can open a copy of yours on its first start.
 
-**On your own web server:** every [release](https://github.com/Goblinmine/homelab-diagram/releases) has the editor as a static site, `homelab-diagram-vX.Y.Z-web.zip`. Any web server can host it; the `README.txt` inside says how to serve it under a sub-path.
-
-**With Docker:** on a NAS, a Pi or any Docker host, see [Self-host with Docker](#self-host-with-docker) below.
-
-**On your computer:** download the zip for your system from the [latest release](https://github.com/Goblinmine/homelab-diagram/releases/latest), extract it and start the script in it. Nothing to install, no .NET needed.
-
-| System | Zip | Start |
-|---|---|---|
-| Windows | `homelab-diagram-vX.Y.Z-win-x64.zip` | double-click `start.bat` |
-| macOS, Apple silicon (M1 and later) | `…-osx-arm64.zip` | double-click `start.command` |
-| macOS, Intel | `…-osx-x64.zip` | double-click `start.command` |
-| Linux | `…-linux-x64.zip`, or `…-linux-arm64.zip` (Raspberry Pi OS 64-bit, ARM) | `./start.sh` in a terminal |
-
-A small local server starts on `http://127.0.0.1:4780` and opens the editor in your browser. Click **Load example lab** to see how a finished diagram is built, **Start with a list of your devices** to type in your own lab, or start with an empty one. When you close the tab, the server stops by itself after about 10 seconds.
-
-The app isn't signed with a certificate, so Windows and macOS ask once on the first start. **Windows** ("Windows protected your PC"): **More info** → **Run anyway**. **macOS** refuses `start.command` the first time: on macOS 15 and later click **Done**, then **System Settings → Privacy & Security → Open Anyway**; on older versions right-click `start.command` → **Open**. The `README.txt` in the zip has the details.
-
-**From source,** with the [.NET 11 SDK](https://dotnet.microsoft.com/download):
-
-```bash
-git clone https://github.com/Goblinmine/homelab-diagram.git
-cd homelab-diagram
-dotnet run --project src/HomelabDiagram.Server
-```
-
-**Options** (after the start script, or after `--` with `dotnet run`): `--port 5000` uses a fixed port, `--no-browser` doesn't open the browser. `--hosted --port 8080` runs it as a server for your LAN: it listens on all addresses and keeps running when tabs close, and other devices open it as `http://<server>:8080`. Over plain `http://` the browser doesn't let the editor read the clipboard or show a save dialog; behind a reverse proxy with HTTPS it can (see [Self-host with Docker](#self-host-with-docker)).
-
-How to work in the editor (adding devices, connecting ports, keyboard shortcuts) is in **[Using the editor](https://github.com/Goblinmine/homelab-diagram/wiki)**. In the app, press <kbd>?</kbd> for the keyboard overview.
-
-### Self-host with Docker
-
-Releases after v0.3.0 also come as a Docker image for `linux/amd64` and `linux/arm64` (a Raspberry Pi with a 64-bit OS): `ghcr.io/goblinmine/homelab-diagram`. It serves the editor on port 8080:
+**With Docker,** on a NAS, a Pi or any Docker host:
 
 ```bash
 docker run -d --name homelab-diagram -p 8080:8080 --restart unless-stopped ghcr.io/goblinmine/homelab-diagram:latest
 ```
 
-Then open `http://<your-server>:8080`. With Docker Compose, in a `compose.yaml` (or your existing stack):
+Then open `http://<your-server>:8080`. The server only hands out the editor: it stores nothing, has no accounts and needs no volume.
 
-```yaml
-services:
-  homelab-diagram:
-    image: ghcr.io/goblinmine/homelab-diagram:latest
-    ports:
-      - "8080:8080"   # another port on the host: "9000:8080"
-    restart: unless-stopped
-```
+**On your computer:** download the zip for your system from the [latest release](https://github.com/Goblinmine/homelab-diagram/releases/latest), extract it and start the script in it. Nothing to install, no .NET needed.
 
-**Update:** `docker compose pull && docker compose up -d`, or `docker pull ghcr.io/goblinmine/homelab-diagram:latest` and create the container again. Instead of `latest` you can pin a version (`X.Y.Z`) or follow a minor version's fixes (`X.Y`).
+A small local server starts on `http://127.0.0.1:4780` and opens the editor in your browser. Click **Load example lab** to see how a finished diagram is built, **Start with a list of your devices** to type in your own lab, or start with an empty one. When you close the tab, the server stops by itself after about 10 seconds.
 
-**Your diagrams stay in each browser.** The server only hands out the editor: it stores nothing, has no accounts and needs no volume. Every visitor's diagrams are autosaved in their own browser and in the `.homelab.json` files they save, so back up those files, not the container. Each address has its own autosave: before you switch from `http://nas:8080` to `https://diagram.example.com`, save your diagram as a file and open it there. The container runs as a non-root user and also with `--read-only`.
+**Everything else** is in the **[install guide](https://github.com/Goblinmine/homelab-diagram/wiki/Install)**: Docker Compose and the container's settings, updates, HTTPS and reverse proxies, the first start on Windows and macOS, the start options, running it as a server without Docker, the static site for your own web server, and running from source.
 
-**HTTPS and reverse proxies:** put it behind Caddy, Traefik, nginx or Nginx Proxy Manager like any web app, pointed at port 8080; nothing to configure in the container at the root of a (sub)domain (`https://diagram.example.com/`). For a sub-path (`https://example.com/diagram/`), set `HOMELAB_BASE_PATH=/diagram`; it works whether your proxy passes the prefix on or strips it. Plain `http://` from other devices works too, with two things the browser allows only over HTTPS (or on the server itself as `localhost`): **Open project from clipboard** can't read the clipboard (save the JSON as a file and open it), and Chrome and Edge download saved files instead of asking where to put them.
+How to work in the editor (adding devices, connecting ports, keyboard shortcuts) is in **[Using the editor](https://github.com/Goblinmine/homelab-diagram/wiki)**. In the app, press <kbd>?</kbd> for the keyboard overview.
 
 ### Connect an AI assistant (MCP)
 
@@ -208,7 +170,7 @@ curl --fail-with-body --data-binary @lab.homelab.json "http://nas:8080/api/expor
 | `scale` | PNG only: `0.1` to `8`, default `1.6` |
 | `redacted` | `true` (default) hides private details as the editor's export does; `false` shows them |
 
-For example `/api/export?format=svg&redacted=false`. The server draws the picture in memory, stores nothing, and downloads icons that the file names but doesn't contain. What it had to leave out is in the answer's `X-Export-Warning` header. An old `inventory.yaml` works too.
+For example `/api/export?format=svg&redacted=false`. The server draws the picture in memory, stores nothing, and downloads icons that the file names but doesn't contain. What it had to leave out is in the answer's `X-Export-Warning` header. An old `inventory.yaml` works too. A file may have up to 3000 cards and items and 3000 links, and a picture that takes longer than 30 seconds to draw is stopped.
 
 There is no login: anyone who can reach the server can use it, so turn it on only in your own network. Over plain `http://` the file travels unencrypted.
 

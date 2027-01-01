@@ -75,6 +75,7 @@ public static class ProjectJson
         node = ProjectMigrations.Upgrade(node);
         var p = node.Deserialize(ProjectJsonContext.Default.Project) ?? throw new ProjectFileException("empty project file");
         RefuseBroken(p);
+        p = SafeColors(p);
         return Dhcp.Sync(ProjectSsids.Sync(p)) with { SchemaVersion = Project.CurrentSchemaVersion, Meta = p.Meta.Migrated() };
     }
 
@@ -95,6 +96,23 @@ public static class ProjectJson
                 if (a[i] is { } value) DropNulls(value, keepIdAndName);
                 else a.RemoveAt(i);
             }
+    }
+
+    /// <summary>
+    /// A file is read without the checks a command makes, and the editor puts a network's and a link type's colour into the
+    /// page's styles as it is: anything but #rgb or #rrggbb (a file written by hand, or one made to load something from
+    /// another site when it is opened) becomes the default colour.
+    /// </summary>
+    private static Project SafeColors(Project p)
+    {
+        if (p.Vlans.All(v => Themes.Theme.IsColor(v.Color)) && p.LinkTypes.All(t => Themes.Theme.IsColor(t.Color))) return p;
+        var network = new Vlan { Id = "", Name = "" }.Color;
+        var type = new LinkType { Id = "", Name = "" }.Color;
+        return p with
+        {
+            Vlans = [.. p.Vlans.Select(v => Themes.Theme.IsColor(v.Color) ? v : v with { Color = network })],
+            LinkTypes = [.. p.LinkTypes.Select(t => Themes.Theme.IsColor(t.Color) ? t : t with { Color = type })],
+        };
     }
 
     /// <summary>

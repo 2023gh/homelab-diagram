@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <title>Homelab Diagram</title>
+    <!-- What this page may load and run: its own files, the icon collection (jsDelivr, GitHub) and nothing written into the
+         page. A diagram file from someone else is data: this keeps it that way even if the editor has a bug.
+         'wasm-unsafe-eval' is the .NET runtime (WebAssembly); 'unsafe-inline' styles are the editor's own style attributes;
+         ws: and wss: are the local server's sockets (browsers differ on whether 'self' covers them). -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; connect-src 'self' ws: wss: https://cdn.jsdelivr.net https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <base href="/" />
     <!-- release, or next for the preview of main (scripts/build-pages.sh): the preview keeps its own storage -->
     <meta name="hd-channel" content="release" />
@@ -30,15 +36,8 @@
         <a href="." class="reload">Reload the editor</a>
         <button type="button" class="dismiss" aria-label="Dismiss">×</button>
     </div>
-    <script>
-        // Plain http on another address than this computer's (http://nas:8080, a self-hosted container) is not a
-        // secure context: the browser leaves out crypto.subtle there. The .NET runtime's dotnet.js checks for it as
-        // soon as it loads, before any option is read, and stops ("This engine doesn't support crypto.subtle"),
-        // although it only uses it for the interpreter PGO cache, which is off. The editor doesn't use it either.
-        // An empty stand-in lets it start; HTTPS, localhost and 127.0.0.1 are unchanged.
-        if (!window.isSecureContext && window.crypto && !window.crypto.subtle)
-            Object.defineProperty(window.crypto, 'subtle', { value: {}, configurable: true });
-    </script>
+    <!-- js/early.js: what has to happen before the .NET runtime loads (no script in this page: see the policy above) -->
+    <script src="js/early.js"></script>
     <!-- js/boot.js starts it once this browser has what the .NET runtime needs, else says what is missing -->
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script src="js/boot.js"></script>

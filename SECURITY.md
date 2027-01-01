@@ -14,6 +14,10 @@ I maintain this in my spare time, so an answer can take a few days. When a fix i
 
 Fixes go into the next release. Older versions don't get their own, so please update to the [latest release](https://github.com/Goblinmine/homelab-diagram/releases/latest) or the `latest` Docker image.
 
+## Checking a download
+
+Each release has a `SHA256SUMS.txt` next to its zips (`sha256sum -c SHA256SUMS.txt`), and the zips and the Docker image carry a signed build provenance: `gh attestation verify homelab-diagram-vX.Y.Z-linux-x64.zip --repo Goblinmine/homelab-diagram` shows that the release workflow built the file from this repository.
+
 ## Where diagrams are stored
 
 In your browser, and in the files you save. The server stores no diagrams by default.

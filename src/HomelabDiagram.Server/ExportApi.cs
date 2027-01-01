@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using HomelabDiagram.Core;
 using HomelabDiagram.Core.Commands;
 using HomelabDiagram.Core.Export;
 using HomelabDiagram.Core.Import;
@@ -25,6 +26,14 @@ public static partial class ExportApi
     public const string WarningHeader = "X-Export-Warning";
 
     private const int MaxBytes = 10 * 1024 * 1024;
+
+    /// <summary>The most cards (with everything inside them) and links a file may have: several times a big lab. Routing takes
+    /// longer than in proportion, so a file far beyond that would keep a processor busy for minutes.</summary>
+    private const int MaxNodes = 3000, MaxLinks = 3000;
+
+    /// <summary>How long one picture may take, from reading the file to the PNG. Then the work stops (<see cref="WorkBudget"/>)
+    /// and the next request gets its turn.</summary>
+    internal static TimeSpan MaxTime { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>One picture at a time: drawing takes a second of a processor and up to some 100 MB.</summary>
     private static readonly SemaphoreSlim Drawing = new(1);
@@ -54,14 +63,26 @@ public static partial class ExportApi
 
         if (!await Drawing.WaitAsync(TimeSpan.FromSeconds(30), ctx.RequestAborted))
             return Refuse("The server is busy with other pictures. Try again later.", StatusCodes.Status503ServiceUnavailable);
+        // the client went away, or the picture takes too long: the work stops instead of running on for nobody
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ctx.RequestAborted);
+        limit.CancelAfter(MaxTime);
         try
         {
-            var p = await WithIconsAsync(Read(text));
+            // off the request's thread: arranging and drawing are seconds of work without a pause
+            var read = await Task.Run(() =>
+            {
+                using var _ = WorkBudget.Limit(limit.Token);
+                return Read(text);
+            });
+            var p = await WithIconsAsync(read);
             var warnings = new List<string>();
             var missing = IconCollection.Used(p).Where(n => !IconStore.Exists(p, n)).ToList();
             if (missing.Count > 0) warnings.Add($"Icons left out: {string.Join(", ", missing.Take(20))}");
-            // off the request's thread: it is a second of drawing without a pause
-            var picture = await Task.Run(() => Draw(p, redacted, format == "png" ? scale : null, warnings));
+            var picture = await Task.Run(() =>
+            {
+                using var _ = WorkBudget.Limit(limit.Token);
+                return Draw(p, redacted, format == "png" ? scale : null, warnings);
+            });
             if (warnings.Count > 0) ctx.Response.Headers[WarningHeader] = NotAscii().Replace(string.Join(". ", warnings), "?");
             ctx.Response.Headers.CacheControl = "no-store";
             return Results.Bytes(picture, format == "png" ? "image/png" : "image/svg+xml");
@@ -70,6 +91,14 @@ public static partial class ExportApi
                                       or System.Text.Json.JsonException or System.Xml.XmlException)
         {
             return Refuse($"The file could not be exported: {e.Message}");
+        }
+        catch (OperationCanceledException) when (!ctx.RequestAborted.IsCancellationRequested)
+        {
+            return Refuse($"The diagram took longer than {MaxTime.TotalSeconds:0} s to draw, so the server stopped. Export a smaller part of it.", StatusCodes.Status422UnprocessableEntity);
+        }
+        catch (OperationCanceledException)
+        {
+            return Results.Empty;   // the client is gone: nobody reads an answer
         }
         finally
         {
@@ -80,10 +109,14 @@ public static partial class ExportApi
     /// <summary>The project as the editor opens it: an old inventory converted, cards without a place arranged.</summary>
     private static Project Read(string text)
     {
-        if (text.AsSpan().TrimStart().StartsWith("{")) return AutoPlace.Apply(ProjectJson.Deserialize(text));
+        if (text.AsSpan().TrimStart().StartsWith("{")) return AutoPlace.Apply(Sized(ProjectJson.Deserialize(text)));
         if (!LegacyInventory.Looks(text)) throw new InvalidDataException("it is neither a homelab-diagram project file nor an inventory.yaml of the old tool.");
-        return AutoPlace.Apply(LegacyInventory.Import(text).Project);
+        return AutoPlace.Apply(Sized(LegacyInventory.Import(text).Project));
     }
+
+    private static Project Sized(Project p) => p.Nodes.Count > MaxNodes || p.Links.Count > MaxLinks
+        ? throw new InvalidDataException($"it has {p.Nodes.Count} cards and items and {p.Links.Count} links; the export API draws up to {MaxNodes} and {MaxLinks}.")
+        : p;
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 

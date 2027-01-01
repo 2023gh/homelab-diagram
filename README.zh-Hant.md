@@ -1,4 +1,4 @@
-[English](README.md) | [Tiếng Việt](README.vi.md) | [简体中文](README.zh.md) | **繁體中文**
+[English](README.md) | [Tiếng Việt](README.vi.md) | [简体中文](README.zh.md) | **繁體中文** | [العربية](README.ar.md)
 
 <div align="center">
 
@@ -101,59 +101,21 @@
 
 **下一版預覽：** [goblinmine.github.io/homelab-diagram/next](https://goblinmine.github.io/homelab-diagram/next/) 會在每次變更後從 `main` 建置，讓你搶先體驗即將推出的內容。預覽版可能會出問題。它的拓撲圖與正式版分開儲存，首次啟動時可以開啟你現有拓撲圖的副本。
 
-**在你自己的網頁伺服器上：** 每個[正式版](https://github.com/Goblinmine/homelab-diagram/releases)都提供靜態網站形式的編輯器 `homelab-diagram-vX.Y.Z-web.zip`。任何網頁伺服器都能託管它；其中的 `README.txt` 說明了如何部署在子路徑下。
-
-**使用 Docker：** 適用於 NAS、樹莓派或任何 Docker 主機，請見下文的[使用 Docker 自行託管](#使用-docker-自行託管)。
-
-**在你的電腦上：** 從[最新正式版](https://github.com/Goblinmine/homelab-diagram/releases/latest)下載適合你系統的 zip，解壓縮後執行其中的啟動指令碼。無須安裝，也不需要 .NET。
-
-| 系統 | Zip | 啟動方式 |
-|---|---|---|
-| Windows | `homelab-diagram-vX.Y.Z-win-x64.zip` | 按兩下 `start.bat` |
-| macOS，Apple 晶片（M1 及更新） | `…-osx-arm64.zip` | 按兩下 `start.command` |
-| macOS，Intel | `…-osx-x64.zip` | 按兩下 `start.command` |
-| Linux | `…-linux-x64.zip`，或 `…-linux-arm64.zip`（64 位元 Raspberry Pi OS、ARM） | 在終端機中執行 `./start.sh` |
-
-一個小型本機伺服器會在 `http://127.0.0.1:4780` 啟動，並在瀏覽器中開啟編輯器。點選**載入範例實驗室**可以查看完整拓撲圖的構成方式，點選**從你的裝置清單開始**可以輸入你自己的實驗室，也可以從空白拓撲圖開始。關閉分頁後，伺服器會在大約 10 秒後自動停止。
-
-這個應用程式沒有憑證簽章，因此 Windows 和 macOS 會在首次啟動時詢問一次。**Windows**（「Windows 已保護您的電腦」）：**其他資訊** → **仍要執行**。**macOS** 首次會拒絕執行 `start.command`：在 macOS 15 及更新版本上按一下**完成**，然後前往**系統設定 → 隱私權與安全性 → 強制打開**；在較舊版本上以右鍵點選 `start.command` → **打開**。詳情請見 zip 中的 `README.txt`。
-
-**從原始碼執行，** 需要 [.NET 11 SDK](https://dotnet.microsoft.com/download)：
-
-```bash
-git clone https://github.com/Goblinmine/homelab-diagram.git
-cd homelab-diagram
-dotnet run --project src/HomelabDiagram.Server
-```
-
-**選項**（寫在啟動指令碼之後，使用 `dotnet run` 時寫在 `--` 之後）：`--port 5000` 使用固定連接埠，`--no-browser` 不開啟瀏覽器。`--hosted --port 8080` 將其作為區域網路伺服器執行：它會監聽所有位址，分頁關閉後仍繼續執行，其他裝置透過 `http://<server>:8080` 開啟。透過一般 `http://` 存取時，瀏覽器不允許編輯器讀取剪貼簿或顯示儲存對話方塊；放在具備 HTTPS 的反向代理之後則可以（請見[使用 Docker 自行託管](#使用-docker-自行託管)）。
-
-編輯器的操作方法（新增裝置、連接連接埠、鍵盤快速鍵）請見 **[使用編輯器](https://github.com/Goblinmine/homelab-diagram/wiki)** （英文）。在應用程式中按 <kbd>?</kbd> 可查看快速鍵一覽。
-
-### 使用 Docker 自行託管
-
-v0.3.0 之後的正式版也提供適用於 `linux/amd64` 和 `linux/arm64`（執行 64 位元系統的樹莓派）的 Docker 映像檔：`ghcr.io/goblinmine/homelab-diagram`。它在連接埠 8080 上提供編輯器：
+**使用 Docker：** 適用於 NAS、樹莓派或任何 Docker 主機：
 
 ```bash
 docker run -d --name homelab-diagram -p 8080:8080 --restart unless-stopped ghcr.io/goblinmine/homelab-diagram:latest
 ```
 
-然後開啟 `http://<your-server>:8080`。使用 Docker Compose 時，寫入 `compose.yaml`（或你現有的 stack）：
+然後開啟 `http://<your-server>:8080`。伺服器只負責提供編輯器：它不儲存任何內容，沒有帳號，也不需要磁碟區。
 
-```yaml
-services:
-  homelab-diagram:
-    image: ghcr.io/goblinmine/homelab-diagram:latest
-    ports:
-      - "8080:8080"   # another port on the host: "9000:8080"
-    restart: unless-stopped
-```
+**在你的電腦上：** 從[最新正式版](https://github.com/Goblinmine/homelab-diagram/releases/latest)下載適合你系統的 zip，解壓縮後執行其中的啟動指令碼。無須安裝，也不需要 .NET。
 
-**更新：** 執行 `docker compose pull && docker compose up -d`，或執行 `docker pull ghcr.io/goblinmine/homelab-diagram:latest` 後重新建立容器。除了 `latest`，你也可以固定某個版本（`X.Y.Z`），或跟隨某個次要版本的修正（`X.Y`）。
+一個小型本機伺服器會在 `http://127.0.0.1:4780` 啟動，並在瀏覽器中開啟編輯器。點選**載入範例實驗室**可以查看完整拓撲圖的構成方式，點選**從你的裝置清單開始**可以輸入你自己的實驗室，也可以從空白拓撲圖開始。關閉分頁後，伺服器會在大約 10 秒後自動停止。
 
-**拓撲圖儲存在各自的瀏覽器中。** 伺服器只負責提供編輯器：它不儲存任何內容，沒有帳號，也不需要磁碟區。每位訪客的拓撲圖都自動儲存在自己的瀏覽器中，以及他們儲存的 `.homelab.json` 檔案中，因此請備份這些檔案，而不是容器。每個位址都有各自的自動儲存：從 `http://nas:8080` 切換到 `https://diagram.example.com` 之前，請先將拓撲圖儲存為檔案，再到新位址開啟。容器以非 root 使用者執行，也支援 `--read-only`。
+**其餘內容**請見 **[安裝指南](https://github.com/Goblinmine/homelab-diagram/wiki/Install)** （英文）：Docker Compose 和容器的設定、更新、HTTPS 和反向代理、在 Windows 和 macOS 上的首次啟動、啟動選項、不使用 Docker 作為伺服器執行、用於你自己網頁伺服器的靜態網站，以及從原始碼執行。
 
-**HTTPS 和反向代理：** 像其他網頁應用程式一樣，將它放在 Caddy、Traefik、nginx 或 Nginx Proxy Manager 之後，並指向連接埠 8080；部署在（子）網域根路徑（`https://diagram.example.com/`）時，容器無須任何設定。部署在子路徑（`https://example.com/diagram/`）時，請設定 `HOMELAB_BASE_PATH=/diagram`；無論代理保留或移除前綴都能正常運作。其他裝置也可以透過一般 `http://` 存取，但有兩項功能瀏覽器只允許在 HTTPS 下使用（或在伺服器本機以 `localhost` 存取）：**從剪貼簿開啟專案**無法讀取剪貼簿（請將 JSON 儲存為檔案再開啟），Chrome 和 Edge 會直接下載儲存的檔案，而不詢問儲存位置。
+編輯器的操作方法（新增裝置、連接連接埠、鍵盤快速鍵）請見 **[使用編輯器](https://github.com/Goblinmine/homelab-diagram/wiki)** （英文）。在應用程式中按 <kbd>?</kbd> 可查看快速鍵一覽。
 
 ### 連接 AI 助理（MCP）
 
@@ -208,7 +170,7 @@ curl --fail-with-body --data-binary @lab.homelab.json "http://nas:8080/api/expor
 | `scale` | 僅限 PNG：`0.1` 到 `8`，預設 `1.6` |
 | `redacted` | `true`（預設）像編輯器匯出時一樣遮蔽隱私資訊；`false` 則顯示它們 |
 
-例如 `/api/export?format=svg&redacted=false`。伺服器在記憶體中繪製圖片，不儲存任何內容，並會下載檔案中引用但未包含的圖示。被省略的內容會列在回應的 `X-Export-Warning` 標頭中。舊的 `inventory.yaml` 也可以使用。
+例如 `/api/export?format=svg&redacted=false`。伺服器在記憶體中繪製圖片，不儲存任何內容，並會下載檔案中引用但未包含的圖示。被省略的內容會列在回應的 `X-Export-Warning` 標頭中。舊的 `inventory.yaml` 也可以使用。一個檔案最多可包含 3000 個卡片和項目以及 3000 條連結，繪製時間超過 30 秒的圖片會被中止。
 
 此功能沒有登入驗證：任何能存取伺服器的人都可以使用，因此請只在你自己的網路中開啟。透過一般 `http://` 傳輸時，檔案不會加密。
 
