@@ -101,59 +101,21 @@
 
 **下一版本预览：** [goblinmine.github.io/homelab-diagram/next](https://goblinmine.github.io/homelab-diagram/next/) 在每次更改后从 `main` 构建，让你提前体验即将推出的内容。预览版可能会出问题。它的拓扑图与发行版分开保存，首次启动时可以打开你现有拓扑图的副本。
 
-**在你自己的 Web 服务器上：** 每个[发行版](https://github.com/Goblinmine/homelab-diagram/releases)都提供静态站点形式的编辑器 `homelab-diagram-vX.Y.Z-web.zip`。任何 Web 服务器都可以托管它；其中的 `README.txt` 说明了如何部署在子路径下。
-
-**使用 Docker：** 适用于 NAS、树莓派或任何 Docker 主机，参见下文的[使用 Docker 自托管](#使用-docker-自托管)。
-
-**在你的电脑上：** 从[最新发行版](https://github.com/Goblinmine/homelab-diagram/releases/latest)下载适合你系统的 zip，解压后运行其中的启动脚本。无需安装，也不需要 .NET。
-
-| 系统 | Zip | 启动方式 |
-|---|---|---|
-| Windows | `homelab-diagram-vX.Y.Z-win-x64.zip` | 双击 `start.bat` |
-| macOS，Apple 芯片（M1 及更新） | `…-osx-arm64.zip` | 双击 `start.command` |
-| macOS，Intel | `…-osx-x64.zip` | 双击 `start.command` |
-| Linux | `…-linux-x64.zip`，或 `…-linux-arm64.zip`（64 位 Raspberry Pi OS、ARM） | 在终端中运行 `./start.sh` |
-
-一个小型本地服务器会在 `http://127.0.0.1:4780` 启动，并在浏览器中打开编辑器。点击**加载示例实验室**可以查看完整拓扑图是如何构成的，点击**从你的设备列表开始**可以输入你自己的实验室，也可以从空白拓扑图开始。关闭标签页后，服务器会在大约 10 秒后自动停止。
-
-该应用没有证书签名，因此 Windows 和 macOS 会在首次启动时询问一次。**Windows**（“Windows 已保护你的电脑”）：**更多信息** → **仍要运行**。**macOS** 首次会拒绝运行 `start.command`：在 macOS 15 及更高版本上点击**完成**，然后前往**系统设置 → 隐私与安全性 → 仍要打开**；在较旧版本上右键点击 `start.command` → **打开**。详情见 zip 中的 `README.txt`。
-
-**从源代码运行，** 需要 [.NET 11 SDK](https://dotnet.microsoft.com/download)：
-
-```bash
-git clone https://github.com/Goblinmine/homelab-diagram.git
-cd homelab-diagram
-dotnet run --project src/HomelabDiagram.Server
-```
-
-**选项**（写在启动脚本之后，使用 `dotnet run` 时写在 `--` 之后）：`--port 5000` 使用固定端口，`--no-browser` 不打开浏览器。`--hosted --port 8080` 将其作为局域网服务器运行：它监听所有地址，标签页关闭后仍继续运行，其他设备通过 `http://<server>:8080` 打开。通过普通 `http://` 访问时，浏览器不允许编辑器读取剪贴板或显示保存对话框；放在带 HTTPS 的反向代理之后则可以（参见[使用 Docker 自托管](#使用-docker-自托管)）。
-
-编辑器的操作方法（添加设备、连接端口、键盘快捷键）见 **[使用编辑器](https://github.com/Goblinmine/homelab-diagram/wiki)** （英文）。在应用中按 <kbd>?</kbd> 可查看快捷键一览。
-
-### 使用 Docker 自托管
-
-v0.3.0 之后的发行版还提供适用于 `linux/amd64` 和 `linux/arm64`（运行 64 位系统的树莓派）的 Docker 镜像：`ghcr.io/goblinmine/homelab-diagram`。它在端口 8080 上提供编辑器：
+**使用 Docker：** 适用于 NAS、树莓派或任何 Docker 主机：
 
 ```bash
 docker run -d --name homelab-diagram -p 8080:8080 --restart unless-stopped ghcr.io/goblinmine/homelab-diagram:latest
 ```
 
-然后打开 `http://<your-server>:8080`。使用 Docker Compose 时，写入 `compose.yaml`（或你现有的 stack）：
+然后打开 `http://<your-server>:8080`。服务器只负责提供编辑器：它不存储任何内容，没有账户，也不需要卷。
 
-```yaml
-services:
-  homelab-diagram:
-    image: ghcr.io/goblinmine/homelab-diagram:latest
-    ports:
-      - "8080:8080"   # another port on the host: "9000:8080"
-    restart: unless-stopped
-```
+**在你的电脑上：** 从[最新发行版](https://github.com/Goblinmine/homelab-diagram/releases/latest)下载适合你系统的 zip，解压后运行其中的启动脚本。无需安装，也不需要 .NET。
 
-**更新：** 运行 `docker compose pull && docker compose up -d`，或运行 `docker pull ghcr.io/goblinmine/homelab-diagram:latest` 后重新创建容器。除 `latest` 外，你也可以固定某个版本（`X.Y.Z`），或跟随某个次要版本的修复（`X.Y`）。
+一个小型本地服务器会在 `http://127.0.0.1:4780` 启动，并在浏览器中打开编辑器。点击**加载示例实验室**可以查看完整拓扑图是如何构成的，点击**从你的设备列表开始**可以输入你自己的实验室，也可以从空白拓扑图开始。关闭标签页后，服务器会在大约 10 秒后自动停止。
 
-**拓扑图保存在各自的浏览器中。** 服务器只负责提供编辑器：它不存储任何内容，没有账户，也不需要卷。每位访问者的拓扑图都自动保存在自己的浏览器中，以及他们保存的 `.homelab.json` 文件中，因此请备份这些文件，而不是容器。每个地址都有各自的自动保存：从 `http://nas:8080` 切换到 `https://diagram.example.com` 之前，请先将拓扑图保存为文件，再到新地址打开。容器以非 root 用户运行，也支持 `--read-only`。
+**其余内容**见 **[安装指南](https://github.com/Goblinmine/homelab-diagram/wiki/Install)** （英文）：Docker Compose 和容器的设置、更新、HTTPS 和反向代理、在 Windows 和 macOS 上的首次启动、启动选项、不使用 Docker 作为服务器运行、用于你自己 Web 服务器的静态站点，以及从源代码运行。
 
-**HTTPS 和反向代理：** 像其他 Web 应用一样，将它放在 Caddy、Traefik、nginx 或 Nginx Proxy Manager 之后，并指向端口 8080；部署在（子）域名根路径（`https://diagram.example.com/`）时，容器无需任何配置。部署在子路径（`https://example.com/diagram/`）时，请设置 `HOMELAB_BASE_PATH=/diagram`；无论代理保留还是去掉前缀都能正常工作。其他设备也可以通过普通 `http://` 访问，但有两项功能浏览器只允许在 HTTPS 下使用（或在服务器本机以 `localhost` 访问）：**从剪贴板打开项目**无法读取剪贴板（请将 JSON 保存为文件再打开），Chrome 和 Edge 会直接下载保存的文件，而不询问保存位置。
+编辑器的操作方法（添加设备、连接端口、键盘快捷键）见 **[使用编辑器](https://github.com/Goblinmine/homelab-diagram/wiki)** （英文）。在应用中按 <kbd>?</kbd> 可查看快捷键一览。
 
 ### 连接 AI 助手（MCP）
 

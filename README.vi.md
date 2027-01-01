@@ -101,59 +101,21 @@ Mô tả lab của bạn (hoặc để AI làm thay), rồi tinh chỉnh sơ đ�
 
 **Bản xem trước của phiên bản tiếp theo:** [goblinmine.github.io/homelab-diagram/next](https://goblinmine.github.io/homelab-diagram/next/) được build từ `main` sau mỗi thay đổi, để bạn dùng thử những gì sắp ra. Ở đó có thể có lỗi. Nó giữ các sơ đồ tách biệt với bản phát hành và có thể mở một bản sao sơ đồ của bạn trong lần chạy đầu tiên.
 
-**Trên web server của riêng bạn:** mỗi [bản phát hành](https://github.com/Goblinmine/homelab-diagram/releases) đều có trình soạn thảo dạng một site tĩnh, `homelab-diagram-vX.Y.Z-web.zip`. Bất kỳ web server nào cũng host được; file `README.txt` bên trong hướng dẫn cách phục vụ nó dưới một đường dẫn con.
-
-**Với Docker:** trên một NAS, một Pi hoặc bất kỳ Docker host nào, xem [Tự host bằng Docker](#tự-host-bằng-docker) bên dưới.
-
-**Trên máy tính của bạn:** tải file zip cho hệ thống của bạn từ [bản phát hành mới nhất](https://github.com/Goblinmine/homelab-diagram/releases/latest), giải nén và chạy script trong đó. Không cần cài đặt, không cần .NET.
-
-| Hệ thống | File zip | Khởi động |
-|---|---|---|
-| Windows | `homelab-diagram-vX.Y.Z-win-x64.zip` | nhấp đúp `start.bat` |
-| macOS, Apple silicon (M1 trở đi) | `…-osx-arm64.zip` | nhấp đúp `start.command` |
-| macOS, Intel | `…-osx-x64.zip` | nhấp đúp `start.command` |
-| Linux | `…-linux-x64.zip`, hoặc `…-linux-arm64.zip` (Raspberry Pi OS 64-bit, ARM) | `./start.sh` trong một terminal |
-
-Một server cục bộ nhỏ khởi động tại `http://127.0.0.1:4780` và mở trình soạn thảo trong trình duyệt của bạn. Bấm **Load example lab** để xem một sơ đồ hoàn chỉnh được dựng ra sao, **Start with a list of your devices** để nhập lab của riêng bạn, hoặc bắt đầu với một sơ đồ trống. Khi bạn đóng tab, server tự dừng sau khoảng 10 giây.
-
-Ứng dụng không được ký bằng chứng chỉ, nên Windows và macOS sẽ hỏi một lần ở lần khởi động đầu tiên. **Windows** ("Windows protected your PC"): **More info** → **Run anyway**. **macOS** từ chối `start.command` ở lần đầu: trên macOS 15 trở đi bấm **Done**, rồi **System Settings → Privacy & Security → Open Anyway**; trên các bản cũ hơn nhấp chuột phải vào `start.command` → **Open**. File `README.txt` trong file zip có chi tiết.
-
-**Từ mã nguồn,** với [.NET 11 SDK](https://dotnet.microsoft.com/download):
-
-```bash
-git clone https://github.com/Goblinmine/homelab-diagram.git
-cd homelab-diagram
-dotnet run --project src/HomelabDiagram.Server
-```
-
-**Tuỳ chọn** (sau script khởi động, hoặc sau `--` với `dotnet run`): `--port 5000` dùng một cổng cố định, `--no-browser` không mở trình duyệt. `--hosted --port 8080` chạy nó như một server cho LAN của bạn: nó lắng nghe trên mọi địa chỉ và tiếp tục chạy khi các tab đóng, và các thiết bị khác mở nó tại `http://<server>:8080`. Qua `http://` thuần, trình duyệt không cho trình soạn thảo đọc clipboard hay hiện hộp thoại lưu file; sau một reverse proxy có HTTPS thì được (xem [Tự host bằng Docker](#tự-host-bằng-docker)).
-
-Cách làm việc trong trình soạn thảo (thêm thiết bị, nối cổng, phím tắt) nằm trong **[Dùng trình soạn thảo](https://github.com/Goblinmine/homelab-diagram/wiki)**. Trong ứng dụng, nhấn <kbd>?</kbd> để xem tổng quan bàn phím.
-
-### Tự host bằng Docker
-
-Các bản phát hành sau v0.3.0 cũng có dạng một Docker image cho `linux/amd64` và `linux/arm64` (một Raspberry Pi với hệ điều hành 64-bit): `ghcr.io/goblinmine/homelab-diagram`. Nó phục vụ trình soạn thảo trên cổng 8080:
+**Với Docker,** trên một NAS, một Pi hoặc bất kỳ Docker host nào:
 
 ```bash
 docker run -d --name homelab-diagram -p 8080:8080 --restart unless-stopped ghcr.io/goblinmine/homelab-diagram:latest
 ```
 
-Rồi mở `http://<your-server>:8080`. Với Docker Compose, trong một `compose.yaml` (hoặc stack hiện có của bạn):
+Rồi mở `http://<your-server>:8080`. Server chỉ phát trình soạn thảo: nó không lưu trữ gì, không có tài khoản và không cần volume.
 
-```yaml
-services:
-  homelab-diagram:
-    image: ghcr.io/goblinmine/homelab-diagram:latest
-    ports:
-      - "8080:8080"   # another port on the host: "9000:8080"
-    restart: unless-stopped
-```
+**Trên máy tính của bạn:** tải file zip cho hệ thống của bạn từ [bản phát hành mới nhất](https://github.com/Goblinmine/homelab-diagram/releases/latest), giải nén và chạy script trong đó. Không cần cài đặt, không cần .NET.
 
-**Cập nhật:** `docker compose pull && docker compose up -d`, hoặc `docker pull ghcr.io/goblinmine/homelab-diagram:latest` và tạo lại container. Thay vì `latest` bạn có thể ghim một phiên bản (`X.Y.Z`) hoặc theo các bản sửa của một phiên bản minor (`X.Y`).
+Một server cục bộ nhỏ khởi động tại `http://127.0.0.1:4780` và mở trình soạn thảo trong trình duyệt của bạn. Bấm **Load example lab** để xem một sơ đồ hoàn chỉnh được dựng ra sao, **Start with a list of your devices** để nhập lab của riêng bạn, hoặc bắt đầu với một sơ đồ trống. Khi bạn đóng tab, server tự dừng sau khoảng 10 giây.
 
-**Sơ đồ của bạn ở lại trong từng trình duyệt.** Server chỉ phát trình soạn thảo: nó không lưu trữ gì, không có tài khoản và không cần volume. Sơ đồ của mỗi người truy cập được tự động lưu trong trình duyệt của chính họ và trong các file `.homelab.json` họ lưu, vì vậy hãy sao lưu các file đó, không phải container. Mỗi địa chỉ có bản tự lưu riêng: trước khi bạn chuyển từ `http://nas:8080` sang `https://diagram.example.com`, hãy lưu sơ đồ của bạn thành file và mở nó ở đó. Container chạy với người dùng không phải root và cũng chạy được với `--read-only`.
+**Mọi thứ khác** nằm trong **[hướng dẫn cài đặt](https://github.com/Goblinmine/homelab-diagram/wiki/Install)**: Docker Compose và các thiết lập của container, cập nhật, HTTPS và reverse proxy, lần khởi động đầu tiên trên Windows và macOS, các tuỳ chọn khởi động, chạy nó như một server không cần Docker, site tĩnh cho web server của riêng bạn, và chạy từ mã nguồn.
 
-**HTTPS và reverse proxy:** đặt nó sau Caddy, Traefik, nginx hoặc Nginx Proxy Manager như mọi web app khác, trỏ vào cổng 8080; không cần cấu hình gì trong container khi phục vụ ở gốc của một (sub)domain (`https://diagram.example.com/`). Với một đường dẫn con (`https://example.com/diagram/`), hãy đặt `HOMELAB_BASE_PATH=/diagram`; nó hoạt động dù proxy của bạn chuyển tiếp hay cắt bỏ tiền tố. `http://` thuần từ các thiết bị khác cũng chạy, với hai thứ trình duyệt chỉ cho phép qua HTTPS (hoặc trên chính server dưới dạng `localhost`): **Open project from clipboard** không đọc được clipboard (hãy lưu JSON thành file và mở nó), và Chrome cùng Edge tải các file đã lưu xuống thay vì hỏi nơi lưu chúng.
+Cách làm việc trong trình soạn thảo (thêm thiết bị, nối cổng, phím tắt) nằm trong **[Dùng trình soạn thảo](https://github.com/Goblinmine/homelab-diagram/wiki)**. Trong ứng dụng, nhấn <kbd>?</kbd> để xem tổng quan bàn phím.
 
 ### Kết nối trợ lý AI (MCP)
 
